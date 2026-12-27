@@ -1,0 +1,7 @@
+/experience/promo-config.json
+  Cache-Control: public, max-age=0, must-revalidate
+/experience/onboarding*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: strict-origin-when-cross-origin
+/experience/confirmed*
+  X-Robots-Tag: noindex, nofollow

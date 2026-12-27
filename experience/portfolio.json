@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Mazerance",
+    "category": "Gaming & entertainment",
+    "description": "Immersive environments and cinematic character storytelling.",
+    "desktop": { "src": "", "poster": "" },
+    "mobile": { "src": "", "poster": "" },
+    "liveUrl": ""
+  },
+  {
+    "name": "Sigma OS",
+    "category": "Technology & artificial intelligence",
+    "description": "Interactive product storytelling and custom digital environments.",
+    "desktop": { "src": "", "poster": "" },
+    "mobile": { "src": "", "poster": "" },
+    "liveUrl": ""
+  },
+  {
+    "name": "Your next inspiration",
+    "category": "Third project · coming soon",
+    "description": "A space reserved for our next project showcase.",
+    "desktop": { "src": "", "poster": "" },
+    "mobile": { "src": "", "poster": "" },
+    "liveUrl": ""
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "totalAvailableSpots": 10,
+  "confirmedPurchases": 0,
+  "promotionDeadline": "2027-01-01T00:00:00-05:00",
+  "stripePaymentLink": "https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00",
+  "promotionStatus": "active",
+  "additionalSpotsReleased": false
+}

@@ -1,0 +1,88 @@
+# The Experience — launch & owner controls
+
+Owner review required before merging to production. The service/refund terms are a customer-facing draft based on the supplied business rules; approve them before launch. No production deployment or merge has been performed by this implementation.
+
+## Pages and integration
+
+- `/experience` — landing page, checkout acknowledgment, inline waitlist and accessible waitlist dialog.
+- `/experience/onboarding` — six-step questionnaire; all conditional fields are present in the static HTML for Netlify detection.
+- `/experience/confirmed` — questionnaire thank-you and mandatory consultation scheduling. `?type=waitlist` displays the waitlist response instead.
+- `/experience/terms` — service, scope, refund and ownership terms.
+- Existing homepage receives one navigation link. Its scripts and styles are unchanged.
+- `_redirects` defines clean routes. `_headers` requires fresh promotion config and marks customer pages noindex.
+- No framework, build command, payment API, database, webhook, customer storage or new dependency.
+
+## Netlify — exact owner steps
+
+1. Open the existing Netlify project connected to `ismelihenriquez/2b1creative`.
+2. Under **Project configuration → Build & deploy → Continuous deployment**, keep the production branch `main`, base directory `/`, no build command, and publish directory `/`. Do not change the current production branch to this feature branch.
+3. Under **Deploy Previews**, enable previews for pull requests against the production branch if not already enabled. Open the feature pull request and use the Netlify check's **Details** link for the actual preview URL. Never assume a preview exists just from its expected hostname.
+4. Under **Forms**, select **Enable form detection** if needed. Then trigger a fresh feature-preview deploy. The deploy must include these static HTML files.
+5. Confirm both forms are detected: `experience-onboarding` and `experience-waitlist`. Netlify's UI may expose form administration only for production forms; if the preview does not process Forms, complete this check immediately after the owner-approved production deploy before accepting sales. Do not treat a local browser POST as a verified Netlify submission.
+6. In **Project configuration → Notifications → Form submission notifications**, add an **Email notification** for each form (or all forms), destination `hello@2b1creative.com`. If the interface puts this under Forms settings, use the form's notification settings. Confirm the recipient address and send one clearly labeled test submission from the deployed site. This implementation does not change account notification settings.
+7. Verify the test submission appears in Forms, email notification arrives, and successful onboarding redirects to `/experience/confirmed`. Verify waitlist redirects to `/experience/confirmed?type=waitlist` and does not ask the waitlisted visitor to schedule a customer consultation.
+8. Verify the four clean paths, including refresh and trailing slash, on the actual Netlify deploy. This is required because the local static preview does not reproduce Netlify's routing engine.
+9. Review plan quotas/credits before triggering paid usage. No plan upgrade or paid service has been authorized.
+10. After reviewing the preview and terms, the owner approves the merge to `main`. GitHub continuous deployment then publishes the update. The agent must not merge or publish production without approval.
+
+Form setup reference: https://docs.netlify.com/manage/forms/setup/
+Notification reference: https://docs.netlify.com/manage/forms/notifications/
+
+## Stripe — exact owner steps
+
+1. Open the existing Payment Link `https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00` in the Stripe Dashboard. Confirm the linked product/price is **$1,500 USD, one-time**, reference Price ID `price_1Ur8hcA3UBt3n9uguslSHUE4`. Do not create a new integration.
+2. Edit the link's **After payment** behavior. Select redirect to your website (rather than Stripe's hosted confirmation), enter `https://2b1creative.com/experience/onboarding`, and save.
+3. Verify the redirect setting in the Dashboard without making a live payment. Use a separate Stripe test-mode link only if the owner wants a full payment test; do not substitute it into production config.
+4. Manually verify each successful payment in Stripe, match its email with the Netlify onboarding submission, then update `confirmedPurchases` below.
+5. When capacity fills or the deadline arrives, manually deactivate the Payment Link in Stripe. The page disables its own checkout route, but someone holding the direct Stripe URL can still use it until the owner deactivates it.
+6. If concurrent payments exceed capacity, contact affected buyers and resolve availability or refund before production. There is no atomic inventory or reservation system by design.
+
+## Promotional controls — one file
+
+Edit `experience/promo-config.json` on the reviewed branch and deploy the change:
+
+```json
+{
+  "totalAvailableSpots": 10,
+  "confirmedPurchases": 0,
+  "promotionDeadline": "2027-01-01T00:00:00-05:00",
+  "stripePaymentLink": "https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00",
+  "promotionStatus": "active",
+  "additionalSpotsReleased": false
+}
+```
+
+- `totalAvailableSpots` is **base capacity**, initially 10. `confirmedPurchases` is the number manually verified in Stripe. Never put customer names, emails or payment information in this file or the repository.
+- When all initial spots are purchased, set confirmed purchases to 10. The computed sold-out state replaces purchase controls with waitlist controls even if status is still `active`. You may also set `promotionStatus` to `sold out` to close early.
+- To release **exactly five** additional spots, leave `totalAvailableSpots` at 10, set `additionalSpotsReleased` to `true`, and set status to `active` (or `extended` with an explicitly approved future deadline). Effective capacity becomes 15. Do not also change base capacity to 15, which would count the extra five twice.
+- Valid status values: `active`, `sold out`, `extended`, `ended`. Deadline expiry takes precedence over active/extended; capacity exhaustion takes precedence over active/extended.
+- To extend, set `promotionStatus` to `extended` **and** change the deadline to the owner-approved ISO timestamp with explicit time zone offset. Label and countdown derive from this date.
+- Deadline is January 1, 2027 at midnight **Eastern Standard Time** (05:00 UTC). It is fixed, never reset by refresh. Client clocks are used; this is not a payment-side enforcement mechanism.
+- Config fetches bypass cache. Open pages refresh config every minute, on tab return and immediately before Stripe redirection. Invalid/unavailable config closes purchases and offers inquiry/waitlist access.
+- `ended` explicitly closes checkout immediately. The remaining count may still be above zero; it reflects capacity rather than eligibility to buy.
+
+## Portfolio replacement
+
+Edit `experience/portfolio.json`. For each project, set `desktop.src` and `mobile.src` to an authorized local path such as `/experience/media/mazerance-desktop.mp4` or an HTTPS media URL. Put an optional poster path in each `poster` value and optional live website URL in `liveUrl`. Empty values retain honest placeholders. Keep media rights and customer permissions in mind.
+
+Video uses controls, inline playback and `preload="none"`; source assignment is deferred until near the viewport. Device buttons swap the appropriate recording. No autoplay or third-party player is loaded. Supply edited, compressed desktop/mobile recordings with no unnecessary audio; if recordings contain meaningful audio, supply captions/transcripts as part of the media update before launch.
+
+Project 3 remains explicitly labeled a placeholder. If supplying an actual third project, update its static heading, category, description and accessible device-control name in `experience/index.html`, as well as the corresponding JSON record. The JSON name is used for video accessibility text; project titles/descriptions are static for no-JS rendering.
+
+## Manual customer email workflow
+
+Automated customer emails are deferred. Team notifications are configured in Netlify, not in this repository.
+
+1. Review the Netlify submission privately and match the checkout email to a successful Stripe payment.
+2. Manually email a warm acknowledgment from the business account with the scheduling link: `https://calendly.com/hello2b1/website-development-eoy-sale`. Explain that the consultation is mandatory and lasts up to 30 minutes. Ask for any missing access-controlled asset links.
+3. Confirm direction/scope and individual timing after discovery. Send a written notice when project production officially begins, since this affects the refund terms.
+4. For waitlist submissions, acknowledge interest without promising a spot or requesting payment. Contact them only about this offer under their consent.
+5. Keep customer data in Stripe, Netlify and approved private business systems; never commit submissions, exports or files to GitHub. No customer data is saved in browser localStorage by these pages.
+
+## Remaining launch gates
+
+- Owner reviews and approves draft service/refund terms and the deploy preview.
+- Stripe redirect and link status verified by owner.
+- Netlify form detection, notifications and end-to-end deployed submissions verified.
+- Actual portfolio videos are optional replacements; placeholders are intentionally disclosed.
+- Owner approval before merge/publishing. No live Stripe payment is part of QA.

@@ -1,0 +1,304 @@
+(function () {
+  'use strict';
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
+  const menu = $('.nav-menu');
+  menu?.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    $('#nav-links').classList.toggle('open', open);
+  });
+  $$('#nav-links a').forEach(link => link.addEventListener('click', () => {
+    menu.setAttribute('aria-expanded', 'false');
+    $('#nav-links').classList.remove('open');
+  }));
+
+  // Native dialogs provide focus containment, Escape support and a modal backdrop.
+  const purchaseDialog = $('#purchase-dialog');
+  const waitlistDialog = $('#waitlist-dialog');
+  const waitlistForm = $('#waitlist-form');
+  let lastTrigger;
+  function openDialog(dialog, trigger) {
+    if (!dialog || typeof dialog.showModal !== 'function') {
+      location.hash = 'waitlist';
+      return;
+    }
+    lastTrigger = trigger;
+    dialog.showModal();
+  }
+  $$('dialog').forEach(dialog => {
+    $$('[data-close]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('close', () => {
+      if (dialog === waitlistDialog && waitlistForm) $('#waitlist-home').append(waitlistForm);
+      lastTrigger?.focus();
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  });
+  function openWaitlist(trigger) {
+    if (!waitlistDialog || typeof waitlistDialog.showModal !== 'function') {
+      location.hash = 'waitlist';
+      return;
+    }
+    $('#waitlist-dialog-slot').append(waitlistForm);
+    openDialog(waitlistDialog, trigger);
+  }
+  $$('[data-waitlist]').forEach(button => button.addEventListener('click', () => openWaitlist(button)));
+
+  let config;
+  let promotion;
+  let stateKey;
+  const purchaseButtons = $$('[data-purchase]');
+  purchaseButtons.forEach(button => {
+    button.dataset.originalLabel = button.textContent;
+    button.addEventListener('click', () => {
+      if (!promotion?.canPurchase) return openWaitlist(button);
+      if (!purchaseDialog || typeof purchaseDialog.showModal !== 'function') {
+        location.href = '/experience/terms';
+        return;
+      }
+      $('#purchase-form').reset();
+      $('#purchase-form .form-message').textContent = '';
+      openDialog(purchaseDialog, button);
+    });
+  });
+
+  function updatePromotion() {
+    if (!config) return;
+    promotion = getPromotionState(config);
+    const key = `${promotion.status}:${promotion.remaining}:${promotion.capacity}`;
+    if (key !== stateKey) {
+      stateKey = key;
+      purchaseButtons.forEach(button => {
+        button.disabled = false;
+        button.textContent = promotion.canPurchase ? button.dataset.originalLabel :
+          promotion.status === 'sold out' ? 'Join the waitlist ↗' : 'Inquire / join the waitlist ↗';
+      });
+      $('[data-promo-heading]').textContent = config.additionalSpotsReleased ? 'You asked. We listened.' : 'Year-end availability';
+      $('[data-promo-state]').textContent = promotion.status === 'ended' ? 'This promotion has ended.' :
+        promotion.status === 'sold out' ? 'Current project spots are filled.' :
+        config.additionalSpotsReleased ? 'Five additional spots have been released.' : '10 initial project spots.';
+      $$('[data-hero-availability]').forEach(element => {
+        element.textContent = promotion.canPurchase ? `${promotion.remaining} of ${promotion.capacity} project spots remaining · manually updated` :
+          promotion.status === 'sold out' ? 'Current spots are filled. The waitlist is open.' : 'Promotion ended. Contact us or join the waitlist.';
+      });
+      $('[data-remaining]').textContent = `${promotion.remaining} project spots remaining`;
+      $('[data-capacity]').textContent = `${promotion.capacity} total spots`;
+      const filled = Math.min(config.confirmedPurchases, promotion.capacity);
+      const bar = $('[role="progressbar"]');
+      bar.setAttribute('aria-valuemax', promotion.capacity);
+      bar.setAttribute('aria-valuenow', filled);
+      bar.setAttribute('aria-valuetext', `${filled} confirmed purchases out of ${promotion.capacity} spots`);
+      $('.progress-fill').style.width = `${filled / promotion.capacity * 100}%`;
+      if (promotion.status === 'sold out' && !config.additionalSpotsReleased) {
+        $('[data-waitlist-heading]').textContent = 'Missed your chance? Maybe not.';
+        $('[data-waitlist-copy]').textContent = "We're considering opening up five additional project spots. Tell us a little about your business and what you have in mind. We'll reach out if additional availability opens up.";
+      } else {
+        $('[data-waitlist-heading]').textContent = config.additionalSpotsReleased ? 'You asked. We listened.' : 'Keep the door open.';
+        $('[data-waitlist-copy]').textContent = "Tell us a little about your business and what you have in mind. We'll reach out if additional availability opens up.";
+      }
+      const date = new Date(promotion.deadline - 1000).toLocaleString('en-US', {
+        timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+      $('[data-deadline-copy]').textContent = promotion.status === 'ended' ? 'Purchases through this promotional page are closed. Get in touch about future availability.' :
+        `Offer closes ${date} Eastern Time${promotion.status === 'extended' ? ' (extended)' : ''}.`;
+      $('[data-sticky-label]').textContent = promotion.canPurchase ? 'The Experience · $1,500 USD' : 'The Experience · Stay in the loop';
+    }
+    const seconds = Math.max(0, Math.floor((promotion.deadline - Date.now()) / 1000));
+    const parts = { days: Math.floor(seconds / 86400), hours: Math.floor(seconds / 3600) % 24, minutes: Math.floor(seconds / 60) % 60, seconds: seconds % 60 };
+    Object.entries(parts).forEach(([unit, value]) => { $(`[data-time="${unit}"]`).textContent = String(value).padStart(2, '0'); });
+  }
+  async function loadPromotion() {
+    const response = await fetch('/experience/promo-config.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Availability could not be loaded');
+    const next = await response.json();
+    getPromotionState(next); // Validate before replacing the last config.
+    config = next;
+    updatePromotion();
+  }
+  function unavailable() {
+    config = null;
+    promotion = null;
+    stateKey = null;
+    purchaseButtons.forEach(button => { button.disabled = false; button.textContent = 'Inquire / join the waitlist ↗'; });
+    $('[data-promo-state]').textContent = 'Contact us for current availability.';
+    $('[data-remaining]').textContent = 'Availability temporarily unavailable';
+    $$('[data-hero-availability]').forEach(element => { element.textContent = 'Please inquire to confirm current availability.'; });
+  }
+  if (purchaseButtons.length) {
+    loadPromotion().catch(unavailable);
+    setInterval(() => { if (config) updatePromotion(); }, 1000);
+    // Recheck manual updates in open tabs, without ever simulating a purchase.
+    setInterval(() => loadPromotion().catch(unavailable), 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPromotion().catch(unavailable); });
+    $('#purchase-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const submit = $('button[type="submit"]', form);
+      const message = $('.form-message', form);
+      submit.disabled = true;
+      message.textContent = 'Checking current availability…';
+      try {
+        await loadPromotion();
+        if (!promotion.canPurchase) {
+          message.textContent = 'The promotion is no longer available. Close this window to join the waitlist or contact us.';
+          return;
+        }
+        location.assign(config.stripePaymentLink);
+      } catch (_) {
+        unavailable();
+        message.textContent = 'We could not confirm current availability. Please try again or contact hello@2b1creative.com. You have not been charged.';
+      } finally { submit.disabled = false; }
+    });
+    // Show only after the hero has scrolled away, and avoid covering the inline form.
+    if ('IntersectionObserver' in window) {
+      let heroVisible = true;
+      let formVisible = false;
+      const sticky = $('.sticky-cta');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.target.matches('.hero')) heroVisible = entry.isIntersecting;
+          else formVisible = entry.isIntersecting;
+        });
+        sticky.hidden = heroVisible || formVisible;
+      });
+      observer.observe($('.hero'));
+      observer.observe($('#waitlist'));
+      document.body.classList.add('bottom-space');
+    }
+  }
+
+  // Portfolio sources are configured independently of the layout. Empty sources never fetch media.
+  function safeUrl(value) {
+    if (!value) return '';
+    try { const url = new URL(value, location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; }
+    catch (_) { return ''; }
+  }
+  const projects = $$('[data-project]');
+  if (projects.length) {
+    fetch('/experience/portfolio.json').then(response => {
+      if (!response.ok) throw new Error('Portfolio unavailable');
+      return response.json();
+    }).then(items => {
+      projects.forEach((project, index) => {
+        const item = items[index];
+        if (!item) return;
+        const frame = $('.video-frame', project);
+        const placeholder = $('.placeholder', frame);
+        const live = $('[data-live-link]', project);
+        const liveUrl = safeUrl(item.liveUrl);
+        if (liveUrl) { live.href = liveUrl; live.hidden = false; }
+        let mediaObserver;
+        function render(device) {
+          mediaObserver?.disconnect();
+          const previous = $('video', frame);
+          if (previous) { previous.pause(); previous.removeAttribute('src'); previous.load(); previous.remove(); }
+          const source = item[device] || {};
+          const src = safeUrl(source.src);
+          frame.dataset.device = device;
+          $$('[data-device]', project).filter(button => button.tagName === 'BUTTON').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.device === device)));
+          placeholder.hidden = Boolean(src);
+          $('[data-placeholder-copy]', placeholder).textContent = `${device === 'mobile' ? 'Mobile' : 'Desktop'} recording coming soon`;
+          if (!src) return;
+          const video = document.createElement('video');
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'none';
+          video.setAttribute('aria-label', `${item.name} ${device} website recording`);
+          const poster = safeUrl(source.poster);
+          if (poster) video.poster = poster;
+          video.addEventListener('error', () => {
+            video.hidden = true;
+            placeholder.hidden = false;
+            $('[data-placeholder-copy]', placeholder).textContent = 'Recording unavailable. Please try again later.';
+          });
+          frame.append(video);
+          if ('IntersectionObserver' in window) {
+            mediaObserver = new IntersectionObserver(entries => {
+              if (entries.some(entry => entry.isIntersecting)) { video.src = src; mediaObserver.disconnect(); }
+            }, { rootMargin: '250px' });
+            mediaObserver.observe(frame);
+          } else video.src = src;
+        }
+        $$('button[data-device]', project).forEach(button => button.addEventListener('click', () => render(button.dataset.device)));
+        render('desktop');
+      });
+    }).catch(() => { /* Honest static placeholders remain usable. */ });
+  }
+
+  // Progressive enhancement: all fields exist in source HTML for Netlify detection and no-JS use.
+  const onboarding = $('#onboarding-form');
+  if (onboarding) {
+    const steps = $$('.step', onboarding);
+    const back = $('#step-back');
+    const next = $('#step-next');
+    const submit = $('#onboarding-submit');
+    let current = 0;
+    $('.wizard-progress').hidden = false;
+    onboarding.noValidate = true;
+    function updateConditionals() {
+      $$('.conditional', onboarding).forEach(block => {
+        const control = onboarding.elements.namedItem(block.dataset.when);
+        const visible = block.dataset.values.split('|').includes(control.value);
+        block.hidden = !visible;
+        $$('input,textarea,select', block).forEach(input => { input.disabled = !visible; });
+      });
+    }
+    function showStep(index, focus = true) {
+      current = index;
+      steps.forEach((step, i) => { step.hidden = i !== current; });
+      back.hidden = current === 0;
+      next.hidden = current === steps.length - 1;
+      submit.hidden = current !== steps.length - 1;
+      $('#step-counter').textContent = `Step ${current + 1} of ${steps.length}`;
+      $('#step-name').textContent = steps[current].dataset.title;
+      $('#onboarding-progress').value = current + 1;
+      $('#wizard-error').textContent = '';
+      if (focus) $('legend', steps[current]).focus();
+    }
+    function validateStep(step) {
+      const invalid = $$('input,textarea,select', step).find(input => !input.disabled && !input.checkValidity());
+      if (!invalid) return true;
+      $('#wizard-error').textContent = 'Please complete the required fields and check the highlighted answer.';
+      invalid.reportValidity();
+      invalid.focus();
+      return false;
+    }
+    onboarding.addEventListener('change', updateConditionals);
+    back.addEventListener('click', () => showStep(current - 1));
+    next.addEventListener('click', () => { if (validateStep(steps[current])) showStep(current + 1); });
+    onboarding.addEventListener('submit', event => {
+      if (current !== steps.length - 1) {
+        event.preventDefault();
+        if (validateStep(steps[current])) showStep(current + 1);
+        return;
+      }
+      for (let i = 0; i < steps.length; i++) {
+        const invalid = $$('input,textarea,select', steps[i]).some(input => !input.disabled && !input.checkValidity());
+        if (invalid) { event.preventDefault(); showStep(i); validateStep(steps[i]); return; }
+      }
+      // Standard browser POST: only Netlify's successful response redirects to confirmation.
+      // No localStorage, public files or automatic success redirects hold customer information.
+    });
+    updateConditionals();
+    showStep(0, false);
+  }
+  const waitlistConfirmation = $('#waitlist-confirmation');
+  if (waitlistConfirmation && new URLSearchParams(location.search).get('type') === 'waitlist') {
+    $('#customer-confirmation').hidden = true;
+    waitlistConfirmation.hidden = false;
+    document.title = 'Waitlist request received | 2B1 Creative';
+  }
+  // Content is visible unless an observer has been successfully initialized.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.remove('pending'); observer.unobserve(entry.target); }
+    }), { threshold: .05 });
+    document.documentElement.classList.add('js-motion');
+    $$('.reveal').forEach(element => { element.classList.add('pending'); observer.observe(element); });
+  }
+})();
