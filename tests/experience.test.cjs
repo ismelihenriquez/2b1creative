@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { getPromotionState: state } = require('../experience/state.js');
-const config = require('../experience/promo-config.json');
+const deployedConfig = require('../experience/promo-config.json');
+// Fixed fixture keeps boundary checks useful after the owner updates live inventory.
+const config = { ...deployedConfig, totalAvailableSpots: 10, confirmedPurchases: 0,
+  promotionDeadline: '2027-01-01T00:00:00-05:00', promotionStatus: 'active', additionalSpotsReleased: false };
 const before = Date.parse('2026-12-27T12:00:00Z');
 
 test('initial promotion exposes ten manual spots and the approved Stripe link', () => {

@@ -86,3 +86,21 @@ Automated customer emails are deferred. Team notifications are configured in Net
 - Netlify form detection, notifications and end-to-end deployed submissions verified.
 - Actual portfolio videos are optional replacements; placeholders are intentionally disclosed.
 - Owner approval before merge/publishing. No live Stripe payment is part of QA.
+
+## Changed files
+
+- `index.html` — one link in the existing navigation.
+- `_redirects`, `_headers` — clean routes, config caching and customer-page indexing controls.
+- `experience/index.html`, `experience/onboarding/index.html`, `experience/confirmed/index.html`, `experience/terms/index.html` — four requested pages.
+- `experience/experience.css`, `experience/experience.js`, `experience/state.js` — scoped styling, interactions and deterministic promotion rules.
+- `experience/promo-config.json`, `experience/portfolio.json` — owner controls and replaceable media sources.
+- `tests/experience.test.cjs` — seven dependency-free automated checks; run `node --test tests/experience.test.cjs` from the repository root.
+- `experience/LAUNCH.md` — this handoff.
+
+## Verification performed
+
+- Seven automated checks pass: initial state, exact Eastern deadline boundary, exhausted/manual sold-out state, five-spot release, extension behavior, invalid-config rejection and static clean-route declarations.
+- In-app browser checked at desktop 1280×720, mobile 390×844 and small phone 320×740. No horizontal overflow on the inspected landing and questionnaire views.
+- Browser interaction checks: required-field blocking, six onboarding steps, industry follow-up, creative-freedom follow-up, copywriting follow-up, terms checkbox blocking unchecked checkout, waitlist dialog opening/closing and restoration of the inline form, mobile menu closing after selection, mobile recording placeholder switching, sold-out CTA replacement, five-spot release and expired zero countdown.
+- Questionnaire and waitlist confirmation views and the exact Calendly link verified. Relevant browser console error/warning logs were empty on inspected pages.
+- No live Stripe payment or production form submission was made. A local Python server checks browser behavior, not Netlify's server-side form acceptance or routing. Those remain deployed-site launch gates above.
