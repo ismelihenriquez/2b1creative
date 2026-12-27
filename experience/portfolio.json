@@ -3,24 +3,52 @@
     "name": "Mazerance",
     "category": "Gaming & entertainment",
     "description": "Immersive environments and cinematic character storytelling.",
-    "desktop": { "src": "", "poster": "" },
-    "mobile": { "src": "", "poster": "" },
+    "desktop": {
+      "src": "/experience/media/mazerance-desktop.mp4",
+      "poster": "/experience/media/mazerance-desktop.jpg",
+      "width": 1918,
+      "height": 1080
+    },
+    "mobile": {
+      "src": "/experience/media/mazerance-mobile.mp4",
+      "poster": "/experience/media/mazerance-mobile.jpg",
+      "width": 1080,
+      "height": 2336
+    },
     "liveUrl": ""
   },
   {
     "name": "Sigma OS",
     "category": "Technology & artificial intelligence",
     "description": "Interactive product storytelling and custom digital environments.",
-    "desktop": { "src": "", "poster": "" },
-    "mobile": { "src": "", "poster": "" },
+    "desktop": {
+      "src": "/experience/media/sigma-os-desktop.mp4",
+      "poster": "/experience/media/sigma-os-desktop.jpg",
+      "width": 1920,
+      "height": 1080
+    },
+    "mobile": {
+      "src": "/experience/media/sigma-os-mobile.mp4",
+      "poster": "/experience/media/sigma-os-mobile.jpg",
+      "width": 1080,
+      "height": 2336
+    },
     "liveUrl": ""
   },
   {
-    "name": "Your next inspiration",
-    "category": "Third project · coming soon",
-    "description": "A space reserved for our next project showcase.",
-    "desktop": { "src": "", "poster": "" },
-    "mobile": { "src": "", "poster": "" },
+    "name": "Dataquant",
+    "category": "Website showcase",
+    "description": "Explore the supplied desktop website recording.",
+    "desktop": {
+      "src": "/experience/media/dataquant-desktop.mp4",
+      "poster": "/experience/media/dataquant-desktop.jpg",
+      "width": 1920,
+      "height": 1080
+    },
+    "mobile": {
+      "src": "",
+      "poster": ""
+    },
     "liveUrl": ""
   }
 ]

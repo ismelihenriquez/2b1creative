@@ -67,7 +67,7 @@ Edit `experience/portfolio.json`. For each project, set `desktop.src` and `mobil
 
 Video uses controls, inline playback and `preload="none"`; source assignment is deferred until near the viewport. Device buttons swap the appropriate recording. No autoplay or third-party player is loaded. Supply edited, compressed desktop/mobile recordings with no unnecessary audio; if recordings contain meaningful audio, supply captions/transcripts as part of the media update before launch.
 
-Project 3 remains explicitly labeled a placeholder. If supplying an actual third project, update its static heading, category, description and accessible device-control name in `experience/index.html`, as well as the corresponding JSON record. The JSON name is used for video accessibility text; project titles/descriptions are static for no-JS rendering.
+The supplied Mazerance and Sigma OS desktop/mobile recordings are integrated. Dataquant is the third showcase with its supplied desktop recording; its mobile control is explicitly unavailable until a recording is supplied. Project titles/descriptions are static for no-JS rendering; update the HTML and JSON together if replacing a project. Phones initially select mobile recordings where supplied, and visitors can switch device versions. Recordings start paused and muted, with native playback and sound controls. Original source files remain unchanged in the private local recordings folder. Published MP4 copies preserve the source codecs and have fast-start metadata for streaming; poster images are extracted directly from the supplied recordings.
 
 ## Manual customer email workflow
 
@@ -84,7 +84,7 @@ Automated customer emails are deferred. Team notifications are configured in Net
 - Owner reviews and approves draft service/refund terms and the deploy preview.
 - Stripe redirect and link status verified by owner.
 - Netlify form detection, notifications and end-to-end deployed submissions verified.
-- Actual portfolio videos are optional replacements; placeholders are intentionally disclosed.
+- Mazerance and Sigma OS desktop/mobile recordings and Dataquant desktop are integrated. Dataquant mobile remains unavailable until supplied.
 - Owner approval before merge/publishing. No live Stripe payment is part of QA.
 
 ## Changed files

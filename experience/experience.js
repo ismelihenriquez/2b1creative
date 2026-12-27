@@ -158,16 +158,21 @@
     if ('IntersectionObserver' in window) {
       let heroVisible = true;
       let formVisible = false;
+      const visibleMedia = new Set();
       const sticky = $('.sticky-cta');
       const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (entry.target.matches('.hero')) heroVisible = entry.isIntersecting;
-          else formVisible = entry.isIntersecting;
+          else if (entry.target.matches('.video-frame')) {
+            if (entry.isIntersecting) visibleMedia.add(entry.target);
+            else visibleMedia.delete(entry.target);
+          } else formVisible = entry.isIntersecting;
         });
-        sticky.hidden = heroVisible || formVisible;
+        sticky.hidden = heroVisible || formVisible || visibleMedia.size > 0;
       });
       observer.observe($('.hero'));
       observer.observe($('#waitlist'));
+      $$('.video-frame').forEach(frame => observer.observe(frame));
       document.body.classList.add('bottom-space');
     }
   }
@@ -192,6 +197,14 @@
         const live = $('[data-live-link]', project);
         const liveUrl = safeUrl(item.liveUrl);
         if (liveUrl) { live.href = liveUrl; live.hidden = false; }
+        $$('button[data-device]', project).forEach(button => {
+          const available = Boolean(safeUrl(item[button.dataset.device]?.src));
+          button.disabled = !available;
+          if (!available) {
+            button.textContent = `${button.dataset.device === 'mobile' ? 'Mobile' : 'Desktop'} unavailable`;
+            button.title = 'This recording has not been supplied yet.';
+          }
+        });
         let mediaObserver;
         function render(device) {
           mediaObserver?.disconnect();
@@ -200,6 +213,7 @@
           const source = item[device] || {};
           const src = safeUrl(source.src);
           frame.dataset.device = device;
+          frame.style.aspectRatio = source.width > 0 && source.height > 0 ? `${source.width} / ${source.height}` : '';
           $$('[data-device]', project).filter(button => button.tagName === 'BUTTON').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.device === device)));
           placeholder.hidden = Boolean(src);
           $('[data-placeholder-copy]', placeholder).textContent = `${device === 'mobile' ? 'Mobile' : 'Desktop'} recording coming soon`;
@@ -208,7 +222,12 @@
           video.controls = true;
           video.playsInline = true;
           video.preload = 'none';
+          video.muted = true;
+          video.defaultMuted = true;
           video.setAttribute('aria-label', `${item.name} ${device} website recording`);
+          video.addEventListener('play', () => {
+            $$('[data-project] video').forEach(other => { if (other !== video) other.pause(); });
+          });
           const poster = safeUrl(source.poster);
           if (poster) video.poster = poster;
           video.addEventListener('error', () => {
@@ -225,7 +244,7 @@
           } else video.src = src;
         }
         $$('button[data-device]', project).forEach(button => button.addEventListener('click', () => render(button.dataset.device)));
-        render('desktop');
+        render(matchMedia('(max-width: 700px)').matches && safeUrl(item.mobile?.src) ? 'mobile' : 'desktop');
       });
     }).catch(() => { /* Honest static placeholders remain usable. */ });
   }
