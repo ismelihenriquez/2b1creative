@@ -31,8 +31,13 @@
     project.hidden = !pose.inside;
     range.value = Math.round(pose.progress * 100);
     range.setAttribute('aria-valuetext', pose.chapter);
-    enter.textContent = pose.inside ? 'Back outside ↗' : 'Step inside ↗';
+    enter.textContent = pose.inside ? 'Restart journey' : 'Continue the story';
     section.dataset.position = pose.progress.toFixed(3);
+    section.dataset.chapter = pose.chapterIndex;
+    document.getElementById('story-caption').textContent = pose.chapter;
+    document.getElementById('story-detail').textContent = ['A notebook. A sketch. A possibility.','Illustrative purchase only. No payment is taken.','Your business, audience and creative preferences.','Your idea travels into 2B1.','A discovery session aligns the vision.','Layouts, typography and interactions take shape.','Your private first draft is ready.','Two consolidated revision rounds, then approval.','It started with an idea. What will yours become?'][pose.chapterIndex];
+    const boundary = Math.min(Math.abs(pose.progress-1/3),Math.abs(pose.progress-2/3));
+    section.style.setProperty('--portal',Math.max(0,1-boundary/.018));
     if (lastChapter !== pose.chapter) { location.textContent = pose.chapter; lastChapter = pose.chapter; }
   }
   function tick(now) {
@@ -57,7 +62,7 @@
   function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; lastTime = 0; }
   function fail() {
     failed = true; stop(); engine?.dispose(); section.dataset.failed = 'true';
-    section.dataset.ready = 'false'; enter.textContent = 'Explore our work ↘';
+    section.dataset.ready = 'false'; enter.textContent = 'Explore our work â†˜';
     location.textContent = 'Explore the projects below'; intro.inert = false; intro.removeAttribute('aria-hidden');
     section.style.setProperty('--intro-opacity', '1'); project.hidden = true;
   }
@@ -71,7 +76,7 @@
     if (animated()) { intervals = []; controlTravel = true; target = p; scrollTo({ top: start + p * distance, behavior: 'instant' }); wake(); }
     else { target = current = p; scrollTo({ top: start, behavior: 'instant' }); wake(); }
   }
-  enter.addEventListener('click', () => go(current > .82 ? 0 : 1));
+  enter.addEventListener('click', () => go(current > .94 ? 0 : Math.min(1,(Math.floor(current*9)+1.15)/9)));
   range.addEventListener('input', () => {
     const p = Number(range.value) / 100; controlTravel = false;
     target = current = p;
@@ -108,7 +113,7 @@
   }).observe(section);
   measure(); syncMotion(); scrollProgress();
   // Defer the renderer until ordinary HTML has painted. Failure never blocks the offer.
-  requestAnimationFrame(() => import('./studio-renderer.js').then(module => {
+  requestAnimationFrame(() => import('./studio-renderer.js?v=idea1').then(module => {
     engine = module.createStudio(canvas, wake, fail); section.dataset.ready = 'true'; wake();
   }).catch(fail));
 

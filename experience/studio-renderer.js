@@ -60,8 +60,8 @@ export function createStudio(canvas, invalidate, onFailure) {
   const charcoal = new THREE.MeshStandardMaterial({ color: '#9d9690', map: wallMap, roughness: .85, bumpMap: wallMap, bumpScale: .035 });
   const black = new THREE.MeshStandardMaterial({ color: '#151b1e', roughness: .3, metalness: .65 });
   const wood = new THREE.MeshStandardMaterial({ color: '#c3ab89', map: timberMap, roughness: .55 });
-  const blue = new THREE.MeshPhysicalMaterial({ color: '#0646b9', roughness: .23, metalness: .15, clearcoat: .55 });
-  const pink = new THREE.MeshStandardMaterial({ color: '#df9a9f', roughness: .63 });
+  const blue = new THREE.MeshPhysicalMaterial({ color: '#1254B8', roughness: .23, metalness: .15, clearcoat: .55 });
+  const pink = new THREE.MeshStandardMaterial({ color: '#EE7F9E', roughness: .63 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#b8d0d2', metalness: .18, roughness: .06, transparent: true, opacity: .15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const warm = new THREE.MeshBasicMaterial({ color: '#ffcc8e', toneMapped: false });
   const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -136,6 +136,39 @@ export function createStudio(canvas, invalidate, onFailure) {
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.5, .75), new THREE.MeshBasicMaterial({ map: signTexture, transparent: true, toneMapped: false }));
   sign.position.set(0, 6.04, 8.57); scene.add(sign);
 
+  // TEMPORARY spatial blocking: one home office reused for the opening and return.
+  box(15,.2,16,60,0,1,stone,false);
+  box(15,6,.25,60,3,-5,charcoal);
+  box(.25,6,16,67,3,1,charcoal);
+  box(7,.2,3.2,60,1.15,-2,wood);
+  for(const x of [57.2,62.8]) box(.15,1.2,2.8,x,.55,-2,black);
+  box(3.5,2.15,.15,60,2.38,-2.5,black);
+  box(.18,.5,.18,60,1.5,-2.5,black);box(1.1,.08,.6,60,1.27,-2.3,black);
+  box(1.1,.04,.8,58,1.3,-1.6,stone);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.33,24),stone);cup.position.set(62,1.42,-1.5);scene.add(cup);
+  const paper=box(.7,.018,.9,58.1,1.34,-1.5,blue);paper.rotation.y=-.2;
+  const starCanvas=document.createElement('canvas');starCanvas.width=starCanvas.height=256;
+  const sc=starCanvas.getContext('2d');sc.fillStyle='#1254B8';sc.fillRect(0,0,256,256);sc.strokeStyle='#F2B638';sc.lineWidth=9;sc.beginPath();
+  for(let i=0;i<11;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?35:85;sc.lineTo(128+Math.cos(a)*rr,128+Math.sin(a)*rr)}sc.stroke();
+  const ideaTexture=new THREE.CanvasTexture(starCanvas);ideaTexture.colorSpace=THREE.SRGBColorSpace;
+  const ideaMaterial=new THREE.MeshBasicMaterial({map:ideaTexture});
+  const idea=new THREE.Mesh(new THREE.PlaneGeometry(.65,.85),ideaMaterial);idea.rotation.x=-Math.PI/2;idea.position.set(58.1,1.36,-1.5);scene.add(idea);
+  const moodboard=box(3,2,.12,-4,2.8,-8.8,wood);
+  const studioIdea=new THREE.Mesh(new THREE.PlaneGeometry(.65,.85),ideaMaterial);studioIdea.position.set(-4,2.9,-8.7);scene.add(studioIdea);
+  box(5,.15,2,3,1.2,-7,wood);box(2.8,1.6,.15,3,2.2,-7.6,black);
+  const homeLight=new THREE.PointLight('#ffe1af',70,18,2);homeLight.position.set(56,5,1);scene.add(homeLight);
+  const screenCanvas=document.createElement('canvas');screenCanvas.width=1280;screenCanvas.height=720;
+  const screenContext=screenCanvas.getContext('2d');const homeTexture=new THREE.CanvasTexture(screenCanvas);homeTexture.colorSpace=THREE.SRGBColorSpace;
+  const homeScreen=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.86),new THREE.MeshBasicMaterial({map:homeTexture,toneMapped:false}));homeScreen.position.set(60,2.38,-2.4);scene.add(homeScreen);
+  let screenState='';
+  function drawHome(pose){const key=pose.chapterIndex+':'+Math.floor(pose.local*4);if(key===screenState)return;screenState=key;
+    const c=screenContext;c.fillStyle='#FFF7E7';c.fillRect(0,0,1280,720);c.fillStyle='#101010';c.font='bold 42px Arial';c.fillText('2B1 Creative',70,80);c.font='54px Georgia';
+    const labels=['An idea worth exploring.','Get the offer — $1,500','Tell us your story.','','','','Your private preview is ready.','Two consolidated revision rounds.','Your world is live.'];
+    c.fillText(labels[pose.chapterIndex]||'Creative direction',70,210);c.font='28px Arial';
+    const notes=pose.chapterIndex===1?['Illustrative purchase only','Project secured · story simulation']:pose.chapterIndex===2?['Your business → Your audience → Your vision','Creative preferences selected']:pose.chapterIndex===7?['Round 1: direction and feedback','Round 2: refinements → Final approval']:['Your idea. Your identity. Your experience.'];
+    notes.forEach((n,i)=>c.fillText(n,70,310+i*65));c.fillStyle='#1254B8';c.fillRect(70,520,Math.min(1100,240+pose.local*850),40);homeTexture.needsUpdate=true;
+  }
+
   // The project display is part of the room, using the user's actual supplied artwork.
   box(9.65, 5.48, .25, 0, 3.12, -9.65, black);
   box(10, .055, .2, 0, .32, -9.4, warm, false);
@@ -206,7 +239,7 @@ export function createStudio(canvas, invalidate, onFailure) {
       const fov = width < 760 ? 50 + pose.progress * 20 : 47;
       if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
       camera.position.set(pose.position[0] + pointer[0] * .24, pose.position[1] + pointer[1] * .12, pose.position[2]);
-      camera.lookAt(pointer[0] * .08, 2.85 + pointer[1] * .04, -9.5);
+      camera.lookAt(...(pose.look || [0,2.85,-9.5])); drawHome(pose);
       doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
       if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }
       renderer.render(scene, camera);
