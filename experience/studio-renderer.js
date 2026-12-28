@@ -211,8 +211,14 @@ export function createStudio(canvas, invalidate, onFailure) {
   const finishedModel=new THREE.Mesh(modelGeometry,finalMaterial);finishedModel.castShadow=true;creationGroup.add(finishedModel);
   const wireMaterial=new THREE.MeshBasicMaterial({color:'#F2B638',wireframe:true,transparent:true});
   creationGroup.add(new THREE.Mesh(modelGeometry,wireMaterial));
-  box(.75,1.5,.1,62.3,1.98,-2.3,black);
-  const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.63,1.36),new THREE.MeshBasicMaterial({color:'#111111',toneMapped:false}));phoneScreen.position.set(62.3,1.98,-2.24);scene.add(phoneScreen);
+  const phoneOutline=new THREE.Shape();
+  phoneOutline.moveTo(-.17,-.47);phoneOutline.lineTo(.17,-.47);phoneOutline.quadraticCurveTo(.225,-.47,.225,-.415);
+  phoneOutline.lineTo(.225,.415);phoneOutline.quadraticCurveTo(.225,.47,.17,.47);phoneOutline.lineTo(-.17,.47);phoneOutline.quadraticCurveTo(-.225,.47,-.225,.415);
+  phoneOutline.lineTo(-.225,-.415);phoneOutline.quadraticCurveTo(-.225,-.47,-.17,-.47);
+  const phoneBody=new THREE.Mesh(new THREE.ExtrudeGeometry(phoneOutline,{depth:.055,bevelEnabled:false,curveSegments:8}),black);
+  phoneBody.position.set(61.75,1.76,-2.3);phoneBody.castShadow=true;scene.add(phoneBody);
+  box(.38,.04,.22,61.75,1.28,-2.35,black);
+  const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.39,.84),new THREE.MeshBasicMaterial({color:'#111111',toneMapped:false}));phoneScreen.position.set(61.75,1.76,-2.24);scene.add(phoneScreen);
   const deviceCache=new Map();let desktopSource='',phoneSource='';
   function updatePortfolioScreens(){
     for(const [kind,mesh] of [['desktop',homeScreen],['mobile',phoneScreen]]){
