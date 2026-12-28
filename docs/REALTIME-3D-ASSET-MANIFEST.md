@@ -1,0 +1,37 @@
+# Real-time 3D cinematic proof and production assets
+
+## What is implemented
+
+Primary rendering is Three.js/WebGL geometry, not photographic layers or pre-rendered footage. The home office, furniture, monitor, notebook, coffee, idea paper, physical foreground column and adjacent creative workstation are meshes. Two temporary articulated human mannequins have joint groups and looping seated-typing AnimationClips evaluated with AnimationMixer. A Catmull–Rom camera spline changes position around the figures and desk; a second spline controls gaze. Scroll runs forward/back along this route. The second workstation is reached in the same connected room, not by teleporting between photos. Character time pauses under Pause/reduced motion and offscreen/hidden rendering suspends.
+
+Scope is a technical proof for chapters 1–3 only. The approved full narrative remains: It starts with an idea; Tell us what you imagine; Two visions. One direction; Watch your world take shape; See your vision become reality; Now let the world experience it. Do not implement remaining chapters until this foundation is approved. The second station establishes spatial continuity; the complete studio and final showcase are future scene dressing, not claimed complete here.
+
+All characters and room models are **original temporary primitive meshes**. The people are articulated mannequins, not production human likenesses. Their typing establishes working joint animation, not final believable hand/finger performance. Photographic assets are not used as the primary proof. Existing portfolio recordings, paired HTML devices and sales infrastructure are retained outside the 3D sequence.
+
+## Asset acquisition manifest
+
+Budgets are targets for the visible scene, not guarantees. Use metres, Y-up, consistent pivots, baked transforms, named objects and tested LODs. PBR metallic/roughness workflow, sRGB base color and linear data maps. Prefer GLB with meshopt compression and KTX2/Basis textures after loader support is added; retain original editable source files. No acquisition or generation fees are authorized by this manifest.
+
+| Asset | Purpose / appearance | Format / triangle target | Textures | Rig / clips | Reuse and acquisition |
+|---|---|---|---|---|---|
+| Customer human | Warm realistic business owner in neutral ink/cream casual clothing; visible seated silhouette and hands | GLB, 25–45k; 10–15k mobile LOD | 2K base/normal/ORM, 1K mobile; no 4K skin dependency | Humanoid named skeleton, skin weights, seated idle, typing 3–5s, sketching 3–5s, subtle pleased reaction 2–3s; root motion disabled | Reuse home opening/onboarding/reveal. Existing licensed rigged human can be used after web redistribution and animation rights are verified; otherwise custom character artist/generation plus manual rigging |
+| Creative team human | Distinct director/designer, cream shirt, natural seated posture | GLB, 25–45k, mobile LOD | 2K PBR atlases | Compatible skeleton, seated typing, reviewing board, turn toward colleague, standing idle; optional walking in-place loop | Reuse across studio angles. Existing appropriately licensed rig and clips preferable; do not assume a marketplace download permits public GLB hosting |
+| Home-office modular kit | Warm oak desk, cream plaster, window, curtains, chair, shelf, lamp and plants | GLB modules; 60–100k combined desktop, 35k mobile | Shared 1–2K PBR atlases, baked AO; avoid per-prop 4K maps | Static; optional curtain bone/shape key | Reuse in four narrative chapters. CC0 or explicit redistributable commercial environment kit can work; confirm exact source license and keep attribution receipt |
+| Desk props | Notebook/sketches, coffee cup, keyboard and mouse | GLB, 10–15k combined | Shared 1K atlas; editable notebook insert | Static, sensible hand-interaction pivots | Reusable licensed props or simple original modeling; paper/star artwork must be original 2B1 |
+| Studio modular kit | Compact charcoal/cream studio, timber, cobalt accents, glass doorway, two stations, moodboard and sculpture | GLB, 80–140k combined, 50k mobile LOD | Shared 2K PBR, reflection probes/baked AO; selective real-time shadows | Doors separate named nodes; no giant monolithic bake | Existing original pavilion geometry reusable now; production kit can be original or explicitly redistributable licensed assets |
+| Scrapbook art | Cobalt paper/yellow star, torn cream references, restrained colored swatches | Thin GLB meshes, <2k combined | Original transparent 1K atlas; alpha cutout preferred to large transparent stacks | Optional paper bend bones or morphs | Original branded artwork, reused across rooms; no external generator needed for basic graphics |
+| Creation model | One original product/environment sculpture shown from wireframe to textured | GLB, 10–25k | 1–2K PBR plus code-native wireframe state | Shared geometry; optional morph and slow turntable | Reusable custom asset; licensed mesh possible after redistribution check |
+| Desktop and phone | Realistic simple bezels with separate correctly sized screen meshes | GLB, 5–12k combined | Shared 1K material atlas; screen UVs independently mapped | Static; screen origin and corner transforms documented | Original procedural devices sufficient for proof; production model optional. Feed actual recordings with VideoTexture only on user activation; mirror accessible HTML controls |
+| Lighting package | Home warm window light; studio coherent neutral/warm practicals | HDR environment 1–2K, optional baked lightmaps | Compressed HDR/EXR source converted for web | Static probes; one selected dynamic shadow light | Original procedural environment is reusable; verify redistribution rights for any external HDR |
+
+## Performance targets and loading
+
+Target 200–300k visible triangles desktop and 80–120k mobile, two visible humans maximum initially, one shadow map, capped pixel ratio, and 8–15 MB compressed scene transfer with staged model loading. These are acceptance budgets to profile, not measured results. Load the home first and the next workstation kit during idle time. Dispose abandoned video textures; do not load all portfolio videos. AnimationMixer avoids manual per-frame deformation logic. Pause hidden/offscreen work; reduced motion freezes character animation and permits explicit camera poses. A readable static fallback must keep offer/portfolio access intact when WebGL fails.
+
+## Needed from the owner for production
+
+No external model is required to run this proof. To reach realistic human/environment quality, provide licensed GLB/FBX humans and the clips listed above, plus source/license files, or approve a specific asset source and budget for acquisition/custom production. FBX animation requires conversion/retargeting and validation against the chosen skeleton. We will verify licensing before hosting models publicly. Do not provide photographs as substitutes for required 3D models. No rigged human assets were present in the inspected project.
+
+## Acceptance checks before expanding scope
+
+Confirm visible body animation, real perspective changes around furniture, a column/workstation transition, reversible scroll, keyboard range, pause/static mode, mobile readability, and preserved checkout acknowledgment. Review physical-device GPU performance and production asset quality separately. No new payment API, security claim, commercial result or service-term change is part of this proof.

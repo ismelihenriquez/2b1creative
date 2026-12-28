@@ -156,7 +156,7 @@ export function createStudio(canvas, invalidate, onFailure) {
   const moodboard=box(3,2,.12,-4,2.8,-8.8,wood);
   const studioIdea=new THREE.Mesh(new THREE.PlaneGeometry(.65,.85),ideaMaterial);studioIdea.position.set(-4,2.9,-8.7);scene.add(studioIdea);
   box(5,.15,2,3,1.2,-7,wood);box(2.8,1.6,.15,3,2.2,-7.6,black);
-  const homeLight=new THREE.PointLight('#ffe1af',70,18,2);homeLight.position.set(56,5,1);scene.add(homeLight);
+  const homeLight=new THREE.PointLight('#ffe1af',250,18,2);homeLight.position.set(56,5,1);scene.add(homeLight);
   const screenCanvas=document.createElement('canvas');screenCanvas.width=1280;screenCanvas.height=720;
   const screenContext=screenCanvas.getContext('2d');const homeTexture=new THREE.CanvasTexture(screenCanvas);homeTexture.colorSpace=THREE.SRGBColorSpace;
   const homeScreen=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.86),new THREE.MeshBasicMaterial({map:homeTexture,toneMapped:false}));homeScreen.position.set(60,2.38,-2.4);scene.add(homeScreen);
@@ -168,6 +168,42 @@ export function createStudio(canvas, invalidate, onFailure) {
     const notes=pose.chapterIndex===1?['Illustrative purchase only','Project secured · story simulation']:pose.chapterIndex===2?['Your business → Your audience → Your vision','Creative preferences selected']:pose.chapterIndex===7?['Round 1: direction and feedback','Round 2: refinements → Final approval']:['Your idea. Your identity. Your experience.'];
     notes.forEach((n,i)=>c.fillText(n,70,310+i*65));c.fillStyle='#1254B8';c.fillRect(70,520,Math.min(1100,240+pose.local*850),40);homeTexture.needsUpdate=true;
   }
+
+  // Original temporary articulated mannequins: actual meshes and AnimationMixer tracks.
+  const skin=new THREE.MeshStandardMaterial({color:'#bd8d70',roughness:.8});
+  const shirt=new THREE.MeshStandardMaterial({color:'#1254B8',roughness:.8});
+  const trousers=new THREE.MeshStandardMaterial({color:'#252a31',roughness:.9});
+  const mixers=[]; const animatedArms=[];
+  function mannequin(x,z){
+    const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+    function part(geometry,material,px,py,pz,parent=root){const m=new THREE.Mesh(geometry,material);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+    part(new THREE.BoxGeometry(.65,.75,.32),shirt,0,1.35,0);
+    const head=new THREE.Group();head.name='head';head.position.set(0,1.94,0);root.add(head);
+    part(new THREE.SphereGeometry(.23,20,16),skin,0,0,0,head);
+    part(new THREE.SphereGeometry(.235,20,12,0,Math.PI*2,0,Math.PI*.48),trousers,0,.035,0,head);
+    part(new THREE.SphereGeometry(.06,10,8),skin,0,-.025,-.22,head);
+    for(const side of [-1,1]){
+      const arm=new THREE.Group();arm.name=side<0?'armL':'armR';arm.position.set(side*.39,1.65,0);arm.rotation.x=.75;root.add(arm);
+      part(new THREE.CapsuleGeometry(.095,.3,4,10),shirt,0,-.22,0,arm);
+      const fore=new THREE.Group();fore.name=side<0?'foreL':'foreR';fore.position.y=-.44;fore.rotation.x=.8;arm.add(fore);animatedArms.push(fore);
+      part(new THREE.CapsuleGeometry(.075,.28,4,10),skin,0,-.2,0,fore);part(new THREE.SphereGeometry(.09,10,8),skin,0,-.42,0,fore);
+      part(new THREE.BoxGeometry(.23,.22,.55),trousers,side*.19,.88,-.2);part(new THREE.CapsuleGeometry(.11,.55,4,10),trousers,side*.19,.45,-.47);
+      part(new THREE.BoxGeometry(.25,.13,.43),black,side*.19,.13,-.57);
+    }
+    box(.85,.12,.85,x,.78,z,black);box(.12,.72,.12,x,.36,z,black);
+    const tracks=[new THREE.NumberKeyframeTrack('foreL.rotation[x]',[0,.6,1.2,1.8,2.4],[.8,.93,.79,.9,.8]),new THREE.NumberKeyframeTrack('foreR.rotation[x]',[0,.6,1.2,1.8,2.4],[.92,.8,.91,.79,.92]),new THREE.NumberKeyframeTrack('head.rotation[y]',[0,1.2,2.4],[.08,-.09,.08])];
+    const mixer=new THREE.AnimationMixer(root);mixer.clipAction(new THREE.AnimationClip('Seated typing',2.4,tracks)).play();mixers.push(mixer);
+  }
+  mannequin(60,.35);mannequin(64,-1.5);
+  box(3,.16,1.8,64,1.15,-3.7,wood);box(2,1.2,.12,64,2,-4.3,black);
+  box(.6,5,.6,62,2.5,1,charcoal);
+  box(3,2,.12,65,2.8,-4.9,wood);
+  const boardIdea=new THREE.Mesh(new THREE.PlaneGeometry(.6,.8),ideaMaterial);boardIdea.position.set(64.3,2.7,-4.81);scene.add(boardIdea);
+  const fill=new THREE.PointLight('#74D9DF',35,12,2);fill.position.set(65,4,-2);scene.add(fill);
+  for(let i=0;i<4;i++)box(.5,.7,.15,56.5+i*.7,2.7,-4.78,i%2?pink:blue);
+  scene.add(new THREE.AmbientLight('#fff1dd',1.2));
+  const cameraPath=new THREE.CatmullRomCurve3([new THREE.Vector3(54.7,3.4,5),new THREE.Vector3(55.8,2.6,.8),new THREE.Vector3(58,2.7,-.5),new THREE.Vector3(60.8,3.1,2.8),new THREE.Vector3(63.2,2.7,1.8),new THREE.Vector3(66,2.8,1.2)]);
+  const lookPath=new THREE.CatmullRomCurve3([new THREE.Vector3(60,1.6,-.5),new THREE.Vector3(60,1.8,-.3),new THREE.Vector3(60,1.8,-1),new THREE.Vector3(62,2,-3),new THREE.Vector3(64,1.8,-4.5),new THREE.Vector3(64,1.7,-2.8)]);
 
   // The project display is part of the room, using the user's actual supplied artwork.
   box(9.65, 5.48, .25, 0, 3.12, -9.65, black);
@@ -238,8 +274,9 @@ export function createStudio(canvas, invalidate, onFailure) {
       }
       const fov = width < 760 ? 50 + pose.progress * 20 : 47;
       if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
-      camera.position.set(pose.position[0] + pointer[0] * .24, pose.position[1] + pointer[1] * .12, pose.position[2]);
-      camera.lookAt(...(pose.look || [0,2.85,-9.5])); drawHome(pose);
+      if(pose.spatialProof){camera.position.copy(cameraPath.getPointAt(pose.progress));camera.lookAt(lookPath.getPointAt(pose.progress));mixers.forEach(m=>m.setTime(pose.animationTime||0));canvas.dataset.jointAngle=animatedArms[0].rotation.x.toFixed(4);canvas.dataset.cameraPosition=camera.position.toArray().map(n=>n.toFixed(2)).join();reflection.visible=false;renderer.shadowMap.needsUpdate=true;}
+      else {camera.position.set(...pose.position);camera.lookAt(...(pose.look||[0,2.85,-9.5]));}
+      drawHome(pose);
       doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
       if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }
       renderer.render(scene, camera);
