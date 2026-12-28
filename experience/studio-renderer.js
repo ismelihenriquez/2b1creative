@@ -145,7 +145,7 @@ export function createStudio(canvas, invalidate, onFailure) {
   box(3.5,2.15,.15,60,2.38,-2.5,black);
   box(.18,.5,.18,60,1.5,-2.5,black);box(1.1,.08,.6,60,1.27,-2.3,black);
   box(1.1,.04,.8,58,1.3,-1.6,stone);
-  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.33,24),stone);cup.position.set(62,1.42,-1.5);scene.add(cup);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.33,24),stone);cup.position.set(57.7,1.42,-1.5);scene.add(cup);
   const paper=box(.7,.018,.9,58.1,1.34,-1.5,blue);paper.rotation.y=-.2;
   const starCanvas=document.createElement('canvas');starCanvas.width=starCanvas.height=256;
   const sc=starCanvas.getContext('2d');sc.fillStyle='#1254B8';sc.fillRect(0,0,256,256);sc.strokeStyle='#F2B638';sc.lineWidth=9;sc.beginPath();
@@ -163,9 +163,9 @@ export function createStudio(canvas, invalidate, onFailure) {
   let screenState='';
   function drawHome(pose){const key=pose.chapterIndex+':'+Math.floor(pose.local*4);if(key===screenState)return;screenState=key;
     const c=screenContext;c.fillStyle='#FFF7E7';c.fillRect(0,0,1280,720);c.fillStyle='#101010';c.font='bold 42px Arial';c.fillText('2B1 Creative',70,80);c.font='54px Georgia';
-    const labels=['An idea worth exploring.','Get the offer — $1,500','Tell us your story.','','','','Your private preview is ready.','Two consolidated revision rounds.','Your world is live.'];
+    const labels=['An idea worth exploring.','Tell us what you imagine.','A shared creative direction.','Watch your world take shape.','Your private preview is ready.','Your world is live.'];
     c.fillText(labels[pose.chapterIndex]||'Creative direction',70,210);c.font='28px Arial';
-    const notes=pose.chapterIndex===1?['Illustrative purchase only','Project secured · story simulation']:pose.chapterIndex===2?['Your business → Your audience → Your vision','Creative preferences selected']:pose.chapterIndex===7?['Round 1: direction and feedback','Round 2: refinements → Final approval']:['Your idea. Your identity. Your experience.'];
+    const notes=pose.chapterIndex===0?['Illustrative purchase only — no payment','Project secured · story simulation']:pose.chapterIndex===1?['Business → Audience → Vision','Creative preferences selected']:pose.chapterIndex===4?[pose.local<.5?'Round 1: direction and feedback':'Round 2: consolidated refinements',pose.local>.8?'Final approval':'Private preview review']:['Your idea. Your identity. Your experience.'];
     notes.forEach((n,i)=>c.fillText(n,70,310+i*65));c.fillStyle='#1254B8';c.fillRect(70,520,Math.min(1100,240+pose.local*850),40);homeTexture.needsUpdate=true;
   }
 
@@ -202,8 +202,25 @@ export function createStudio(canvas, invalidate, onFailure) {
   const fill=new THREE.PointLight('#74D9DF',35,12,2);fill.position.set(65,4,-2);scene.add(fill);
   for(let i=0;i<4;i++)box(.5,.7,.15,56.5+i*.7,2.7,-4.78,i%2?pink:blue);
   scene.add(new THREE.AmbientLight('#fff1dd',1.2));
-  const cameraPath=new THREE.CatmullRomCurve3([new THREE.Vector3(54.7,3.4,5),new THREE.Vector3(55.8,2.6,.8),new THREE.Vector3(58,2.7,-.5),new THREE.Vector3(60.8,3.1,2.8),new THREE.Vector3(63.2,2.7,1.8),new THREE.Vector3(66,2.8,1.2)]);
-  const lookPath=new THREE.CatmullRomCurve3([new THREE.Vector3(60,1.6,-.5),new THREE.Vector3(60,1.8,-.3),new THREE.Vector3(60,1.8,-1),new THREE.Vector3(62,2,-3),new THREE.Vector3(64,1.8,-4.5),new THREE.Vector3(64,1.7,-2.8)]);
+  const cameraPath=new THREE.CatmullRomCurve3([new THREE.Vector3(54.7,3.4,5),new THREE.Vector3(55.8,2.6,.8),new THREE.Vector3(58,2.7,-.5),new THREE.Vector3(60.8,3.1,2.8),new THREE.Vector3(63.2,2.7,1.8),new THREE.Vector3(66,2.8,1.2),new THREE.Vector3(64.5,2.3,-1),new THREE.Vector3(62,2.9,2),new THREE.Vector3(59,2.8,3.7)]);
+  const lookPath=new THREE.CatmullRomCurve3([new THREE.Vector3(60,1.6,-.5),new THREE.Vector3(60,1.8,-.3),new THREE.Vector3(60,1.8,-1),new THREE.Vector3(62,2,-3),new THREE.Vector3(64,1.8,-4.5),new THREE.Vector3(64,1.7,-2.8),new THREE.Vector3(64,1.8,-3.5),new THREE.Vector3(60,2.3,-2),new THREE.Vector3(60,2.2,-2.4)]);
+  const creationGroup=new THREE.Group();creationGroup.position.set(64,1.85,-3.7);scene.add(creationGroup);
+  const modelGeometry=new THREE.IcosahedronGeometry(.45,1);
+  const finalMaterial=new THREE.MeshStandardMaterial({color:'#74D9DF',metalness:.35,roughness:.25,transparent:true,opacity:0});
+  const finishedModel=new THREE.Mesh(modelGeometry,finalMaterial);finishedModel.castShadow=true;creationGroup.add(finishedModel);
+  const wireMaterial=new THREE.MeshBasicMaterial({color:'#F2B638',wireframe:true,transparent:true});
+  creationGroup.add(new THREE.Mesh(modelGeometry,wireMaterial));
+  box(.75,1.5,.1,62.3,1.98,-2.3,black);
+  const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.63,1.36),new THREE.MeshBasicMaterial({color:'#111111',toneMapped:false}));phoneScreen.position.set(62.3,1.98,-2.24);scene.add(phoneScreen);
+  const deviceCache=new Map();let desktopSource='',phoneSource='';
+  function updatePortfolioScreens(){
+    for(const [kind,mesh] of [['desktop',homeScreen],['mobile',phoneScreen]]){
+      const image=document.querySelector('#pair-'+kind+' img');if(!image)continue;const src=image.getAttribute('src');
+      if(!src||deviceCache.get(kind)===src)continue;deviceCache.set(kind,src);
+      new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;if(mesh.material.map&&mesh.material.map!==homeTexture)mesh.material.map.dispose();mesh.material.map=t;mesh.material.needsUpdate=true;invalidate();});
+    }
+  }
+
 
   // The project display is part of the room, using the user's actual supplied artwork.
   box(9.65, 5.48, .25, 0, 3.12, -9.65, black);
@@ -276,7 +293,10 @@ export function createStudio(canvas, invalidate, onFailure) {
       if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
       if(pose.spatialProof){camera.position.copy(cameraPath.getPointAt(pose.progress));camera.lookAt(lookPath.getPointAt(pose.progress));mixers.forEach(m=>m.setTime(pose.animationTime||0));canvas.dataset.jointAngle=animatedArms[0].rotation.x.toFixed(4);canvas.dataset.cameraPosition=camera.position.toArray().map(n=>n.toFixed(2)).join();reflection.visible=false;renderer.shadowMap.needsUpdate=true;}
       else {camera.position.set(...pose.position);camera.lookAt(...(pose.look||[0,2.85,-9.5]));}
-      drawHome(pose);
+      const build=Math.max(0,Math.min(1,(pose.progress-.5)*6));
+      creationGroup.rotation.y=(pose.animationTime||0)*.25;finalMaterial.opacity=build;wireMaterial.opacity=1-build;
+      if(pose.chapterIndex===5){updatePortfolioScreens();}else{if(homeScreen.material.map&&homeScreen.material.map!==homeTexture)homeScreen.material.map.dispose();homeScreen.material.map=homeTexture;homeScreen.material.needsUpdate=true;deviceCache.clear();drawHome(pose);}
+      canvas.dataset.creationProgress=build.toFixed(2);
       doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
       if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }
       renderer.render(scene, camera);
