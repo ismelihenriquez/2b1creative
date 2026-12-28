@@ -18,9 +18,14 @@
   const waitlistDialog = $('#waitlist-dialog');
   const waitlistForm = $('#waitlist-form');
   let lastTrigger;
+  function showInlineWaitlist() {
+    const fallback = $('#waitlist');
+    if (fallback?.tagName === 'DETAILS') fallback.open = true;
+    location.hash = 'waitlist';
+  }
   function openDialog(dialog, trigger) {
     if (!dialog || typeof dialog.showModal !== 'function') {
-      location.hash = 'waitlist';
+      showInlineWaitlist();
       return;
     }
     lastTrigger = trigger;
@@ -40,7 +45,7 @@
   });
   function openWaitlist(trigger) {
     if (!waitlistDialog || typeof waitlistDialog.showModal !== 'function') {
-      location.hash = 'waitlist';
+      showInlineWaitlist();
       return;
     }
     $('#waitlist-dialog-slot').append(waitlistForm);
@@ -91,6 +96,7 @@
       const bar = $('[role="progressbar"]');
       bar.setAttribute('aria-valuemax', promotion.capacity);
       bar.setAttribute('aria-valuenow', filled);
+      bar.style.setProperty('--spot-count', promotion.capacity);
       bar.setAttribute('aria-valuetext', `${filled} confirmed purchases out of ${promotion.capacity} spots`);
       $('.progress-fill').style.width = `${filled / promotion.capacity * 100}%`;
       if (promotion.status === 'sold out' && !config.additionalSpotsReleased) {

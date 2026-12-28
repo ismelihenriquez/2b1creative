@@ -36,7 +36,7 @@
     "liveUrl": ""
   },
   {
-    "name": "Dataquant",
+    "name": "DataQuant",
     "category": "Website showcase",
     "description": "Explore the supplied desktop website recording.",
     "desktop": {
@@ -46,8 +46,10 @@
       "height": 1080
     },
     "mobile": {
-      "src": "",
-      "poster": ""
+      "src": "/experience/media/dataquant-mobile.mp4",
+      "poster": "/experience/media/dataquant-mobile.jpg",
+      "width": 1080,
+      "height": 2336
     },
     "liveUrl": ""
   }

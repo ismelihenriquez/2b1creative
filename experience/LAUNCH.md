@@ -67,7 +67,7 @@ Edit `experience/portfolio.json`. For each project, set `desktop.src` and `mobil
 
 Video uses controls, inline playback and `preload="none"`; source assignment is deferred until near the viewport. Device buttons swap the appropriate recording. No autoplay or third-party player is loaded. Supply edited, compressed desktop/mobile recordings with no unnecessary audio; if recordings contain meaningful audio, supply captions/transcripts as part of the media update before launch.
 
-The supplied Mazerance and Sigma OS desktop/mobile recordings are integrated. Dataquant is the third showcase with its supplied desktop recording; its mobile control is explicitly unavailable until a recording is supplied. Project titles/descriptions are static for no-JS rendering; update the HTML and JSON together if replacing a project. Phones initially select mobile recordings where supplied, and visitors can switch device versions. Recordings start paused and muted, with native playback and sound controls. Original source files remain unchanged in the private local recordings folder. Published MP4 copies preserve the source codecs and have fast-start metadata for streaming; poster images are extracted directly from the supplied recordings.
+The supplied Mazerance, Sigma OS and DataQuant desktop/mobile recordings are integrated into a single selectable gallery. SigmaVue is excluded for now at the owner's request. Update the project tab names/thumbnails and initial no-JavaScript content in `experience/index.html` together with the corresponding JSON record when replacing a project. Phones initially select mobile recordings, and visitors can switch device versions. No video element or MP4 source is created until the visitor presses Play. Changing project/device pauses and unloads the previous recording. Only one player exists at a time. Leaving the gallery or hiding the tab pauses playback. Recordings start muted, with native playback and sound controls. Original source files remain unchanged in the local recordings folder. Published MP4 copies preserve the source codecs and have fast-start metadata for streaming; poster images are extracted directly from the supplied recordings. The owner explicitly approved public GitHub and preview publication of the original five recordings and the added DataQuant mobile recording.
 
 ## Manual customer email workflow
 
@@ -84,7 +84,7 @@ Automated customer emails are deferred. Team notifications are configured in Net
 - Owner reviews and approves draft service/refund terms and the deploy preview.
 - Stripe redirect and link status verified by owner.
 - Netlify form detection, notifications and end-to-end deployed submissions verified.
-- Mazerance and Sigma OS desktop/mobile recordings and Dataquant desktop are integrated. Dataquant mobile remains unavailable until supplied.
+- Mazerance, Sigma OS and DataQuant desktop/mobile recordings are integrated. SigmaVue is intentionally excluded for now.
 - Owner approval before merge/publishing. No live Stripe payment is part of QA.
 
 ## Changed files
@@ -104,3 +104,15 @@ Automated customer emails are deferred. Team notifications are configured in Net
 - Browser interaction checks: required-field blocking, six onboarding steps, industry follow-up, creative-freedom follow-up, copywriting follow-up, terms checkbox blocking unchecked checkout, waitlist dialog opening/closing and restoration of the inline form, mobile menu closing after selection, mobile recording placeholder switching, sold-out CTA replacement, five-spot release and expired zero countdown.
 - Questionnaire and waitlist confirmation views and the exact Calendly link verified. Relevant browser console error/warning logs were empty on inspected pages.
 - No live Stripe payment or production form submission was made. A local Python server checks browser behavior, not Netlify's server-side form acceptance or routing. Those remain deployed-site launch gates above.
+
+## Microsite redesign
+
+- `experience/redesign.css` scopes the new visual system to the landing page; shared questionnaire, terms and confirmation styling stays intact.
+- `experience/redesign.js` owns the keyboard-accessible dimensional hero, section navigation highlighting and single-player project gallery. Existing `experience.js` continues to own checkout, promotion state, waitlist and onboarding behavior.
+- The landing navigation now targets Our Work, What's Included, Our Process, Pricing and FAQ. Its persistent purchase button replaces the redundant floating footer control so content and video controls stay unobstructed.
+- Portfolio follows the hero. Six inclusion cards disclose full scope on expansion. The hybrid-site diagram, ownership/qualification disclosure and four stages replace the long repeated sections. All 16 existing FAQ entries remain.
+- Full waitlist form is static for Netlify detection, inside an expandable inline fallback, and is moved into a native accessible dialog on request. No form fields, names, actions or consent requirements changed.
+- Visual concepting used the built-in Image Gen tool after the owner approved generation credits: coordinated hero, gallery, inclusions/hybrid, ownership/process, pricing and FAQ concepts. Production uses actual project posters and native CSS diagrams, rather than invented project artwork from the concepts. Generated concepts remain local, outside the public site.
+- At the 1440px desktop comparison viewport, page height changed from 14,129px to approximately 7,100px (about 50% shorter); at 390px mobile, from 16,336px to approximately 9,200px (about 44% shorter). These measurements use the default collapsed disclosures.
+- Motion is limited to the cursor-responsive CSS scene, small hover transforms, section-progress accents and smooth native anchors. Content never relies on fade-in visibility; reduced-motion preferences suppress nonessential motion. No scroll interception, intro sequence, rendering framework or 3D engine was added.
+- Redesign regression read-back confirms the original checkout acknowledgment dialog and full waitlist form are unchanged, and the promotion config/state, terms, questionnaire and confirmation files are unchanged. Browser QA covers the ordinary/immersive controls, keyboard range control, keyboard project tabs, all six recording variants, one-video unloading, mobile menu, active anchors, waitlist modal/inline fallback, required onboarding validation and unchanged Calendly link. Manual sold-out UI was checked locally and the original active config restored before commit.
