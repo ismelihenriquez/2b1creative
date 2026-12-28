@@ -1,0 +1,6 @@
+interface:
+  display_name: "2B1 Product UX"
+  short_description: "Build accessible app flows and clear interaction states"
+  default_prompt: "Use $2b1-product-ux to improve this user journey and its interface states."
+policy:
+  allow_implicit_invocation: true

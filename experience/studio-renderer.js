@@ -1,0 +1,225 @@
+import * as THREE from './vendor/three.module.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { Reflector } from './vendor/Reflector.js';
+
+// A small architectural scene. No external model, runtime CDN or continuous idle loop.
+export function createStudio(canvas, invalidate, onFailure) {
+  const mobile = matchMedia('(max-width:760px)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'low-power', alpha: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.35 : 1.65));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#cbd4d8');
+  scene.fog = new THREE.Fog('#cbd4d8', 48, 110);
+  const camera = new THREE.PerspectiveCamera(47, 1, .08, 140);
+  const environment = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environmentTarget = pmrem.fromScene(environment, .04);
+  scene.environment = environmentTarget.texture;
+  scene.environmentIntensity = .45;
+  environment.dispose();
+  pmrem.dispose();
+
+  let seed = 143;
+  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  function surface(base, grout = false) {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+    const data = ctx.getImageData(0, 0, 512, 512);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const noise = (random() - .5) * 17;
+      for (let channel = 0; channel < 3; channel++) data.data[i + channel] += noise;
+    }
+    ctx.putImageData(data, 0, 0);
+    if (grout) {
+      ctx.strokeStyle = '#79766b50'; ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, 510, 510);
+      ctx.strokeStyle = '#fff4'; ctx.lineWidth = 1; ctx.strokeRect(4, 4, 506, 506);
+    } else {
+      for (let i = 0; i < 160; i++) {
+        ctx.fillStyle = random() > .5 ? '#ffffff05' : '#00000006';
+        ctx.fillRect(random() * 512, 0, 1 + random() * 3, 512);
+      }
+    }
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+  const stoneMap = surface('#c5b9a1', true); stoneMap.repeat.set(40, 50);
+  const wallMap = surface('#514c46'); wallMap.repeat.set(4, 2);
+  const timberMap = surface('#756049'); timberMap.repeat.set(2, 14);
+  const stone = new THREE.MeshStandardMaterial({ color: '#e9decb', map: stoneMap, roughness: .63, metalness: .06, bumpMap: stoneMap, bumpScale: .045 });
+  const charcoal = new THREE.MeshStandardMaterial({ color: '#9d9690', map: wallMap, roughness: .85, bumpMap: wallMap, bumpScale: .035 });
+  const black = new THREE.MeshStandardMaterial({ color: '#151b1e', roughness: .3, metalness: .65 });
+  const wood = new THREE.MeshStandardMaterial({ color: '#c3ab89', map: timberMap, roughness: .55 });
+  const blue = new THREE.MeshPhysicalMaterial({ color: '#0646b9', roughness: .23, metalness: .15, clearcoat: .55 });
+  const pink = new THREE.MeshStandardMaterial({ color: '#df9a9f', roughness: .63 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#b8d0d2', metalness: .18, roughness: .06, transparent: true, opacity: .15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const warm = new THREE.MeshBasicMaterial({ color: '#ffcc8e', toneMapped: false });
+  const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+  function box(w, h, d, x, y, z, material, shadow = true, parent = scene) {
+    const mesh = new THREE.Mesh(boxGeometry, material);
+    mesh.scale.set(w, h, d); mesh.position.set(x, y, z);
+    mesh.castShadow = shadow; mesh.receiveShadow = true;
+    parent.add(mesh); return mesh;
+  }
+  // One continuous stone courtyard and interior slab; the camera crosses the real doorway.
+  box(70, .2, 85, 0, -.17, 10, stone, false);
+  box(19, .16, 20, 0, .015, -1, stone, false);
+  // A restrained planar reflection under a translucent stone surface, not a mirror floor.
+  const reflection = new Reflector(new THREE.PlaneGeometry(18, 18), {
+    textureWidth: mobile ? 256 : 512, textureHeight: mobile ? 256 : 512,
+    color: 0xa69e8d, clipBias: .003, multisample: 0
+  });
+  reflection.rotation.x = -Math.PI / 2; reflection.position.set(0, .106, -1);
+  scene.add(reflection);
+  const floorTexture = stoneMap.clone(); floorTexture.repeat.set(10, 10);
+  const floorFinish = stone.clone(); floorFinish.map = floorTexture; floorFinish.bumpMap = floorTexture;
+  floorFinish.transparent = true; floorFinish.opacity = .79; floorFinish.depthWrite = false;
+  const floorSkin = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), floorFinish);
+  floorSkin.rotation.x = -Math.PI / 2; floorSkin.position.set(0, .109, -1); floorSkin.receiveShadow = true; scene.add(floorSkin);
+  box(19, 6.5, .4, 0, 3.2, -10, charcoal);
+  box(.4, 6.5, 19, 9.2, 3.2, -.5, charcoal);
+  box(24, 1.35, 1.0, 0, 6.0, 8.05, charcoal);
+  box(5.2, 5.35, .65, -9.4, 2.65, 8.1, charcoal);
+  box(5.2, 5.35, .65, 9.4, 2.65, 8.1, charcoal);
+  box(24.2, .28, 20, 0, 6.72, -.8, charcoal);
+  box(18, .16, 18, 0, 6.15, -.8, new THREE.MeshStandardMaterial({ color: '#30291f', roughness: .85 }));
+
+  // Shared instanced timber slats keep the ceiling rich without dozens of draw calls.
+  const slats = new THREE.InstancedMesh(boxGeometry, wood, 64);
+  const matrix = new THREE.Matrix4();
+  for (let i = 0; i < 64; i++) {
+    matrix.compose(new THREE.Vector3(-8.7 + i * .277, 6.03, -.8), new THREE.Quaternion(), new THREE.Vector3(.13, .18, 17.7));
+    slats.setMatrixAt(i, matrix);
+  }
+  slats.castShadow = true; slats.receiveShadow = true; scene.add(slats);
+  // Glazed side wall and black mullions, open views to the courtyard planting.
+  for (let z = -8; z <= 7; z += 3) {
+    box(.1, 5.7, .1, -9.03, 3, z, black);
+    box(.025, 5.5, 2.92, -9.03, 3, z + 1.48, glass, false);
+  }
+  box(.12, .12, 19, -9.03, 5.83, -.5, black);
+  box(.12, .12, 19, -9.03, .2, -.5, black);
+  // Fixed sidelights around the sliding central doors.
+  for (const side of [-1, 1]) {
+    box(3.4, 5.2, .025, side * 5.1, 2.73, 8.17, glass, false);
+    for (const x of [3.37, 6.8]) box(.09, 5.45, .14, side * x, 2.73, 8.2, black);
+  }
+  box(13.7, .1, .2, 0, 5.45, 8.2, black);
+  const doors = [-1, 1].map(side => {
+    const group = new THREE.Group(); group.position.set(side * 1.67, 0, 8.28); scene.add(group);
+    box(3.25, 5.3, .025, 0, 2.74, 0, glass, false, group);
+    for (const x of [-1.65, 1.65]) box(.075, 5.4, .12, x, 2.73, 0, black, true, group);
+    for (const y of [.1, 5.4]) box(3.37, .075, .12, 0, y, 0, black, true, group);
+    box(.035, .85, .075, -side * 1.43, 2.55, .09, black, true, group);
+    return group;
+  });
+  // Physical brand sign, drawn in native text rather than generated marketing claims.
+  const signCanvas = document.createElement('canvas'); signCanvas.width = 2048; signCanvas.height = 180;
+  const signContext = signCanvas.getContext('2d');
+  const signTexture = new THREE.CanvasTexture(signCanvas); signTexture.colorSpace = THREE.SRGBColorSpace;
+  function drawSign() {
+    signContext.clearRect(0, 0, 2048, 180); signContext.fillStyle = '#e9d5bf';
+    signContext.font = '500 94px Inter, Arial, sans-serif'; signContext.textAlign = 'center'; signContext.textBaseline = 'middle';
+    signContext.fillText('2 B 1   C R E A T I V E', 1024, 90); signTexture.needsUpdate = true; invalidate();
+  }
+  drawSign(); document.fonts.ready.then(drawSign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.5, .75), new THREE.MeshBasicMaterial({ map: signTexture, transparent: true, toneMapped: false }));
+  sign.position.set(0, 6.04, 8.57); scene.add(sign);
+
+  // The project display is part of the room, using the user's actual supplied artwork.
+  box(9.65, 5.48, .25, 0, 3.12, -9.65, black);
+  box(10, .055, .2, 0, .32, -9.4, warm, false);
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 5.29), new THREE.MeshBasicMaterial({ color: '#171d25', toneMapped: false }));
+  display.position.set(0, 3.12, -9.5); scene.add(display);
+  const loader = new THREE.TextureLoader();
+  loader.load('/experience/media/mazerance-desktop.jpg', texture => {
+    texture.colorSpace = THREE.SRGBColorSpace; display.material.map = texture; display.material.color.set('#ffffff'); display.material.needsUpdate = true; invalidate();
+  }, undefined, () => { /* The accessible project gallery remains available. */ });
+  // Low sculptural cobalt seating and a rose half-disc on a limestone plinth.
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(1.4, .38, 12, 48, Math.PI * 1.55), blue);
+  seat.rotation.x = -Math.PI / 2; seat.rotation.z = .4; seat.position.set(-4.6, .5, -2.3); seat.castShadow = seat.receiveShadow = true; scene.add(seat);
+  box(1.55, 2.05, 1.35, -6.8, 1.08, 12, blue);
+  box(5.4, .75, 1.6, 7.2, .43, 13, blue);
+  box(2.6, .5, 1.7, 5.8, .35, -6.1, stone);
+  const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(0, 3.4); shape.absarc(0, 1.7, 1.7, Math.PI / 2, -Math.PI / 2, true);
+  const sculpture = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .24, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .035, bevelThickness: .035, curveSegments: 36 }), pink);
+  sculpture.position.set(5.2, .62, -6.2); sculpture.rotation.y = -.2; sculpture.castShadow = sculpture.receiveShadow = true; scene.add(sculpture);
+  // Long slim lights and recessed spots are restrained architectural details.
+  for (const x of [-6, 6]) box(.045, .04, 13, x, 5.91, -.8, warm, false);
+  for (const x of [-4, 0, 4]) for (const z of [-7, 0, 6]) {
+    const spot = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .06, 12), warm); spot.position.set(x, 5.91, z); scene.add(spot);
+  }
+  // Garden planters and image-based foliage provide detail at a low geometry cost.
+  box(3.6, .6, 12, -11.5, .18, 15, stone);
+  box(3.6, .6, 12, 11.5, .18, 15, stone);
+  const soil = new THREE.MeshStandardMaterial({ color: '#30372b', roughness: 1 });
+  box(3.35, .07, 11.75, -11.5, .51, 15, soil, false);
+  box(3.35, .07, 11.75, 11.5, .51, 15, soil, false);
+  loader.load('/experience/media/studio-olive.webp', texture => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const foliage = new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .4, roughness: 1, side: THREE.DoubleSide });
+    const depth = new THREE.MeshDepthMaterial({ map: texture, alphaTest: .4, depthPacking: THREE.RGBADepthPacking });
+    for (const [x, z, size, rotation] of [[-12, 14, 11, .12], [12.5, 12, 10.5, -.2], [-13, -3, 10, .35], [-15, -15, 14, 0], [15, -14, 13, -.15]]) {
+      const tree = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.5, size), foliage);
+      tree.position.set(x, size / 2, z); tree.rotation.y = rotation; tree.castShadow = true; tree.customDepthMaterial = depth; scene.add(tree);
+    }
+    renderer.shadowMap.needsUpdate = true; invalidate();
+  }, undefined, () => {});
+
+  scene.add(new THREE.HemisphereLight('#dfebff', '#7b654a', 1.35));
+  const sun = new THREE.DirectionalLight('#ffdfb5', 3.6);
+  sun.position.set(-12, 14, 19); sun.target.position.set(2, 0, -3); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 65 });
+  sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
+  const interior = new THREE.PointLight('#ffd3a0', 45, 22, 2); interior.position.set(0, 4.8, -4); scene.add(interior);
+  const screenLight = new THREE.PointLight('#a3bbff', 15, 12, 2); screenLight.position.set(0, 3, -8); scene.add(screenLight);
+  renderer.shadowMap.needsUpdate = true;
+  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); onFailure(); });
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let width = 0, height = 0, lastDoor = -1;
+  return {
+    hitDisplay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.set((clientX - rect.left) / rect.width * 2 - 1, -((clientY - rect.top) / rect.height * 2 - 1));
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.intersectObject(display, false).length > 0;
+    },
+    render(pose, pointer = [0, 0]) {
+      const nextWidth = canvas.clientWidth, nextHeight = canvas.clientHeight;
+      if (!nextWidth || !nextHeight) return;
+      if (width !== nextWidth || height !== nextHeight) {
+        width = nextWidth; height = nextHeight; renderer.setSize(width, height, false);
+        camera.aspect = width / height; camera.updateProjectionMatrix();
+      }
+      const fov = width < 760 ? 50 + pose.progress * 20 : 47;
+      if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      camera.position.set(pose.position[0] + pointer[0] * .24, pose.position[1] + pointer[1] * .12, pose.position[2]);
+      camera.lookAt(pointer[0] * .08, 2.85 + pointer[1] * .04, -9.5);
+      doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
+      if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }
+      renderer.render(scene, camera);
+    },
+    dispose() {
+      const geometries = new Set(), materials = new Set(), textures = new Set();
+      scene.traverse(object => {
+        if (object.geometry) geometries.add(object.geometry);
+        if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material));
+      });
+      materials.forEach(material => { for (const value of Object.values(material)) if (value?.isTexture) textures.add(value); material.dispose(); });
+      textures.forEach(texture => texture.dispose()); geometries.forEach(geometry => geometry.dispose());
+      reflection.getRenderTarget().dispose(); environmentTarget.dispose(); renderer.dispose();
+    }
+  };
+}

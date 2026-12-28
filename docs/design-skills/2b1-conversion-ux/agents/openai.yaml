@@ -1,0 +1,6 @@
+interface:
+  display_name: "2B1 Conversion UX"
+  short_description: "Make offers and customer journeys clear and usable"
+  default_prompt: "Use $2b1-conversion-ux to improve this offer and its purchase journey."
+policy:
+  allow_implicit_invocation: true

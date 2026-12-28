@@ -5,19 +5,6 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // A real layered browser composition: range, buttons and keyboard all control the depth.
-  const scene = $('#world-scene');
-  const dimension = $('#dimension-control');
-  function setDimension(value) {
-    const level = Math.max(0, Math.min(100, Number(value)));
-    dimension.value = level;
-    scene.style.setProperty('--depth', level / 100);
-    dimension.setAttribute('aria-valuetext', level === 0 ? 'Ordinary flat website' : level === 100 ? 'Fully immersive experience' : `${level}% dimensional`);
-    $$('[data-scene-level]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.sceneLevel) === level)));
-  }
-  dimension.addEventListener('input', () => setDimension(dimension.value));
-  $$('[data-scene-level]').forEach(button => button.addEventListener('click', () => setDimension(button.dataset.sceneLevel)));
-  setDimension(dimension.value);
   // Every section remains visible. Scroll only drives small layout accents and navigation.
   const navigation = $$('[data-section-link]');
   function activateSection(id) {
@@ -74,6 +61,7 @@
   updateGalleryOrientation();
   phoneLayout.addEventListener('change', updateGalleryOrientation);
 
+  document.addEventListener('experience:stop-media', () => { unloadVideo(); poster.hidden = false; play.hidden = false; });
   function unloadVideo() {
     mediaGeneration++;
     const video = $('video', slot);
@@ -136,6 +124,7 @@
     renderSelection();
   }));
   play.addEventListener('click', async () => {
+    document.dispatchEvent(new Event('experience:stop-studio-media'));
     const item = items[project];
     const source = item?.[device];
     const src = safeUrl(source?.src);

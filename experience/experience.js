@@ -168,7 +168,7 @@
       const sticky = $('.sticky-cta');
       const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.target.matches('.hero')) heroVisible = entry.isIntersecting;
+          if (entry.target.matches('.hero,.studio-journey')) heroVisible = entry.isIntersecting;
           else if (entry.target.matches('.video-frame')) {
             if (entry.isIntersecting) visibleMedia.add(entry.target);
             else visibleMedia.delete(entry.target);
@@ -176,7 +176,8 @@
         });
         sticky.hidden = heroVisible || formVisible || visibleMedia.size > 0;
       });
-      observer.observe($('.hero'));
+      const hero = $('.hero,.studio-journey');
+      if (hero) observer.observe(hero);
       observer.observe($('#waitlist'));
       $$('.video-frame').forEach(frame => observer.observe(frame));
       document.body.classList.add('bottom-space');

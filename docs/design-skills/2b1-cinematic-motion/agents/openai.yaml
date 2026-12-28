@@ -1,0 +1,6 @@
+interface:
+  display_name: "2B1 Cinematic Motion"
+  short_description: "Choreograph accessible, frame-aware browser stories"
+  default_prompt: "Use $2b1-cinematic-motion to create and verify this interactive browser sequence."
+policy:
+  allow_implicit_invocation: true
