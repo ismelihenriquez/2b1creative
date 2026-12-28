@@ -1,3 +1,10 @@
 .director-picture,.director-wipe,.director-note,.story-portal,.studio-project{display:none!important}.studio-canvas{display:block!important}.studio-journey{height:440svh}.studio-journey[data-ready=true] .studio-fallback{display:none}.studio-journey:not([data-ready=true]) .studio-fallback{display:none}.studio-location span{display:none}.studio-shade{opacity:1;background:linear-gradient(90deg,#10101066,transparent 70%),linear-gradient(0deg,#101010aa,transparent 45%)}.studio-journey[data-chapter="0"] .story-copy{display:none}.story-copy{z-index:2}.prototype-disclosure{z-index:3}.studio-hud{z-index:4}@media(prefers-reduced-motion:reduce){.studio-journey{height:calc(100svh - 76px)}}
 
 .studio-journey{height:650svh}.studio-journey[data-chapter="5"] .studio-project:not([hidden]){display:block!important;z-index:3}.studio-journey[data-chapter="5"] .story-copy{display:none}.studio-project .button{display:block;margin:12px auto}.studio-project h2{font-size:42px}@media(max-width:760px){.studio-project h2{font-size:32px}.studio-project>p{font-size:23px}}@media(prefers-reduced-motion:reduce){.studio-journey{height:calc(100svh - 76px)}}
+
+/* The purchase path remains usable if WebGL or any runtime module fails. */
+.studio-journey[data-failed=true]{height:calc(100svh - 76px)}
+.studio-journey[data-failed=true] .studio-canvas{display:none!important}
+.studio-journey[data-failed=true] .studio-fallback{display:block!important;visibility:visible}
+.studio-journey[data-failed=true] .studio-route,.studio-journey[data-failed=true] #studio-enter,.studio-journey[data-failed=true] #studio-motion{display:none}
+.studio-journey[data-chapter="0"] .studio-shade{background:linear-gradient(90deg,#101010d9,transparent 80%),linear-gradient(0deg,#10101099,transparent 55%)}

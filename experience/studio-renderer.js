@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { Reflector } from './vendor/Reflector.js';
+import { installVisualUpgrade } from './visual-upgrade.js';
 
-// A small architectural scene. No external model, runtime CDN or continuous idle loop.
+// Scroll-controlled architecture with locally hosted, licensed character and material upgrades.
 export function createStudio(canvas, invalidate, onFailure) {
   const mobile = matchMedia('(max-width:760px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'low-power', alpha: false });
@@ -140,9 +141,9 @@ export function createStudio(canvas, invalidate, onFailure) {
   box(15,.2,16,60,0,1,stone,false);
   box(15,6,.25,60,3,-5,charcoal);
   box(.25,6,16,67,3,1,charcoal);
-  box(7,.2,3.2,60,1.15,-2,wood);
-  for(const x of [57.2,62.8]) box(.15,1.2,2.8,x,.55,-2,black);
-  box(3.5,2.15,.15,60,2.38,-2.5,black);
+  box(4.9,.16,2.8,60,1.15,-2,wood);
+  for(const x of [57.95,62.05]) box(.15,1.2,2.8,x,.55,-2,black);
+  box(2.55,1.48,.12,60,2.05,-2.5,black);
   box(.18,.5,.18,60,1.5,-2.5,black);box(1.1,.08,.6,60,1.27,-2.3,black);
   box(1.1,.04,.8,58,1.3,-1.6,stone);
   const cup=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.33,24),stone);cup.position.set(57.7,1.42,-1.5);scene.add(cup);
@@ -156,10 +157,10 @@ export function createStudio(canvas, invalidate, onFailure) {
   const moodboard=box(3,2,.12,-4,2.8,-8.8,wood);
   const studioIdea=new THREE.Mesh(new THREE.PlaneGeometry(.65,.85),ideaMaterial);studioIdea.position.set(-4,2.9,-8.7);scene.add(studioIdea);
   box(5,.15,2,3,1.2,-7,wood);box(2.8,1.6,.15,3,2.2,-7.6,black);
-  const homeLight=new THREE.PointLight('#ffe1af',250,18,2);homeLight.position.set(56,5,1);scene.add(homeLight);
+  const homeLight=new THREE.PointLight('#ffe1af',35,18,2);homeLight.position.set(56,5,1);scene.add(homeLight);
   const screenCanvas=document.createElement('canvas');screenCanvas.width=1280;screenCanvas.height=720;
   const screenContext=screenCanvas.getContext('2d');const homeTexture=new THREE.CanvasTexture(screenCanvas);homeTexture.colorSpace=THREE.SRGBColorSpace;
-  const homeScreen=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.86),new THREE.MeshBasicMaterial({map:homeTexture,toneMapped:false}));homeScreen.position.set(60,2.38,-2.4);scene.add(homeScreen);
+  const homeScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.35),new THREE.MeshBasicMaterial({map:homeTexture,toneMapped:false}));homeScreen.position.set(60,2.05,-2.42);scene.add(homeScreen);
   let screenState='';
   function drawHome(pose){const key=pose.chapterIndex+':'+Math.floor(pose.local*4);if(key===screenState)return;screenState=key;
     const c=screenContext;c.fillStyle='#FFF7E7';c.fillRect(0,0,1280,720);c.fillStyle='#101010';c.font='bold 42px Arial';c.fillText('2B1 Creative',70,80);c.font='54px Georgia';
@@ -192,16 +193,16 @@ export function createStudio(canvas, invalidate, onFailure) {
     }
     box(.85,.12,.85,x,.78,z,black);box(.12,.72,.12,x,.36,z,black);
     const tracks=[new THREE.NumberKeyframeTrack('foreL.rotation[x]',[0,.6,1.2,1.8,2.4],[.8,.93,.79,.9,.8]),new THREE.NumberKeyframeTrack('foreR.rotation[x]',[0,.6,1.2,1.8,2.4],[.92,.8,.91,.79,.92]),new THREE.NumberKeyframeTrack('head.rotation[y]',[0,1.2,2.4],[.08,-.09,.08])];
-    const mixer=new THREE.AnimationMixer(root);mixer.clipAction(new THREE.AnimationClip('Seated typing',2.4,tracks)).play();mixers.push(mixer);
+    const mixer=new THREE.AnimationMixer(root);mixer.clipAction(new THREE.AnimationClip('Seated typing',2.4,tracks)).play();mixers.push(mixer);return {root,mixer};
   }
-  mannequin(60,.35);mannequin(64,-1.5);
+  const placeholders=[mannequin(60,-.45),mannequin(64,-2.4)];
   box(3,.16,1.8,64,1.15,-3.7,wood);box(2,1.2,.12,64,2,-4.3,black);
   box(.6,5,.6,62,2.5,1,charcoal);
   box(3,2,.12,65,2.8,-4.9,wood);
   const boardIdea=new THREE.Mesh(new THREE.PlaneGeometry(.6,.8),ideaMaterial);boardIdea.position.set(64.3,2.7,-4.81);scene.add(boardIdea);
   const fill=new THREE.PointLight('#74D9DF',35,12,2);fill.position.set(65,4,-2);scene.add(fill);
   for(let i=0;i<4;i++)box(.5,.7,.15,56.5+i*.7,2.7,-4.78,i%2?pink:blue);
-  scene.add(new THREE.AmbientLight('#fff1dd',1.2));
+  scene.add(new THREE.AmbientLight('#fff1dd',.25));
   const cameraPath=new THREE.CatmullRomCurve3([new THREE.Vector3(54.7,3.4,5),new THREE.Vector3(55.8,2.6,.8),new THREE.Vector3(58,2.7,-.5),new THREE.Vector3(60.8,3.1,2.8),new THREE.Vector3(63.2,2.7,1.8),new THREE.Vector3(66,2.8,1.2),new THREE.Vector3(64.5,2.3,-1),new THREE.Vector3(62,2.9,2),new THREE.Vector3(59,2.8,3.7)]);
   const lookPath=new THREE.CatmullRomCurve3([new THREE.Vector3(60,1.6,-.5),new THREE.Vector3(60,1.8,-.3),new THREE.Vector3(60,1.8,-1),new THREE.Vector3(62,2,-3),new THREE.Vector3(64,1.8,-4.5),new THREE.Vector3(64,1.7,-2.8),new THREE.Vector3(64,1.8,-3.5),new THREE.Vector3(60,2.3,-2),new THREE.Vector3(60,2.2,-2.4)]);
   const creationGroup=new THREE.Group();creationGroup.position.set(64,1.85,-3.7);scene.add(creationGroup);
@@ -217,7 +218,7 @@ export function createStudio(canvas, invalidate, onFailure) {
     for(const [kind,mesh] of [['desktop',homeScreen],['mobile',phoneScreen]]){
       const image=document.querySelector('#pair-'+kind+' img');if(!image)continue;const src=image.getAttribute('src');
       if(!src||deviceCache.get(kind)===src)continue;deviceCache.set(kind,src);
-      new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;if(mesh.material.map&&mesh.material.map!==homeTexture)mesh.material.map.dispose();mesh.material.map=t;mesh.material.needsUpdate=true;invalidate();});
+      new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;if(mesh.material.map&&mesh.material.map!==homeTexture)mesh.material.map.dispose();mesh.material.map=t;mesh.material.color.set(0xffffff);mesh.material.needsUpdate=true;invalidate();});
     }
   }
 
@@ -251,30 +252,23 @@ export function createStudio(canvas, invalidate, onFailure) {
   const soil = new THREE.MeshStandardMaterial({ color: '#30372b', roughness: 1 });
   box(3.35, .07, 11.75, -11.5, .51, 15, soil, false);
   box(3.35, .07, 11.75, 11.5, .51, 15, soil, false);
-  loader.load('/experience/media/studio-olive.webp', texture => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const foliage = new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .4, roughness: 1, side: THREE.DoubleSide });
-    const depth = new THREE.MeshDepthMaterial({ map: texture, alphaTest: .4, depthPacking: THREE.RGBADepthPacking });
-    for (const [x, z, size, rotation] of [[-12, 14, 11, .12], [12.5, 12, 10.5, -.2], [-13, -3, 10, .35], [-15, -15, 14, 0], [15, -14, 13, -.15]]) {
-      const tree = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.5, size), foliage);
-      tree.position.set(x, size / 2, z); tree.rotation.y = rotation; tree.castShadow = true; tree.customDepthMaterial = depth; scene.add(tree);
-    }
-    renderer.shadowMap.needsUpdate = true; invalidate();
-  }, undefined, () => {});
+  // Legacy photographic foliage is not loaded for the active 3D narrative.
 
-  scene.add(new THREE.HemisphereLight('#dfebff', '#7b654a', 1.35));
-  const sun = new THREE.DirectionalLight('#ffdfb5', 3.6);
+
+  scene.add(new THREE.HemisphereLight('#dfebff', '#7b654a', .65));
+  const sun = new THREE.DirectionalLight('#ffdfb5', .65);
   sun.position.set(-12, 14, 19); sun.target.position.set(2, 0, -3); scene.add(sun, sun.target);
-  sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  sun.castShadow = false; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 65 });
   sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
   const interior = new THREE.PointLight('#ffd3a0', 45, 22, 2); interior.position.set(0, 4.8, -4); scene.add(interior);
   const screenLight = new THREE.PointLight('#a3bbff', 15, 12, 2); screenLight.position.set(0, 3, -8); scene.add(screenLight);
   renderer.shadowMap.needsUpdate = true;
+  const visualUpgrade=installVisualUpgrade({scene,renderer,canvas,wood,blue,black,placeholders,mixers,invalidate,mobile});
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); onFailure(); });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let width = 0, height = 0, lastDoor = -1;
+  let width = 0, height = 0, lastDoor = -1, previousFrame=0, frameTotal=0, frameCount=0, qualityDrops=0;
   return {
     hitDisplay(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
@@ -283,6 +277,13 @@ export function createStudio(canvas, invalidate, onFailure) {
       return raycaster.intersectObject(display, false).length > 0;
     },
     render(pose, pointer = [0, 0]) {
+      const now=performance.now(),elapsed=now-previousFrame;previousFrame=now;
+      if(elapsed>0&&elapsed<200){frameTotal+=elapsed;frameCount++}
+      if(frameCount>=90){
+        const average=frameTotal/frameCount;canvas.dataset.frameMs=average.toFixed(1);
+        if(average>35&&qualityDrops<2){renderer.setPixelRatio(Math.max(.85,renderer.getPixelRatio()*.8));qualityDrops++;width=0}
+        canvas.dataset.renderScale=renderer.getPixelRatio().toFixed(2);frameTotal=0;frameCount=0;
+      }
       const nextWidth = canvas.clientWidth, nextHeight = canvas.clientHeight;
       if (!nextWidth || !nextHeight) return;
       if (width !== nextWidth || height !== nextHeight) {
@@ -296,12 +297,14 @@ export function createStudio(canvas, invalidate, onFailure) {
       const build=Math.max(0,Math.min(1,(pose.progress-.5)*6));
       creationGroup.rotation.y=(pose.animationTime||0)*.25;finalMaterial.opacity=build;wireMaterial.opacity=1-build;
       if(pose.chapterIndex===5){updatePortfolioScreens();}else{if(homeScreen.material.map&&homeScreen.material.map!==homeTexture)homeScreen.material.map.dispose();homeScreen.material.map=homeTexture;homeScreen.material.needsUpdate=true;deviceCache.clear();drawHome(pose);}
+      visualUpgrade.tick(pose.animationTime||0);
       canvas.dataset.creationProgress=build.toFixed(2);
       doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
       if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }
-      renderer.render(scene, camera);
+      renderer.render(scene, camera);canvas.dataset.drawCalls=String(renderer.info.render.calls);canvas.dataset.triangles=String(renderer.info.render.triangles);
     },
     dispose() {
+      visualUpgrade.dispose();
       const geometries = new Set(), materials = new Set(), textures = new Set();
       scene.traverse(object => {
         if (object.geometry) geometries.add(object.geometry);

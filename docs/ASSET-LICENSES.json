@@ -1,0 +1,175 @@
+{
+  "budgetUSD": 0,
+  "assets": [
+    {
+      "file": "experience/assets/licenses/rocketbox-LICENSE",
+      "source": "https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/fe29e3318b3b56953ecef76818da7394b39de35b/LICENSE",
+      "license": "MIT",
+      "credit": "Microsoft; ch-bas",
+      "bytes": 1070,
+      "sha256": "5d7e8299f1815672b173d74b78bee2798a5a6d4ea553a873c786590b3268b43c",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/licenses/rocketbox-LICENSE-ROCKETBOX.md",
+      "source": "https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/fe29e3318b3b56953ecef76818da7394b39de35b/LICENSE-ROCKETBOX.md",
+      "license": "MIT",
+      "credit": "Microsoft; ch-bas",
+      "bytes": 1066,
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/licenses/rocketbox-CREDITS.md",
+      "source": "https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/fe29e3318b3b56953ecef76818da7394b39de35b/CREDITS.md",
+      "license": "MIT",
+      "credit": "Microsoft; ch-bas",
+      "bytes": 763,
+      "sha256": "05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/Female_Adult_01.low.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-low.zip",
+      "archiveMember": "Female_Adult_01.low.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 577888,
+      "sha256": "59688b3b00268469ddb0c6c4b9986ced70d87eb551f94f1f1ebcbb22d0e09772",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/Female_Adult_01.mid.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-mid.zip",
+      "archiveMember": "Female_Adult_01.mid.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 1284072,
+      "sha256": "7babb8654de360c819570a4e0ebf81484e23e81b00811f5ecd22917986fa83e7",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/Male_Adult_01.low.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-low.zip",
+      "archiveMember": "Male_Adult_01.low.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 553100,
+      "sha256": "9143f166b3a2b3f768c57a548d25fa0c6e3f20cb4a3bcbbf1067965ceb8665fd",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/Male_Adult_01.mid.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-mid.zip",
+      "archiveMember": "Male_Adult_01.mid.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 1169500,
+      "sha256": "3573078d5b3dbb76eb9f3ea17f702324b0df018bacf182680bde04884ea1c183",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/rocketbox-anims-female.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-animations.zip",
+      "archiveMember": "rocketbox-anims-female.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 1379596,
+      "sha256": "325d452b39c233d428043fa6ba1b9a17338217e5a92532fdf411c66e390c2a76",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/people/rocketbox-anims-male.glb",
+      "source": "https://github.com/ch-bas/rocketbox-threejs/releases/download/v0.3.0/rocketbox-threejs-animations.zip",
+      "archiveMember": "rocketbox-anims-male.glb",
+      "license": "MIT",
+      "credit": "Copyright (c) 2020 Microsoft; conversion ch-bas",
+      "bytes": 1532740,
+      "sha256": "a561be52345e83d78f624c2ddc633feffb0c569a84cb0c4675c9666564dca887",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/materials/wood-color.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_floor_01/wooden_floor_01_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 Charlotte Baglioni / Rico Cilliers",
+      "bytes": 266032,
+      "sha256": "db88671c7bff8c02bada2ce7cfd924d02964856f6c92487a912edf33a16cbdd7",
+      "costUSD": 0,
+      "originalSha256": "3487144bf5c7d07a5bea07b2b3754420e583d1f3fe128ecf1df25111e50ecbbc",
+      "modifications": "JPEG decoded and encoded to WebP quality 88; 1024px retained. No asset content changes."
+    },
+    {
+      "file": "experience/assets/materials/wood-normal.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_floor_01/wooden_floor_01_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 Charlotte Baglioni / Rico Cilliers",
+      "bytes": 10704,
+      "sha256": "4b76217ee652293bac1c2e2249d652b185b2d1298c6906372092f634758286e7",
+      "costUSD": 0,
+      "originalSha256": "4120ac8d1498132e2e631e71cdfb524f18f2835fb19f12c5b452a8432f3f8b3a",
+      "modifications": "JPEG decoded and encoded to WebP quality 88; 1024px retained. No asset content changes."
+    },
+    {
+      "file": "experience/assets/materials/wood-rough.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_floor_01/wooden_floor_01_rough_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 Charlotte Baglioni / Rico Cilliers",
+      "bytes": 83946,
+      "sha256": "6e80db9cc32d968e4a7557bbfb612a23d36a93ad3b1ebf524bb94edf4e8fac00",
+      "costUSD": 0,
+      "originalSha256": "6fd83a4c6b33f15fe4d4c8f5bd5b03b70215cef2ecba89cb55f300fdf03f989a",
+      "modifications": "JPEG decoded and encoded to WebP quality 88; 1024px retained. No asset content changes."
+    },
+    {
+      "file": "experience/assets/plant/potted_plant_04.bin",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 James Ray Cock",
+      "modifications": "Unmodified geometry.",
+      "bytes": 241800,
+      "sha256": "158c1d27503d4845eb3573f00c01ae3f4f77f1d6ca8754c67bf1762745946f7f",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/plant/textures/potted_plant_04_nor_gl_1k.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 James Ray Cock",
+      "modifications": "Encoded as WebP quality 88, 1024px retained.",
+      "bytes": 238888,
+      "sha256": "5a5689fe8d9ab1677be008f9d3ee1523b98c087ca21edbe38a5aacda4658f0a2",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/plant/textures/potted_plant_04_arm_1k.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 James Ray Cock",
+      "modifications": "Encoded as WebP quality 88, 1024px retained.",
+      "bytes": 87398,
+      "sha256": "d7ee8e9022dc0046bebe939a82675e30726a2b0c832d5f2bc3aca9376bf96d99",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/plant/textures/potted_plant_04_diff_1k.webp",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 James Ray Cock",
+      "modifications": "Encoded as WebP quality 88, 1024px retained.",
+      "bytes": 138156,
+      "sha256": "1cdb7f3cb9316c0a886cf4da32e1f9b5732fd656f90516652f1a09f78f8465f4",
+      "costUSD": 0
+    },
+    {
+      "file": "experience/assets/plant/potted-plant.gltf",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_04/potted_plant_04_1k.gltf",
+      "license": "CC0-1.0",
+      "credit": "Poly Haven \u2014 James Ray Cock",
+      "modifications": "Texture URIs changed to WebP; EXT_texture_webp registered. Geometry retained (6,097 triangles).",
+      "bytes": 4396,
+      "sha256": "182191b3ed1adcdf828e1f1cbaf415695aaef568e0615bb04d748f06c70be512",
+      "costUSD": 0
+    }
+  ]
+}

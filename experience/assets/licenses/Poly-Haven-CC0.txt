@@ -1,0 +1,18 @@
+Wooden Floor 01 — Poly Haven
+Asset: https://polyhaven.com/a/wooden_floor_01
+Creators: Charlotte Baglioni (scanning), Rico Cilliers (processing)
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Source licensing statement: https://polyhaven.com/license
+
+Poly Haven permits commercial use, modification and redistribution of its
+downloadable asset files. Attribution is not mandatory under CC0; this project
+keeps these credits voluntarily. No Poly Haven logos or website artwork are used.
+
+Local modification: 1K diffuse, OpenGL normal and roughness JPEG maps encoded as
+WebP quality 88, with original dimensions retained. No paid or gated assets used.
+
+Potted Plant 04 — James Ray Cock / Poly Haven
+https://polyhaven.com/a/potted_plant_04
+CC0 1.0 Universal; commercial use and raw-file redistribution permitted.
+6,097-triangle original geometry retained. Three 1K textures encoded as WebP.
