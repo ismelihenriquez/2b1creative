@@ -1,0 +1,11 @@
+{
+  "inputBytes": 91292,
+  "outputBytes": 21392,
+  "triangles": 2412,
+  "nodes": 14,
+  "meshes": 6,
+  "materials": 4,
+  "sha256": "3a6483d63db1140514c8050f0fc4d74e1dd012c2a06a3cd1343b45ef12c9761b",
+  "validatorErrors": 0,
+  "validatorWarnings": 0
+}

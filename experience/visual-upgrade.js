@@ -119,7 +119,16 @@ export function installVisualUpgrade({scene,renderer,canvas,wood,blue,black,plac
       canvas.dataset.plant='ready';renderer.shadowMap.needsUpdate=true;invalidate();
     }catch(error){canvas.dataset.plant='unavailable';console.warn('Optional plant asset unavailable.',error)}
   }
-  const start=()=>{loadPerson('Female_Adult_01','female',60,-.45,0);loadPerson('Male_Adult_01','male',64,-2.4,1);loadPlant()};
+  async function loadOriginalSculpture(){
+    try{
+      const gltf=await loader.loadAsync('/experience/assets/custom/idea-star.glb');if(disposed)return;
+      const original=gltf.scene;original.scale.setScalar(.52);original.position.set(65.85,1.245,-3.7);original.rotation.y=-.25;
+      cuboid(.95,1.13,1.05,65.85,.68,-3.7,cream);
+      original.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(original);sculpture.visible=false;
+      canvas.dataset.originalAsset='idea-star';renderer.shadowMap.needsUpdate=true;invalidate();
+    }catch(error){canvas.dataset.originalAsset='unavailable';console.warn('Original sculpture preview unavailable; prior abstract object retained.',error)}
+  }
+  const start=()=>{loadPerson('Female_Adult_01','female',60,-.45,0);loadPerson('Male_Adult_01','male',64,-2.4,1);loadPlant();loadOriginalSculpture()};
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start()}},{rootMargin:'250px'});
   observer.observe(canvas);
   const maps={};

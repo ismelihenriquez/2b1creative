@@ -1,0 +1,26 @@
+# Original 2B1 Creative design: an idea held inside a cobalt orbit.
+# Agency-owned parametric artwork. Metres; Sculta Z-up, GLB export Y-up.
+units("m")
+_tips = [((1 if i % 2 == 0 else 0.46) * cos(pi/2 + i*pi/5), (1 if i % 2 == 0 else 0.46) * sin(pi/2 + i*pi/5), 0.045 if i % 2 == 0 else 0.065) for i in range(10)]
+_outline = fillet2d(_tips, segs=5)
+_inset = [(x*0.86, y*0.86) for (x,y) in _outline]
+idea_star = loft([(-0.20, _inset), (-0.11, _outline), (0.11, _outline), (0.20, _inset)])
+  | rot(90,0,-8) | move(0,0,1.42)
+  | mat("2B1 Yellow / satin enamel", color=(0.94902,0.71373,0.21961), metallic=0.12, roughness=0.27)
+  | smooth(55) | group("idea/star")
+orbit = torus(1.075,0.045,segs=64,rings=12)
+  | rot(90,0,0) | move(0,0.25,1.42)
+  | mat("2B1 Cobalt / lacquer", color=(0.07059,0.32941,0.72157), metallic=0.18, roughness=0.21)
+  | smooth(50) | group("idea/orbit")
+base = box(1.48,0.83,0.18,z0=0) | bevel(all,0.055,segs=4)
+  | mat("Cream / ceramic plinth", color=(1,0.96863,0.90588), metallic=0, roughness=0.6)
+  | group("mount/plinth")
+foot = box(0.65,0.52,0.08,z0=0.18) | bevel(vertical,0.065,segs=4)
+  | mat("2B1 Cobalt / lacquer", color=(0.07059,0.32941,0.72157), metallic=0.18, roughness=0.21)
+  | group("mount/foot")
+support = cyl(0.047,0.43,z0=0.24,segs=20)
+  | mat("Brushed brass", color=(0.63,0.48,0.23), metallic=0.8, roughness=0.32)
+  | group("mount/pin")
+orbit_mount = box(0.095,0.11,0.17,z0=0.24) | move(0,0.25,0)
+  | mat("2B1 Cobalt / lacquer", color=(0.07059,0.32941,0.72157), metallic=0.18, roughness=0.21)
+  | group("mount/orbit")

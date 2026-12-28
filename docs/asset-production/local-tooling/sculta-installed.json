@@ -1,0 +1,59 @@
+{
+  "tool": "Sculta",
+  "version": "0.6.0",
+  "revision": "b7079ac750f59270f8466f65af9dbf2e28db71de",
+  "license": "MIT",
+  "source": "https://github.com/wrong-nebula/sculta/releases/tag/v0.6.0",
+  "method": "Pinned official source-tree WASM and JS, verified against Git blob hashes. No installer scripts or toolchain. Supersedes npm 0.5.1 probe.",
+  "websiteRuntimeDependency": false,
+  "files": [
+    {
+      "file": "package.json",
+      "bytes": 2658,
+      "sha256": "c8b1099d029cbdd0fbe9f7bad25aff73ef89b6148956fde4f6dbc069903513f8",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/package.json"
+    },
+    {
+      "file": "LICENSE",
+      "bytes": 1093,
+      "sha256": "975e156b77c19283c36cc6ba576e31269ee5d3dcb79c3a8a2eb3aec6d9512675",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/LICENSE"
+    },
+    {
+      "file": "bin/sculta.mjs",
+      "bytes": 22048,
+      "sha256": "256f890d4db8bd1305ee02866a2b09a7dbb48d8ce07fb8b6fc487e053d700eb1",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/bin/sculta.mjs"
+    },
+    {
+      "file": "bin/sculta-mcp.mjs",
+      "bytes": 34584,
+      "sha256": "5c8c659900db185461959d2022f0af6eaf8e7c9bcd67619c202314c8f6edd69b",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/bin/sculta-mcp.mjs"
+    },
+    {
+      "file": "bin/blend-bridge.mjs",
+      "bytes": 2700,
+      "sha256": "03ba9b9119767ddea70c65bd0e6149dc16cc2233dd97a8a22d2cd38ee38490a9",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/bin/blend-bridge.mjs"
+    },
+    {
+      "file": "lib/index.mjs",
+      "bytes": 1463,
+      "sha256": "cfacdfdbe8e65b128d00f4d9da1f89d53e8e0a90566fee4b1f594eb0138dae6a",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/lib/index.mjs"
+    },
+    {
+      "file": "lib/edge.mjs",
+      "bytes": 27643,
+      "sha256": "0f79eba526c56752499ee632ff3d18a3949c7395691748521f999bfae6779fe9",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/lib/edge.mjs"
+    },
+    {
+      "file": "wasm/sculta.wasm",
+      "bytes": 3450340,
+      "sha256": "9e923607191d44b9928927f1a94df6a74a9fc29715e7d245ec73e5c5582c7fda",
+      "source": "https://raw.githubusercontent.com/wrong-nebula/sculta/b7079ac750f59270f8466f65af9dbf2e28db71de/wasm/sculta.wasm"
+    }
+  ]
+}
