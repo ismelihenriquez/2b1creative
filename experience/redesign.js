@@ -18,29 +18,6 @@
   dimension.addEventListener('input', () => setDimension(dimension.value));
   $$('[data-scene-level]').forEach(button => button.addEventListener('click', () => setDimension(button.dataset.sceneLevel)));
   setDimension(dimension.value);
-  let pointerFrame = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  scene.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
-    const box = scene.getBoundingClientRect();
-    pointerX = ((event.clientX - box.left) / box.width - .5) * 9;
-    pointerY = -((event.clientY - box.top) / box.height - .5) * 7;
-    if (!pointerFrame) pointerFrame = requestAnimationFrame(() => {
-      scene.style.setProperty('--pointer-x', `${pointerX.toFixed(2)}deg`);
-      scene.style.setProperty('--pointer-y', `${pointerY.toFixed(2)}deg`);
-      pointerFrame = 0;
-    });
-  });
-  function resetPointer() {
-    if (pointerFrame) cancelAnimationFrame(pointerFrame);
-    pointerFrame = 0;
-    scene.style.setProperty('--pointer-x', '0deg');
-    scene.style.setProperty('--pointer-y', '0deg');
-  }
-  scene.addEventListener('pointerleave', resetPointer);
-  reducedMotion.addEventListener('change', resetPointer);
-
   // Every section remains visible. Scroll only drives small layout accents and navigation.
   const navigation = $$('[data-section-link]');
   function activateSection(id) {
@@ -61,7 +38,7 @@
       if (section.getBoundingClientRect().top <= Math.max(140, innerHeight * .35)) current = section.id;
     }
     activateSection(current);
-    if (!reducedMotion.matches) animatedSections.forEach(section => {
+    if (!reducedMotion.matches && document.body.dataset.motion !== 'paused') animatedSections.forEach(section => {
       const box = section.getBoundingClientRect();
       if (box.bottom > 0 && box.top < innerHeight) section.style.setProperty('--section-progress', Math.max(.15, Math.min(1, (innerHeight - box.top) / (innerHeight + box.height * .25))).toFixed(3));
     });
@@ -131,6 +108,8 @@
     poster.hidden = !safeUrl(source.poster);
     if (safeUrl(source.poster)) poster.src = safeUrl(source.poster);
     poster.alt = `${item.name} ${device} website preview`;
+    poster.getAnimations().forEach(animation => animation.cancel());
+    if (!reducedMotion.matches && document.body.dataset.motion !== 'paused') poster.animate([{ opacity: .6, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 320, easing: 'ease-out' });
     play.hidden = !available;
     play.disabled = !available;
     play.setAttribute('aria-label', `Play ${item.name} ${device} recording`);
