@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { Reflector } from './vendor/Reflector.js';
 import { installVisualUpgrade } from './visual-upgrade.js';
+import { installCinematicRooms } from './cinematic-rooms.js';
 
 // Scroll-controlled architecture with locally hosted, licensed character and material upgrades.
 export function createStudio(canvas, invalidate, onFailure) {
@@ -221,19 +222,20 @@ export function createStudio(canvas, invalidate, onFailure) {
   const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.39,.84),new THREE.MeshBasicMaterial({color:'#111111',toneMapped:false}));phoneScreen.position.set(61.75,1.76,-2.24);scene.add(phoneScreen);
   const deviceCache=new Map();let desktopSource='',phoneSource='';
   function updatePortfolioScreens(){
-    for(const [kind,mesh] of [['desktop',homeScreen],['mobile',phoneScreen]]){
+    for(const [kind,mesh] of [['desktop',homeScreen],['mobile',phoneScreen],['desktop',display]]){
       const image=document.querySelector('#pair-'+kind+' img');if(!image)continue;const src=image.getAttribute('src');
-      if(!src||deviceCache.get(kind)===src)continue;deviceCache.set(kind,src);
+      if(!src||deviceCache.get(mesh.uuid)===src)continue;deviceCache.set(mesh.uuid,src);
       new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;if(mesh.material.map&&mesh.material.map!==homeTexture)mesh.material.map.dispose();mesh.material.map=t;mesh.material.color.set(0xffffff);mesh.material.needsUpdate=true;invalidate();});
     }
   }
 
 
   // The project display is part of the room, using the user's actual supplied artwork.
-  box(9.65, 5.48, .25, 0, 3.12, -9.65, black);
+  box(mobile?6.8:9.65, mobile?3.85:5.48, .25, mobile?-1.1:0, 3.12, -9.65, black);
   box(10, .055, .2, 0, .32, -9.4, warm, false);
   const display = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 5.29), new THREE.MeshBasicMaterial({ color: '#171d25', toneMapped: false }));
   display.position.set(0, 3.12, -9.5); scene.add(display);
+  if(mobile){display.scale.setScalar(.7);display.position.x=-1.1;}
   const loader = new THREE.TextureLoader();
   loader.load('/experience/media/mazerance-desktop.jpg', texture => {
     texture.colorSpace = THREE.SRGBColorSpace; display.material.map = texture; display.material.color.set('#ffffff'); display.material.needsUpdate = true; invalidate();
@@ -271,6 +273,15 @@ export function createStudio(canvas, invalidate, onFailure) {
   const screenLight = new THREE.PointLight('#a3bbff', 15, 12, 2); screenLight.position.set(0, 3, -8); scene.add(screenLight);
   renderer.shadowMap.needsUpdate = true;
   const visualUpgrade=installVisualUpgrade({scene,renderer,canvas,wood,blue,black,placeholders,mixers,invalidate,mobile});
+  // Move the existing agency workstation and its retained actor into a distinct room.
+  // Home remains at x=60; the studio is x=84; the existing entrance becomes our showroom.
+  for(const object of scene.children){
+    if(object.position.x>=62&&object.position.x<=66.8&&object!==sun.target){object.position.x+=20;}
+    if(Math.abs(object.position.x)>2.5&&Math.abs(object.position.x)<5&&object.position.z<-6&&object.position.y<4)object.visible=false;
+    if(object.isMesh&&object.position.x>82&&object.position.x<86&&object.material.color?.getHexString()==='afa18c'){object.material=object.material.clone();object.material.color.set('#EE7F9E');}
+    if(object.isMesh&&Math.abs(object.position.x-84)<.1&&Math.abs(object.position.y-1.15)<.02){object.material=new THREE.MeshStandardMaterial({color:'#FFF7E7',roughness:.65});}
+  }
+  const rooms=installCinematicRooms({scene,camera,renderer,canvas,display,homeScreen,phoneScreen,ideaTexture});
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); onFailure(); });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -298,12 +309,14 @@ export function createStudio(canvas, invalidate, onFailure) {
       }
       const fov = width < 760 ? 50 + pose.progress * 20 : 47;
       if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
-      if(pose.spatialProof){camera.position.copy(cameraPath.getPointAt(pose.progress));camera.lookAt(lookPath.getPointAt(pose.progress));mixers.forEach(m=>m.setTime(pose.animationTime||0));canvas.dataset.jointAngle=animatedArms[0].rotation.x.toFixed(4);canvas.dataset.cameraPosition=camera.position.toArray().map(n=>n.toFixed(2)).join();reflection.visible=false;renderer.shadowMap.needsUpdate=true;}
+      if(pose.spatialProof){camera.position.set(...pose.position);camera.lookAt(...pose.look);mixers.forEach(m=>m.setTime(pose.animationTime||0));canvas.dataset.jointAngle=animatedArms[0].rotation.x.toFixed(4);canvas.dataset.cameraPosition=camera.position.toArray().map(n=>n.toFixed(2)).join();reflection.visible=false;renderer.shadowMap.needsUpdate=true;}
       else {camera.position.set(...pose.position);camera.lookAt(...(pose.look||[0,2.85,-9.5]));}
-      const build=Math.max(0,Math.min(1,(pose.progress-.5)*6));
+      const build=Math.max(0,Math.min(1,(pose.progress-.50)*6));
       creationGroup.rotation.y=(pose.animationTime||0)*.25;finalMaterial.opacity=build;wireMaterial.opacity=1-build;
+      creationGroup.visible=pose.room==='studio'&&pose.progress>.49;
       if(pose.chapterIndex===5){updatePortfolioScreens();}else{if(homeScreen.material.map&&homeScreen.material.map!==homeTexture)homeScreen.material.map.dispose();homeScreen.material.map=homeTexture;homeScreen.material.needsUpdate=true;deviceCache.clear();drawHome(pose);}
       visualUpgrade.tick(pose.animationTime||0);
+      rooms.tick(pose);
       canvas.dataset.creationProgress=build.toFixed(2);
       doors.forEach((door, index) => { const side = index === 0 ? -1 : 1; door.position.x = side * (1.67 + pose.door * 3.3); });
       if (Math.abs(lastDoor - pose.door) > .03) { renderer.shadowMap.needsUpdate = true; lastDoor = pose.door; }

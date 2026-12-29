@@ -72,7 +72,7 @@ export function installVisualUpgrade({scene,renderer,canvas,wood,blue,black,plac
   const keyMatrices=[];
   for(const [x,z] of [[60,-.85],[64,-2.95]]){
     rounded(1.25,.045,.4,x,1.29,z,black,.025);
-    for(let row=0;row<4;row++)for(let col=0;col<12;col++)keyMatrices.push(new THREE.Matrix4().compose(new THREE.Vector3(x-.52+col*.094,1.326,z-.12+row*.08),new THREE.Quaternion(),new THREE.Vector3(.073,.012,.058)));
+    for(let row=0;row<4;row++)for(let col=0;col<12;col++)keyMatrices.push(new THREE.Matrix4().compose(new THREE.Vector3(x+(x===64?20:0)-.52+col*.094,1.326,z-.12+row*.08),new THREE.Quaternion(),new THREE.Vector3(.073,.012,.058)));
     const mouse=new THREE.Mesh(new THREE.SphereGeometry(.11,16,10),cream);mouse.scale.set(.8,.36,1.3);mouse.position.set(x+.9,1.32,z);scene.add(mouse);
   }
   const keys=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),cream,keyMatrices.length);keyMatrices.forEach((matrix,i)=>keys.setMatrixAt(i,matrix));scene.add(keys);
@@ -113,7 +113,7 @@ export function installVisualUpgrade({scene,renderer,canvas,wood,blue,black,plac
       const gltf=await loader.loadAsync('/experience/assets/plant/potted-plant.gltf');if(disposed)return;
       const plant=gltf.scene,bounds=new THREE.Box3().setFromObject(plant),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
       plant.position.set(-center.x,-bounds.min.y,-center.z);
-      const pot=new THREE.Group();pot.add(plant);pot.scale.setScalar(1.35/size.y);pot.position.set(66.2,.12,-.15);scene.add(pot);
+      const pot=new THREE.Group();pot.add(plant);pot.scale.setScalar(1.35/size.y);pot.position.set(86.2,.12,-.15);scene.add(pot);
       plant.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
       const deskPot=pot.clone(true);deskPot.scale.setScalar(.42/size.y);deskPot.position.set(56.5,2.4,-4.35);scene.add(deskPot);
       canvas.dataset.plant='ready';renderer.shadowMap.needsUpdate=true;invalidate();
@@ -122,13 +122,13 @@ export function installVisualUpgrade({scene,renderer,canvas,wood,blue,black,plac
   async function loadOriginalSculpture(){
     try{
       const gltf=await loader.loadAsync('/experience/assets/custom/idea-star.glb');if(disposed)return;
-      const original=gltf.scene;original.scale.setScalar(.52);original.position.set(65.85,1.245,-3.7);original.rotation.y=-.25;
-      cuboid(.95,1.13,1.05,65.85,.68,-3.7,cream);
+      const original=gltf.scene;original.scale.setScalar(.52);original.position.set(85.85,1.245,-3.7);original.rotation.y=-.25;
+      cuboid(.95,1.13,1.05,85.85,.68,-3.7,cream);
       original.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(original);sculpture.visible=false;
       canvas.dataset.originalAsset='idea-star';renderer.shadowMap.needsUpdate=true;invalidate();
     }catch(error){canvas.dataset.originalAsset='unavailable';console.warn('Original sculpture preview unavailable; prior abstract object retained.',error)}
   }
-  const start=()=>{loadPerson('Female_Adult_01','female',60,-.45,0);loadPerson('Male_Adult_01','male',64,-2.4,1);loadPlant();loadOriginalSculpture()};
+  const start=()=>{loadPerson('Female_Adult_01','female',60,-.45,0);loadPerson('Male_Adult_01','male',84,-2.4,1);loadPlant();loadOriginalSculpture()};
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start()}},{rootMargin:'250px'});
   observer.observe(canvas);
   const maps={};
