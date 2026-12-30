@@ -37,14 +37,22 @@ test('every conditional question can be reached through an existing select optio
   }
 });
 
-test('customer and waitlist confirmations have separate next steps', () => {
+test('customer and payment-link confirmations have separate next steps', () => {
   const [customer, rest] = confirmation.split('id="waitlist-confirmation"');
   const waitlist = rest.split('id="confirmation-help"')[0];
   assert.ok(customer.includes('https://calendly.com/hello2b1/website-development-eoy-sale'));
-  assert.match(customer, /up to 30 minutes/);
-  assert.match(waitlist, /five more project spots/);
+  assert.match(customer, /up to 30 minutes is optional/);
+  assert.match(waitlist, /email you the payment link/);
   assert.doesNotMatch(waitlist, /calendly\.com|buy\.stripe\.com/i);
-  assert.match(page(''), /confirmed\?type=waitlist/);
+  assert.match(page(''), /action="\/experience\/confirmed\/\?type=waitlist"/);
+});
+
+test('the customer pages carry the agreed terms and none of the old ones', () => {
+  const terms = page('terms');
+  for (const copy of [/as little as 14 days/, /30 to 45 days/, /It is optional\./, /Once work has started there are no refunds\./,
+    /Work starts when you approve your direction card\./, /through January 31, 2027/]) assert.match(terms, copy);
+  for (const html of [terms, brief, confirmation])
+    assert.doesNotMatch(html, /mandatory|required private|30–60|January 4, 2027|project spot|December 31, 2026/i);
 });
 
 test('step and confirmation artwork resolves to lightweight local frames', () => {

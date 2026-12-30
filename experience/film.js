@@ -13,7 +13,7 @@ let disposed=false;
 canvas.addEventListener('webglcontextlost',fail,{once:true});
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.18:1.35));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 const lens=optics(renderer),edit=liveEdit(renderer);
-let slow=0,lightweight=false,prevTime=0;
+let slow=0,lightweight=false,prevTime=0,warming=false;
 const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);room.dispose();pmrem.dispose();
 const camera=new T.PerspectiveCamera(38,1,.04,45),portraitCamera=new T.PerspectiveCamera(30,.797,.04,20),target=new T.WebGLRenderTarget(innerWidth<650?224:320,innerWidth<650?280:400);target.texture.colorSpace=T.SRGBColorSpace;
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tex=new T.TextureLoader();
@@ -219,19 +219,21 @@ const paths={
 };
 
 const stage={renderer,chair,scene,mesh,box,mat,print,contact,vessel,line,cylinder,M,C,home,studio,board,call,display,vec,light,env};
-const {gallery,entrance,exhibit,release}=buildSpaces(stage);
+const {gallery,entrance,exhibit}=buildSpaces(stage);
 const design=designSequence(stage);
 const smooth=T.MathUtils.smoothstep;
 let lastCall=-1;
-function render({progress,animationTime,still,reducedMotion=false}){
+let glance={x:0,y:0};
+function render({progress,animationTime,still,reducedMotion=false,pointer=glance}){
   if(disposed||!assetsReady||!canvas.clientWidth||!canvas.clientHeight)return;
   // Measure frames, not the two renders within a transition. A resolution
   // change between the two views would misalign the captured buffers.
   const now=performance.now(),delta=now-prevTime;prevTime=now;
-  if(!lightweight&&delta>85&&delta<320&&++slow>=7){
+  if(!warming&&!lightweight&&delta>85&&delta<320&&++slow>=7){
     lightweight=true;
     renderer.setPixelRatio(Math.min(.95,1220/canvas.clientWidth));canvas.dataset.quality='adaptive';
   }
+  glance=pointer;
   const {first,second,edit:index,mix}=window.CinematicJourney.shots(progress,reducedMotion);
   const clock={animationTime,still};
   draw({...first,...clock});
@@ -318,6 +320,8 @@ function draw({shot,local,progress,camera:p,door,animationTime:time,still}){
   // Raise the focal subject above the mobile caption and leave room for the offer.
   const shift=shot===0?.202-.075*smooth(progress,.056,.173):shot===6?0:.127;
   camera.setViewOffset(w,h,0,h*portrait*shift*(making?1-smooth(local,.707,1):shot===5?smooth(local,0,.207):1),w,h);
+  // The visitor leans a little; the subject stays where it is.
+  camera.position.x+=glance.x*.05;camera.position.y-=glance.y*.03;
   camera.lookAt(gaze);camera.updateMatrixWorld();
   const focal=-focus.applyMatrix4(camera.matrixWorldInverse).z;
   if(lens&&!lightweight)lens(room,camera,focal,kitchen?5.6:shot===6?1.3:3.1);
@@ -325,11 +329,31 @@ function draw({shot,local,progress,camera:p,door,animationTime:time,still}){
   canvas.dataset.scene=['idea','vision','entry','discovery','making','approval','showroom'][shot];
 }
 let lastProgress;
-assets().catch(e=>{console.error(e);fail()});
+// Compile every material and draw every shot and cut once while the loading screen
+// is up. Doing this on first sight is what used to freeze the scroll for 1.7 s.
+const frame=()=>new Promise(done=>requestAnimationFrame(done));
+async function warm(step=()=>{}){
+  await loaded;
+  const targets=[lens?.target??null,target];
+  let done=0;const total=11+targets.length*3;
+  for(const buffer of targets)for(const s of [home,studio,gallery]){
+    renderer.setRenderTarget(buffer);const ready=renderer.compileAsync(s,camera);renderer.setRenderTarget(null);
+    await ready;step(++done/total);
+  }
+  warming=true;
+  // The showroom goes first and last: its poster arrives in between.
+  for(const progress of [.95,.09,.23,.30,.36,.46,.52,.6,.74,.81,.96]){
+    if(disposed)return;
+    render({progress,animationTime:0,still:true});step(++done/total);await frame();
+  }
+  warming=false;lastCall=-1;
+}
+const loaded=assets();
+loaded.catch(e=>{console.error(e);fail()});
 function dispose(){
   disposed=true;canvas.removeEventListener('webglcontextlost',fail);
   for(const s of [home,studio,gallery])s.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
-  release();edit.dispose();lens?.dispose();env.dispose();target.dispose();renderer.dispose();
+  edit.dispose();lens?.dispose();env.dispose();target.dispose();renderer.dispose();
 }
-return {render,dispose};
+return {render,warm,dispose};
 }

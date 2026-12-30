@@ -48,5 +48,6 @@ export function optics(renderer){
     renderer.setRenderTarget(null);renderer.render(scene,camera);
     return count;
   };
+  draw.target=rt;
   draw.dispose=()=>{rt.dispose();scene.children[0].geometry.dispose();scene.children[0].material.dispose()};return draw;
 }

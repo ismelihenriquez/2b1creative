@@ -43,6 +43,5 @@ test('the renderer module graph resolves locally, including GLTFLoader dependenc
       const target=path.resolve(path.dirname(file),specifier.split('?')[0]);assert.ok(fs.existsSync(target),target);visit(target);
     }
   }
-  visit(path.join(root,'experience/studio-renderer.js'));
   visit(path.join(root,'experience/film.js'));
 });

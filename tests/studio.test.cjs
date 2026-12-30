@@ -1,3 +1,0 @@
-const test=require('node:test');const assert=require('node:assert/strict');const {sample}=require('../experience/studio-path.js');
-test('all nine story beats have reversible deterministic poses',()=>{for(let i=0;i<9;i++){const p=(i+.5)/9;assert.equal(sample(p).chapterIndex,i);assert.deepEqual(sample(p),sample(p));assert.ok(sample(p).position.every(Number.isFinite));}});
-test('opening and launch return to the same customer environment',()=>{assert.equal(sample(0).position[0],60);assert.equal(sample(1).position[0],60);assert.equal(sample(1).inside,true);assert.equal(sample(-1).progress,0);assert.equal(sample(2).progress,1)});

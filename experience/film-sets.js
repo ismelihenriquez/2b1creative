@@ -57,27 +57,20 @@ export function buildSpaces({scene,studio,box,vec,M,C,print,mat,mesh,contact,cyl
     const l=new T.PointLight(['#ff9463','#437aff','#b690ef'][i],36,8,2);
     l.position.set([-3.8,3.6,.5][i],[2.1,3.5,4.8][i],[-.86,1,6][i]);gallery.add(l)
   }
-  // The project on the exhibition wall follows the selection in the full-size showroom.
   const display= new T.Group();gallery.add(display);
   display.position.set(1.29,2.33,-.88);
   box(display,4.22,2.41,.16,0,0,0,bronze,.051);
   box(display,4.19,2.38,.162,0,0,.014,slate,.044);
   const screen=mesh(display,new T.PlaneGeometry(4.11,2.31),new T.MeshBasicMaterial({color:'#101010',toneMapped:false}),0,0,.102);
   const poster=new T.TextureLoader();
-  let selected='',wanted='',invalidate;
-  function pick(event){wanted=event.detail;invalidate?.()}
-  document.addEventListener('experience:project',pick);
+  let hung=false;
   const route=new T.CatmullRomCurve3([vec(-2.3,1.31,10.3),vec(-1.46,1.57,7.35),vec(.12,1.84,5.09)]);
   function exhibit(cam,gaze,focus,t,portrait,wake){
-    invalidate=wake;
-    const src=wanted||document.querySelector('#pair-desktop img')?.getAttribute('src');
-    if(src&&src!==selected){
-      selected=src;
-      poster.load(src,map=>{
-        if(selected!==src){map.dispose();return}
+    if(!hung){
+      hung=true;
+      poster.load(document.getElementById('studio-canvas').dataset.poster,map=>{
         map.colorSpace=T.SRGBColorSpace;
-        screen.material.map?.dispose();screen.material.map=map;
-        screen.material.color.set(0xffffff);screen.material.needsUpdate=true;wake();
+        screen.material.map=map;screen.material.color.set(0xffffff);screen.material.needsUpdate=true;wake();
       })
     }
     display.scale.setScalar(1-portrait*.32);
@@ -86,5 +79,5 @@ export function buildSpaces({scene,studio,box,vec,M,C,print,mat,mesh,contact,cyl
     cam.position.copy(route.getPointAt(t));gaze.set(.12+portrait,2.04,-1.6);focus.copy(gaze);
     cam.fov=49+portrait*15;
   }
-  return {gallery,entrance,exhibit,release:()=>document.removeEventListener('experience:project',pick)};
+  return {gallery,entrance,exhibit};
 }
