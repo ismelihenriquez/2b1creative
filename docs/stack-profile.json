@@ -1,0 +1,12 @@
+{
+  "project_mode": "custom-project",
+  "platform": "web",
+  "frontend": "static HTML, CSS and JavaScript with Three.js 0.188",
+  "backend": "undecided",
+  "database": "undecided",
+  "auth": null,
+  "payments": "Stripe Payment Links on the site owner's account, one link per tier",
+  "pricing": { "model": "one-time", "tiers": { "scene": 1500, "experience": 2000, "signature": 3000 }, "currency": "USD" },
+  "entitlements": "none in software; the tier sets the scope written on the direction card",
+  "hosting": "Netlify"
+}

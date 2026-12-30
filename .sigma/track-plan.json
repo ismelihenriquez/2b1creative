@@ -1,0 +1,28 @@
+{
+  "format": "sigma-track-plan",
+  "version": 1,
+  "subject": { "mode": "existing", "kind": "software" },
+  "scope": "feature",
+  "portfolio": { "role": "standalone" },
+  "packs": ["product", "gtm"],
+  "modifiers": ["existing"],
+  "businessModel": { "primary": "high-ticket" },
+  "answers": {
+    "Q1": "one business, one offer (operator, 2026-12-30: 'It is just one business')",
+    "Q2": "existing site; this is the offer, intake funnel and landing page on top of it",
+    "Q3": "self",
+    "Q4": "software: a marketing website with a paid intake funnel",
+    "Q5": "yes: $1,500 / $2,000 / $3,000 one-time",
+    "Q6": "undecided",
+    "Q7": "service bookings paid online, call optional"
+  },
+  "steps": {
+    "1": { "plan": "run", "by": "operator" },
+    "1.5": { "plan": "run", "by": "answer:Q5" },
+    "2": { "plan": "later", "by": "answer:Q2", "reason": "Static site on Netlify with a Stripe link already exists; needed once intake uploads, the emailed brief and the payment webhook are built." },
+    "3": { "plan": "skip", "by": "answer:Q2", "reason": "The owner's handoff (docs/EXPERIENCE-HANDOFF.md sections 5-6) already specifies the intake flow screen by screen." },
+    "4": { "plan": "skip", "by": "answer:Q2", "reason": "One flow (pay, intake, direction card, confirmation), already listed in the owner's handoff." },
+    "5": { "plan": "skip", "by": "answer:Q2", "reason": "The built site is the prototype." },
+    "9": { "plan": "run", "by": "answer:Q4" }
+  }
+}
