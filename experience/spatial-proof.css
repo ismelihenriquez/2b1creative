@@ -1,5 +1,5 @@
 /* A single, naturally scrolling film. Captions and purchasing remain HTML. */
-.studio-journey{height:875svh;background:#101010}
+.studio-journey{height:810svh;background:#101010}
 .studio-canvas{display:block!important}
 .studio-journey [hidden],.studio-journey .studio-fallback,.studio-location span,.story-portal{display:none!important}
 .studio-journey[data-ready=true] .studio-canvas{opacity:1}
@@ -22,35 +22,12 @@
 .studio-project>p{font-size:clamp(22px,2.6vw,42px)}
 .studio-project #studio-open{border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px;padding:0}
 .studio-project .button:hover{color:white}
-.film-sheet{position:absolute;z-index:5;pointer-events:none;inset:-22% -31%;display:grid;place-items:center;color:#f2b638;background-color:#1254b8;background-image:repeating-linear-gradient(103deg,#ffffff06 0 1px,transparent 1px 4px),linear-gradient(104deg,#131d4a8a,transparent 46%,#568ce522);box-shadow:inset 0 0 0 16px #fff7e7;clip-path:polygon(2% 0,97% 0,98% 7%,97% 12%,99% 18%,98% 29%,100% 42%,98% 49%,99% 65%,98% 73%,100% 86%,97% 100%,3% 100%,4% 90%,1% 82%,2% 73%,0 53%,1% 42%,0 38%,3% 30%,1% 26%,2% 17%,0 9%)}
-.film-sheet svg{width:clamp(72px,12vw,176px);transform:rotate(-12deg)}
-.film-sheet[data-cut="1"]{background-color:#0e2331;color:#74d9df;clip-path:polygon(0 0,20% 2%,45% 0,58% 3%,75% 1%,100% 3%,100% 100%,83% 99%,71% 97%,47% 100%,27% 98%,18% 99%,0 98%)}
-.film-sheet[data-cut="2"]{background-color:#225248;color:#ffce92}
-.film-sheet[data-cut="3"]{background-color:#211e39;color:#ee7f9e}
 .studio-journey[data-failed=true]{height:calc(100svh - 76px)}
 .studio-journey[data-failed=true] .studio-canvas{display:none!important}
 .studio-journey[data-failed=true] .studio-fallback{display:block!important;visibility:visible}
 .studio-journey[data-failed=true] :is(.studio-route,#studio-enter,#studio-motion,.story-start){display:none}
-/* The real gallery enters the physical stage as it scrolls up, without cloning video elements. */
-@media(prefers-reduced-motion:no-preference) and (min-height:640px){
-  .studio-journey[data-position]:not([data-failed=true])+#work{
-    z-index:2;pointer-events:none;background:none;margin-top:calc(-1 * 100svh + 76px);
-    height:calc(100svh - 76px);display:flex;align-items:center;justify-content:end;
-    padding:0 5vw 4svh;scroll-margin-top:76px
-  }
-  .studio-journey[data-position]:not([data-failed=true])+#work .gallery-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .studio-journey[data-position]:not([data-failed=true])+#work .paired-portfolio{width:min(54vw,99svh);pointer-events:auto}
-  .paired-devices{gap:1.5vw;margin:22px 0 10px;grid-template-columns:minmax(0,4fr) minmax(74px,1fr)}
-  .paired-devices article>p,#pair-description{font-size:11px;line-height:1.45;text-shadow:0 1px 6px #000}
-  .pair-tabs{gap:6px}.pair-tabs button{min-height:44px;padding:9px 14px;background:#101010a6}
-  .pair-tabs button[aria-pressed=true]{background:#1254b8}
-  .device-bezel{padding:6px;border-width:2px}
-  .phone-device .device-bezel{padding:4px;border-radius:20px}
-  .phone-device .paired-screen{border-radius:14px}
-  .paired-screen button{font-size:11px;padding:10px;min-height:44px;white-space:nowrap}
-}
 @media(max-width:760px){
-  .studio-journey{height:790svh}
+  .studio-journey{height:735svh}
   .studio-location{top:14px;font-size:9px}.prototype-disclosure{top:31px;font-size:8px}
   .studio-intro{left:22px;width:calc(100% - 44px);bottom:112px}
   .experience-microsite .studio-intro h1{font-size:clamp(29px,min(9.5vw,4.9svh),44px)}
@@ -67,13 +44,6 @@
   .studio-hud{gap:5px 10px;padding:7px 16px 11px}.studio-route{max-width:none}
   .studio-hud button,.studio-hud a{font-size:10px}
 }
-@media(max-width:760px) and (min-height:640px) and (prefers-reduced-motion:no-preference){
-  .studio-journey[data-position]:not([data-failed=true])+#work{height:calc(100svh - 65px);margin-top:calc(65px - 100svh);scroll-margin-top:65px;align-items:start;justify-content:center;padding:9svh 4vw 0}
-  .studio-journey[data-position]:not([data-failed=true])+#work .paired-portfolio{width:min(92vw,58svh)}
-  .pair-tabs button{font-size:11px;padding:8px 10px}.paired-devices{margin:10px 0 0;gap:9px}
-  .paired-devices article>p{margin:6px 0}#pair-description{display:none}
-  #studio-open{display:none}
-}
 @media(max-height:680px){
   .studio-intro{bottom:96px}.experience-microsite .studio-intro h1{font-size:clamp(27px,5.8svh,42px)}
   .studio-intro>p{margin:8px 0}.studio-intro .story-start{margin-top:7px}
@@ -88,30 +58,9 @@
   .studio-journey{height:calc(100svh - 76px)}.studio-viewport{position:relative;top:0}
   .studio-canvas{transition:none!important}
 }
-#work .gallery-hint{display:none}
-.film-sheet[data-cut="1"]{background:repeating-linear-gradient(90deg,#18242f,#111923 10%,#122232 18%);box-shadow:inset 0 5px #74d9df,inset 0 -5px #74d9df}
-.film-sheet[data-cut="1"] svg{display:none}
-.film-sheet[data-cut="3"]{background:radial-gradient(ellipse,#171524 57%,#625349 62%,#f2b638 63%,#211e39 64%);border-radius:50%;clip-path:none;box-shadow:none}
 @media(min-width:761px){
  .studio-journey[data-shot="4"] .studio-viewport .story-copy{left:auto;right:5vw;text-align:right}
  .studio-journey[data-shot="4"] .story-copy p:last-child{margin-left:auto}
-}
-@media(max-width:760px) and (min-height:640px){
- .studio-journey:not([data-failed=true])+#work .paired-portfolio{margin:0 auto}
-}
-@media(prefers-reduced-motion:no-preference) and (min-height:640px){
- .studio-journey[data-position]:not([data-failed=true])+#work:not(.static-work) .paired-portfolio{
-   transform:translateY(var(--lift,0px)) scale(var(--zoom,1));opacity:var(--entry,1)
- }
- #work .paired-portfolio:focus-within{opacity:1!important}
- #work.static-work{background:linear-gradient(90deg,transparent 25%,#101010 56%)}
-}
-@media(max-width:760px) and (min-height:640px){
- #work.static-work{background:linear-gradient(0deg,transparent 24%,#101010 59%)}
-}
-@media(max-width:760px) and (min-height:640px) and (max-height:740px){
- .studio-journey:not([data-failed=true])+#work .paired-portfolio{width:min(90vw,52svh)}
- .studio-project{bottom:95px}.studio-project h2{margin-bottom:3px}
 }
 @media(max-width:760px) and (max-height:660px){
  .studio-intro>p{display:none}.studio-intro .story-start{font-size:10px}

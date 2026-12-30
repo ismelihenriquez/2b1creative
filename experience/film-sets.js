@@ -23,13 +23,14 @@ export function buildSpaces({scene,studio,box,vec,M,C,print,mat,mesh,contact,cyl
     c.font='italic 117px Georgia';c.textAlign='center';c.fillText('2B1 Creative',w/2,148)
   });
   wordmark.visible=false;
-  const arc=new T.CatmullRomCurve3([vec(1.88,1.51,7.25),vec(1.88,1.57,4.7),vec(2.05,1.69,3.03),vec(2.56,1.61,1.54)]);
+  const arc=new T.CatmullRomCurve3([vec(1.88,1.51,7.25),vec(1.88,1.57,4.7),vec(2.25,1.69,3.03),vec(2.63,1.625,1.88),vec(2.56,1.61,1.54)]);
   function entrance(cam,gaze,focus,t,door,portrait){
     doors.forEach((d,i)=>d.position.set(x+(i?1:-1)*(.707+1.462*door),0,3.53));
     wordmark.visible=door<.16;wordmark.material.transparent=true;wordmark.material.opacity=1-T.MathUtils.smoothstep(door,0,.16);
-    cam.position.copy(arc.getPoint(t));
+    // Hold the wide view during the paper reveal, then coast into the call.
+    cam.position.copy(arc.getPointAt(.48*t+.52*T.MathUtils.smoothstep(t,0,1)));
     const slide=1-T.MathUtils.smoothstep(t,0,.94);
-    gaze.lerp(vec(1.88,1.69,2.85),slide);focus.lerp(vec(1.88,1.5,3.55),slide*(1-door));
+    gaze.lerp(vec(1.88,1.86,2.85),slide);focus.lerp(vec(1.88,1.5,3.55),slide*(1-door));
     cam.fov+=slide*(9+portrait*8);
   }
   // Exhibition tunnel, cast bronze rails and grazing strips of light.
@@ -56,10 +57,34 @@ export function buildSpaces({scene,studio,box,vec,M,C,print,mat,mesh,contact,cyl
     const l=new T.PointLight(['#ff9463','#437aff','#b690ef'][i],36,8,2);
     l.position.set([-3.8,3.6,.5][i],[2.1,3.5,4.8][i],[-.86,1,6][i]);gallery.add(l)
   }
+  // The project on the exhibition wall follows the selection in the full-size showroom.
+  const display= new T.Group();gallery.add(display);
+  display.position.set(1.29,2.33,-.88);
+  box(display,4.22,2.41,.16,0,0,0,bronze,.051);
+  box(display,4.19,2.38,.162,0,0,.014,slate,.044);
+  const screen=mesh(display,new T.PlaneGeometry(4.11,2.31),new T.MeshBasicMaterial({color:'#101010',toneMapped:false}),0,0,.102);
+  const poster=new T.TextureLoader();
+  let selected='',wanted='',invalidate;
+  function pick(event){wanted=event.detail;invalidate?.()}
+  document.addEventListener('experience:project',pick);
   const route=new T.CatmullRomCurve3([vec(-2.3,1.31,10.3),vec(-1.46,1.57,7.35),vec(.12,1.84,5.09)]);
-  function exhibit(cam,gaze,focus,t,portrait){
-    cam.position.copy(route.getPoint(t));gaze.set(.12+portrait,2.04,-1.6);focus.copy(gaze);
-    cam.fov=46+portrait*15;
+  function exhibit(cam,gaze,focus,t,portrait,wake){
+    invalidate=wake;
+    const src=wanted||document.querySelector('#pair-desktop img')?.getAttribute('src');
+    if(src&&src!==selected){
+      selected=src;
+      poster.load(src,map=>{
+        if(selected!==src){map.dispose();return}
+        map.colorSpace=T.SRGBColorSpace;
+        screen.material.map?.dispose();screen.material.map=map;
+        screen.material.color.set(0xffffff);screen.material.needsUpdate=true;wake();
+      })
+    }
+    display.scale.setScalar(1-portrait*.32);
+    display.position.y=2.39+portrait*.72;
+    display.position.x=1.32-portrait*.12;
+    cam.position.copy(route.getPointAt(t));gaze.set(.12+portrait,2.04,-1.6);focus.copy(gaze);
+    cam.fov=49+portrait*15;
   }
-  return {gallery,entrance,exhibit};
+  return {gallery,entrance,exhibit,release:()=>document.removeEventListener('experience:project',pick)};
 }

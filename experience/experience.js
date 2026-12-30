@@ -35,7 +35,10 @@
     $$('[data-close]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('close', () => {
       if (dialog === waitlistDialog && waitlistForm) $('#waitlist-home').append(waitlistForm);
-      lastTrigger?.focus();
+      if (dialog === purchaseDialog || dialog === waitlistDialog) {
+        lastTrigger?.focus();
+        lastTrigger = null;
+      }
     });
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;

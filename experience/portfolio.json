@@ -38,7 +38,7 @@
   {
     "name": "DataQuant",
     "category": "Website showcase",
-    "description": "Explore the supplied desktop website recording.",
+    "description": "See how DataQuant presents the same content on a wide screen and a phone.",
     "desktop": {
       "src": "/experience/media/dataquant-desktop.mp4",
       "poster": "/experience/media/dataquant-desktop.jpg",

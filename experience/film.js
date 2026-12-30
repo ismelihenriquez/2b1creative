@@ -1,3 +1,4 @@
+import {liveEdit} from './live-edit.js';
 import {seat} from './actor-motion.js';
 import {optics} from './film-lens.js';
 import * as T from './vendor/three.module.js';
@@ -11,7 +12,7 @@ export function createStudio(canvas,wake,fail) {
 let disposed=false;
 canvas.addEventListener('webglcontextlost',fail,{once:true});
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.18:1.35));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-const lens=optics(renderer);
+const lens=optics(renderer),edit=liveEdit(renderer);
 let slow=0,lightweight=false,prevTime=0;
 const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);room.dispose();pmrem.dispose();
 const camera=new T.PerspectiveCamera(38,1,.04,45),portraitCamera=new T.PerspectiveCamera(30,.797,.04,20),target=new T.WebGLRenderTarget(innerWidth<650?224:320,innerWidth<650?280:400);target.texture.colorSpace=T.SRGBColorSpace;
@@ -218,20 +219,31 @@ const paths={
 };
 
 const stage={renderer,chair,scene,mesh,box,mat,print,contact,vessel,line,cylinder,M,C,home,studio,board,call,display,vec,light,env};
-const {gallery,entrance,exhibit}=buildSpaces(stage);
+const {gallery,entrance,exhibit,release}=buildSpaces(stage);
 const design=designSequence(stage);
 const smooth=T.MathUtils.smoothstep;
 let lastCall=-1;
-function render({shot,local,progress,camera:p,door,animationTime:time,still}){
-  if(disposed||!assetsReady)return;
-  const w=canvas.clientWidth,h=canvas.clientHeight;
+function render({progress,animationTime,still,reducedMotion=false}){
+  if(disposed||!assetsReady||!canvas.clientWidth||!canvas.clientHeight)return;
+  // Measure frames, not the two renders within a transition. A resolution
+  // change between the two views would misalign the captured buffers.
   const now=performance.now(),delta=now-prevTime;prevTime=now;
-  if(!lightweight&&delta>85&&delta<1500&&++slow>=5){
+  if(!lightweight&&delta>85&&delta<320&&++slow>=7){
     lightweight=true;
-    renderer.setPixelRatio(Math.min(.95,1220/w));canvas.dataset.quality='adaptive';
-
+    renderer.setPixelRatio(Math.min(.95,1220/canvas.clientWidth));canvas.dataset.quality='adaptive';
   }
-  if(!w||!h)return;
+  const {first,second,edit:index,mix}=window.CinematicJourney.shots(progress,reducedMotion);
+  const clock={animationTime,still};
+  draw({...first,...clock});
+  if(second){
+    edit.capture('a');
+    draw({...second,...clock});
+    edit.capture('b');
+    edit.composite(index,mix);
+  }
+}
+function draw({shot,local,progress,camera:p,door,animationTime:time,still}){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
   if(w!==width||h!==height){
     width=w;height=h;renderer.setSize(w,h,false);camera.aspect=w/h;
   }
@@ -241,26 +253,31 @@ function render({shot,local,progress,camera:p,door,animationTime:time,still}){
   const room=shot===6?gallery:kitchen?home:studio;
   if(room===studio)for(const prop of callDesk)prop.visible=!making;
   const pan=kitchen?p:shot===3?p:0;
-  camera.position.copy(paths[kitchen?'kitchen':'studio'].getPoint(pan));
+  camera.position.copy(paths[kitchen?'kitchen':'studio'].getPointAt(pan));
   const gaze=kitchen?vec(1.47-.47*portrait,1.113,.49).lerp(vec(1,1.068,.322),smooth(pan,.21,.99)):
     vec(.78,1.285,.01).lerp(vec(.926,1.328,-.137),pan);
-  const profile=Math.exp(-Math.pow((pan-.67)/.223,2));
+  const profile=Math.exp(-Math.pow((pan-.56)/.25,2));
   if(kitchen)gaze.y+=.092*profile+.068*Math.exp(-Math.pow((pan-.81)/.109,2))-.07*portrait*(1-pan);
   camera.fov=(kitchen?29+6.6*profile:33)+(kitchen?9:25)*portrait;
   if(!kitchen)gaze.x+=portrait*(.053-.065*pan);
   const focus=kitchen?vec(1,1.29,.57).lerp(vec(1,1,.165),smooth(pan,.64,.98)):vec(.88,1.4,-.23);
+  if(shot===3){
+    // Continue the lateral track through the call, looking towards the next bay.
+    camera.position.x-=.36*smooth(p,.64,1);
+    gaze.x-=.28*smooth(p,.65,1);
+  }
   if(shot===2)entrance(camera,gaze,focus,p,door,portrait);
-  if(shot===6)exhibit(camera,gaze,focus,p,portrait);
+  if(shot===6)exhibit(camera,gaze,focus,p,portrait,wake);
   if(shot===0){const near=smooth(progress,.135,.18);camera.fov+=portrait*15*near;gaze.z-=portrait*.104*near}
   if(shot===1){
-    const closer=smooth(local,.23,.92);
+    const closer=smooth(local,.046,.98);
     camera.position.lerp(vec(1.294,1.279,.806),closer);
     gaze.lerp(vec(1,1.004,.092),closer);
     camera.fov+=portrait*(15+13*closer);
     gaze.z-=portrait*.104;
   }
   if(shot===5){
-    const closer=1-smooth(local,.26,.54);
+    const closer=1-smooth(local,.29,.675);
     camera.position.lerp(vec(1.29,1.27,.81),closer);
     gaze.lerp(vec(1,1.004,.092),closer);
     camera.fov+=portrait*(13+11*closer)*smooth(local,0,.14)*(1-smooth(local,.48,.77));
@@ -279,10 +296,15 @@ function render({shot,local,progress,camera:p,door,animationTime:time,still}){
     design.update(shot,local,camera,gaze,focus,portrait);
     // Cross the plane of the designer's screen and back out through the client's laptop.
     if(making||shot===5){
-      const match=making?smooth(local,.777,1):1-smooth(local,0,.153);
+      const match=making?smooth(local,.707,1):1-smooth(local,0,.207);
       const plane=making?vec(-.92,1.399,-.312):vec(1,.9826,.05972);
       const normal=making?vec(0,0,1):vec(0,.129634,.99156);
-      const distance=(making?.65:.2448)*1.39/Math.max(1,camera.aspect/1.65);
+      // Keep the same region of the design in frame on both screens. On narrow
+      // phones follow the bottle at x=792 of 1024 instead of cropping into blank space.
+      const screenWidth=making?1.17:.414;
+      const offset=Math.min(1-Math.min(1,camera.aspect/1.65),.54);
+      plane.x+=screenWidth*.5*offset*smooth(1.35-camera.aspect,0,.55);
+      const distance=screenWidth*.803/Math.max(1,camera.aspect/1.65);
       camera.position.lerp(plane.clone().addScaledVector(normal,distance),match);
       gaze.lerp(plane,match);focus.lerp(plane,match);
       camera.fov+=(36-camera.fov)*match;
@@ -295,7 +317,7 @@ function render({shot,local,progress,camera:p,door,animationTime:time,still}){
   lastProgress=progress;
   // Raise the focal subject above the mobile caption and leave room for the offer.
   const shift=shot===0?.202-.075*smooth(progress,.056,.173):shot===6?0:.127;
-  camera.setViewOffset(w,h,0,h*portrait*shift*(making?1-smooth(local,.777,1):shot===5?smooth(local,0,.153):1),w,h);
+  camera.setViewOffset(w,h,0,h*portrait*shift*(making?1-smooth(local,.707,1):shot===5?smooth(local,0,.207):1),w,h);
   camera.lookAt(gaze);camera.updateMatrixWorld();
   const focal=-focus.applyMatrix4(camera.matrixWorldInverse).z;
   if(lens&&!lightweight)lens(room,camera,focal,kitchen?5.6:shot===6?1.3:3.1);
@@ -307,7 +329,7 @@ assets().catch(e=>{console.error(e);fail()});
 function dispose(){
   disposed=true;canvas.removeEventListener('webglcontextlost',fail);
   for(const s of [home,studio,gallery])s.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
-  lens?.dispose();env.dispose();target.dispose();renderer.dispose();
+  release();edit.dispose();lens?.dispose();env.dispose();target.dispose();renderer.dispose();
 }
 return {render,dispose};
 }
