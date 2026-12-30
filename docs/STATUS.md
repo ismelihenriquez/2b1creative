@@ -12,6 +12,7 @@
 | 1.5 | E (step 1 gates 3 and 4, step 1.5 gates 1 to 5) | 2026-12-30 | "start with live within 14 days, and then 14 to 45 days however that looks good on copy. The refund, there are no refunds once work has started. I like the day plan. she agreed whats next" (Dallion) | Brief, constitution, North Star and offer approved. Delivery: lead with 14 days, range 14 to 45 by size and buyer response, tooltip "subject to communication with customer". No refunds once work has started. Day plan approved. Ismeli agreed to the changed terms |
 
 | 1.5 | amendment | 2026-12-30 | "Yeah, I like both of them." (Dallion, to: launch pricing through January 31, and regular prices $2,500 / $3,500 / $5,000) | Launch prices $1,500 / $2,000 / $3,000 through January 31, 2027; regular prices from February 1, 2027. Page says "goes up to", never "was" |
+| 9 | after the overnight build | 2026-12-30 | "let's swap the star and then make your polishes Make it smooth [...] once it's done push to get hub. Let [Ismeli] pull it She can run her audit as she see fit. We're gonna use her stripe" (Dallion) | Star replaced; six polish spots and smoother scroll; Ismeli pulls the branch and audits it; payment on her Stripe account |
 
 ## Draft notes
 
