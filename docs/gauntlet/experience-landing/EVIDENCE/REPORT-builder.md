@@ -8,7 +8,7 @@ Site commits: `6d8ca34` (the rebuild), `77fa977` (two redundant preloads removed
 - No tier can be paid for yet. The three Stripe links are empty, so each button opens an email dialog.
 - Reduced motion was not re-run on the final commit. T3's browser cannot switch it on, and test Chrome was banned during the night.
 - No real phone, no screen reader and no automated accessibility scan was used.
-- One desktop scroll run on `6d8ca34` had a single 200.2 ms gap. The bar is 250. Five other desktop and phone runs stayed under 24 ms. The cause was not found.
+- One desktop scroll run on `6d8ca34` had a single 200.2 ms gap. The bar is 250. The six other full-scroll runs, at both sizes, stayed under 24 ms. The cause was not found.
 
 ## How it was checked
 
