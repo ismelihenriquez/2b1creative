@@ -15,7 +15,7 @@
   }
   navigation.forEach(link => link.addEventListener('click', () => activateSection(link.hash.slice(1))));
   const watchedSections = ['work', 'included', 'process', 'pricing', 'faq'].map(id => document.getElementById(id));
-  const animatedSections = $$('.hybrid-section,.process-section');
+  const animatedSections = $$('.site-study,.process-section');
   let scrollFrame = 0;
   function updateScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -45,6 +45,48 @@
       updateScroll();
     }));
   }
-  if (location.hash === '#waitlist') $('#waitlist').open = true;
+
+  // Swap only the chosen print. Keep the preceding one visible until decoding finishes.
+  const board = $('.proof-print');
+  let ticket = 0;
+  $$('.scope-list details').forEach(row => row.addEventListener('toggle', async () => {
+    if (!row.open) return;
+    const request = ++ticket;
+    const photo = new Image();
+    photo.alt = '';
+    photo.src = '/experience/media/' + row.dataset.frame;
+    try { await photo.decode(); } catch { return; }
+    if (request !== ticket) return;
+    $('img', board).replaceWith(photo);
+    $('span', board).textContent = row.dataset.caption;
+    const specimen = $('.specimen');
+    specimen.dataset.brand = row.dataset.brand || 'Solana';
+    $('i', specimen).textContent = specimen.dataset.brand;
+  }));
+
+  const sample = $('.sample-site');
+  if (sample) {
+    const pages = $$('button[data-page]', sample);
+    $('.sample-action', sample).addEventListener('click', () => {
+      const ritual = $('button[data-page="ritual"]', sample);
+      ritual.click();
+      ritual.focus({preventScroll:true});
+    });
+    pages.forEach(page => page.addEventListener('click', () => {
+      sample.dataset.page = page.dataset.page;
+      pages.forEach(other => other.setAttribute('aria-pressed', String(page === other)));
+      $$('[data-view]', sample).forEach(view => view.hidden = view.dataset.view !== page.dataset.page);
+      $('[data-page-caption]', sample).textContent = page.dataset.page === 'home'
+        ? 'Immersive homepage' : 'Supporting page / ' + page.textContent;
+    }));
+  }
+
+  const menu = $('.nav-menu');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') {
+      menu.click();
+      menu.focus();
+    }
+  });
 
 })();

@@ -47,6 +47,10 @@
     });
   });
   function openWaitlist(trigger) {
+    if (!promotion?.waitlistOpen) {
+      location.href = 'mailto:hello@2b1creative.com?subject=Website%20availability';
+      return;
+    }
     if (!waitlistDialog || typeof waitlistDialog.showModal !== 'function') {
       showInlineWaitlist();
       return;
@@ -54,7 +58,20 @@
     $('#waitlist-dialog-slot').append(waitlistForm);
     openDialog(waitlistDialog, trigger);
   }
-  $$('[data-waitlist]').forEach(button => button.addEventListener('click', () => openWaitlist(button)));
+  function updateWaitlist(open) {
+    const inline = $('#waitlist');
+    inline.hidden = !open;
+    if (!open) {
+      inline.open = false;
+      if (waitlistDialog?.open) waitlistDialog.close();
+    } else if (location.hash === '#waitlist') {
+      inline.open = true;
+      inline.scrollIntoView({ behavior: 'instant' });
+    }
+  }
+  waitlistForm?.addEventListener('submit', event => {
+    if (!promotion?.waitlistOpen) event.preventDefault();
+  });
 
   let config;
   let promotion;
@@ -80,21 +97,27 @@
     const key = `${promotion.status}:${promotion.remaining}:${promotion.capacity}`;
     if (key !== stateKey) {
       stateKey = key;
+      const {canPurchase, waitlistOpen, capacity, remaining, status} = promotion;
+      const spots = remaining === 1 ? 'spot' : 'spots';
+      const closed = status === 'ended' ? 'This offer has ended.' : 'Bookings are closed.';
+      updateWaitlist(waitlistOpen);
       purchaseButtons.forEach(button => {
         button.disabled = false;
-        button.textContent = promotion.canPurchase ? button.dataset.originalLabel :
-          promotion.status === 'sold out' ? 'Join the waitlist ↗' : 'Inquire / join the waitlist ↗';
+        button.textContent = canPurchase ? button.dataset.originalLabel :
+          waitlistOpen ? 'Join waitlist ↗' : 'Contact us ↗';
       });
-      $('[data-promo-heading]').textContent = config.additionalSpotsReleased ? 'You asked. We listened.' : 'Year-end availability';
-      $('[data-promo-state]').textContent = promotion.status === 'ended' ? 'This promotion has ended.' :
-        promotion.status === 'sold out' ? 'Current project spots are filled.' :
-        config.additionalSpotsReleased ? 'Five additional spots have been released.' : '10 initial project spots.';
+      $('[data-promo-heading]').textContent = 'Project availability';
+      const announcement = $('[data-promo-state]');
+      announcement.hidden = canPurchase && !config.additionalSpotsReleased;
+      announcement.textContent = waitlistOpen ? 'All 10 project spots are filled.' :
+        canPurchase ? 'Five additional spots have opened.' : closed + ' Contact us about future projects.';
+      $$('.capacity,.countdown').forEach(el => el.hidden = !canPurchase);
       $$('[data-hero-availability]').forEach(element => {
-        element.textContent = promotion.canPurchase ? `${promotion.remaining} of ${promotion.capacity} project spots remaining · manually updated` :
-          promotion.status === 'sold out' ? 'Current spots are filled. The waitlist is open.' : 'Promotion ended. Contact us or join the waitlist.';
+        element.textContent = canPurchase ? `${remaining} of ${capacity} project ${spots} remaining · manually updated` :
+          waitlistOpen ? 'All 10 spots are filled. We may open five more.' : closed;
       });
-      $('[data-remaining]').textContent = `${promotion.remaining} project spots remaining`;
-      $('[data-capacity]').textContent = `${promotion.capacity} total spots`;
+      $('[data-remaining]').textContent = `${remaining} ${spots} left`;
+      $('[data-capacity]').textContent = `${capacity} total`;
       const filled = Math.min(config.confirmedPurchases, promotion.capacity);
       const bar = $('[role="progressbar"]');
       bar.setAttribute('aria-valuemax', promotion.capacity);
@@ -102,17 +125,16 @@
       bar.style.setProperty('--spot-count', promotion.capacity);
       bar.setAttribute('aria-valuetext', `${filled} confirmed purchases out of ${promotion.capacity} spots`);
       $('.progress-fill').style.width = `${filled / promotion.capacity * 100}%`;
-      if (promotion.status === 'sold out' && !config.additionalSpotsReleased) {
-        $('[data-waitlist-heading]').textContent = 'Missed your chance? Maybe not.';
-        $('[data-waitlist-copy]').textContent = "We're considering opening up five additional project spots. Tell us a little about your business and what you have in mind. We'll reach out if additional availability opens up.";
-      } else {
-        $('[data-waitlist-heading]').textContent = config.additionalSpotsReleased ? 'You asked. We listened.' : 'Keep the door open.';
-        $('[data-waitlist-copy]').textContent = "Tell us a little about your business and what you have in mind. We'll reach out if additional availability opens up.";
-      }
+      const note = $('[data-waitlist-note]');
+      note.hidden = !waitlistOpen && (!canPurchase || config.additionalSpotsReleased);
+      note.textContent = waitlistOpen ?
+        'We may open five more spots. Join the waitlist to be considered. It’s free, and a spot isn’t guaranteed.' :
+        'Once all 10 spots are taken, we’ll open the waitlist and consider adding five more.';
       const date = new Date(promotion.deadline - 1000).toLocaleString('en-US', {
         timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'
       });
-      $('[data-deadline-copy]').textContent = promotion.status === 'ended' ? 'Purchases through this promotional page are closed. Get in touch about future availability.' :
+      $('[data-deadline-copy]').hidden = !canPurchase;
+      $('[data-deadline-copy]').textContent =
         `Offer closes ${date} Eastern Time${promotion.status === 'extended' ? ' (extended)' : ''}.`;
       $('[data-sticky-label]').textContent = promotion.canPurchase ? 'The Experience · $1,500 USD' : 'The Experience · Stay in the loop';
     }
@@ -132,7 +154,10 @@
     config = null;
     promotion = null;
     stateKey = null;
-    purchaseButtons.forEach(button => { button.disabled = false; button.textContent = 'Inquire / join the waitlist ↗'; });
+    updateWaitlist(false);
+    $$('.capacity,.countdown,[data-waitlist-note],[data-deadline-copy]').forEach(el => el.hidden = true);
+    $('[data-promo-state]').hidden = false;
+    purchaseButtons.forEach(button => { button.disabled = false; button.textContent = 'Contact us ↗'; });
     $('[data-promo-state]').textContent = 'Contact us for current availability.';
     $('[data-remaining]').textContent = 'Availability temporarily unavailable';
     $$('[data-hero-availability]').forEach(element => { element.textContent = 'Please inquire to confirm current availability.'; });
@@ -154,7 +179,7 @@
       try {
         await loadPromotion();
         if (!promotion.canPurchase) {
-          message.textContent = 'The promotion is no longer available. Close this window to join the waitlist or contact us.';
+          message.textContent = promotion.waitlistOpen ? 'All spots are filled. Close this window to join the waitlist.' : 'Bookings are closed. Contact hello@2b1creative.com for future availability.';
           return;
         }
         location.assign(config.stripePaymentLink);

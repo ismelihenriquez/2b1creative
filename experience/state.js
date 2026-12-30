@@ -15,7 +15,9 @@
     const remaining = Math.max(0, capacity - config.confirmedPurchases);
     const status = config.promotionStatus === 'ended' || now >= deadline ? 'ended' :
       config.promotionStatus === 'sold out' || remaining === 0 ? 'sold out' : config.promotionStatus;
-    return { status, capacity, remaining, deadline, canPurchase: status === 'active' || status === 'extended' };
+    // The waitlist is for the potential one-time release, never a second batch.
+    const waitlistOpen = status === 'sold out' && remaining === 0 && !config.additionalSpotsReleased;
+    return { status, capacity, remaining, deadline, waitlistOpen, canPurchase: status === 'active' || status === 'extended' };
   }
   root.getPromotionState = getPromotionState;
   if (typeof module !== 'undefined') module.exports = { getPromotionState };

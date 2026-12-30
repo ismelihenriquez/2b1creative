@@ -26,6 +26,20 @@ test('capacity exhaustion and explicit sold-out status both close purchases', ()
   assert.equal(state({ ...config, promotionStatus: 'sold out' }, before).canPurchase, false);
   assert.equal(state({ ...config, confirmedPurchases: 11 }, before).remaining, 0);
 });
+test('waitlist is only for the possible five openings after all initial spots fill', () => {
+  for (const confirmedPurchases of [0, 1, 9]) {
+    assert.equal(state({ ...config, confirmedPurchases }, before).waitlistOpen, false);
+  }
+  const full = { ...config, confirmedPurchases: 10 };
+  assert.equal(state(full, before).waitlistOpen, true);
+  assert.equal(state({ ...full, promotionStatus: 'sold out' }, before).waitlistOpen, true);
+  assert.equal(state({ ...config, promotionStatus: 'sold out' }, before).waitlistOpen, false);
+  assert.equal(state(full, Date.parse(config.promotionDeadline)).waitlistOpen, false);
+  assert.equal(state({ ...full, promotionStatus: 'ended' }, before).waitlistOpen, false);
+  for (const confirmedPurchases of [10, 14, 15]) {
+    assert.equal(state({ ...full, confirmedPurchases, additionalSpotsReleased: true }, before).waitlistOpen, false);
+  }
+});
 test('owner release adds exactly five; it does not reset recorded purchases', () => {
   const released = { ...config, additionalSpotsReleased: true, confirmedPurchases: 10 };
   assert.equal(state(released, before).capacity, 15);
