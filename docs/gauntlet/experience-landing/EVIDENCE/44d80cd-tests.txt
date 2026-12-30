@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: the six approved chapters progress through seven reversible shots
+ok 1 - the six approved chapters progress through seven reversible shots
+  ---
+  duration_ms: 48.749917
+  type: 'test'
+  ...
+# Subtest: the entrance opens before the camera crosses it and ends on the discovery starting pose
+ok 2 - the entrance opens before the camera crosses it and ends on the discovery starting pose
+  ---
+  duration_ms: 0.078375
+  type: 'test'
+  ...
+# Subtest: paper, column, screen match and gallery cuts are covered in either direction
+ok 3 - paper, column, screen match and gallery cuts are covered in either direction
+  ---
+  duration_ms: 0.135667
+  type: 'test'
+  ...
+# Subtest: overlaps keep both shots moving, including when scrubbing in reverse
+ok 4 - overlaps keep both shots moving, including when scrubbing in reverse
+  ---
+  duration_ms: 0.239833
+  type: 'test'
+  ...
+# Subtest: camera follows scroll consistently across refresh rates, and skips long jumps
+ok 5 - camera follows scroll consistently across refresh rates, and skips long jumps
+  ---
+  duration_ms: 0.217833
+  type: 'test'
+  ...
+# Subtest: the six-step brief keeps the Netlify POST, honeypot and required fields
+ok 6 - the six-step brief keeps the Netlify POST, honeypot and required fields
+  ---
+  duration_ms: 3.493167
+  type: 'test'
+  ...
+# Subtest: every conditional question can be reached through an existing select option
+ok 7 - every conditional question can be reached through an existing select option
+  ---
+  duration_ms: 0.596792
+  type: 'test'
+  ...
+# Subtest: customer and payment-link confirmations have separate next steps
+ok 8 - customer and payment-link confirmations have separate next steps
+  ---
+  duration_ms: 0.473084
+  type: 'test'
+  ...
+# Subtest: the customer pages carry the agreed terms and none of the old ones
+ok 9 - the customer pages carry the agreed terms and none of the old ones
+  ---
+  duration_ms: 0.742875
+  type: 'test'
+  ...
+# Subtest: step and confirmation artwork resolves to lightweight local frames
+ok 10 - step and confirmation artwork resolves to lightweight local frames
+  ---
+  duration_ms: 3.727459
+  type: 'test'
+  ...
+# Subtest: the owner’s existing Stripe link is unchanged and no button uses it
+ok 11 - the owner’s existing Stripe link is unchanged and no button uses it
+  ---
+  duration_ms: 1.563667
+  type: 'test'
+  ...
+# Subtest: four static pages and clean Netlify routes exist; customer pages are noindex
+ok 12 - four static pages and clean Netlify routes exist; customer pages are noindex
+  ---
+  duration_ms: 0.625
+  type: 'test'
+  ...
+# Subtest: a tier with a payment link goes to that link and drops the "opens soon" line
+ok 13 - a tier with a payment link goes to that link and drops the "opens soon" line
+  ---
+  duration_ms: 12.444333
+  type: 'test'
+  ...
+# Subtest: a tier without a link opens the email form for that tier
+ok 14 - a tier without a link opens the email form for that tier
+  ---
+  duration_ms: 2.387167
+  type: 'test'
+  ...
+# Subtest: the config in this repository sends each tier to its own link, or to the email form
+ok 15 - the config in this repository sends each tier to its own link, or to the email form
+  ---
+  duration_ms: 6.084083
+  type: 'test'
+  ...
+# Subtest: a missing or broken promo-config.json leaves every tier button working
+ok 16 - a missing or broken promo-config.json leaves every tier button working
+  ---
+  duration_ms: 22.195625
+  type: 'test'
+  ...
+# Subtest: one bad link does not take the good one down
+ok 17 - one bad link does not take the good one down
+  ---
+  duration_ms: 1.512583
+  type: 'test'
+  ...
+# Subtest: email interest, showroom, call, question and offer events are separate and carry no personal data
+ok 18 - email interest, showroom, call, question and offer events are separate and carry no personal data
+  ---
+  duration_ms: 1.627542
+  type: 'test'
+  ...
+# Subtest: BAR 1: eight chapters in the approved order, each with a navigation link
+ok 19 - BAR 1: eight chapters in the approved order, each with a navigation link
+  ---
+  duration_ms: 2.861333
+  type: 'test'
+  ...
+# Subtest: BAR 4: every chapter declares an entrance, a scroll move and one marked moving element
+ok 20 - BAR 4: every chapter declares an entrance, a scroll move and one marked moving element
+  ---
+  duration_ms: 1.24425
+  type: 'test'
+  ...
+# Subtest: BAR 5: headlines, prices, delivery windows, tooltip and refund line match the copy deck
+ok 21 - BAR 5: headlines, prices, delivery windows, tooltip and refund line match the copy deck
+  ---
+  duration_ms: 0.456459
+  type: 'test'
+  ...
+# Subtest: BAR 6: nothing on the page is false
+ok 22 - BAR 6: nothing on the page is false
+  ---
+  duration_ms: 2.862875
+  type: 'test'
+  ...
+# Subtest: BAR 10: the FAQ, prices and calls to action are in the HTML without JavaScript
+ok 23 - BAR 10: the FAQ, prices and calls to action are in the HTML without JavaScript
+  ---
+  duration_ms: 0.689708
+  type: 'test'
+  ...
+# Subtest: every tier opens its own payment link, or the email form while that link is empty
+ok 24 - every tier opens its own payment link, or the email form while that link is empty
+  ---
+  duration_ms: 0.872208
+  type: 'test'
+  ...
+# Subtest: the promise quotes the terms word for word
+ok 25 - the promise quotes the terms word for word
+  ---
+  duration_ms: 2.329875
+  type: 'test'
+  ...
+# Subtest: reduced motion is a real CSS rule, and a preview is paused, never thrown away
+ok 26 - reduced motion is a real CSS rule, and a preview is paused, never thrown away
+  ---
+  duration_ms: 1.119916
+  type: 'test'
+  ...
+# Subtest: every local file the page names exists, and crawlers are allowed
+ok 27 - every local file the page names exists, and crawlers are allowed
+  ---
+  duration_ms: 2.258542
+  type: 'test'
+  ...
+# Subtest: original Idea Star delivery is self-contained, validated and compatible with the existing meshopt loader
+ok 28 - original Idea Star delivery is self-contained, validated and compatible with the existing meshopt loader
+  ---
+  duration_ms: 2.594125
+  type: 'test'
+  ...
+# Subtest: every sourced visual file matches its recorded checksum, free budget and redistribution license
+ok 29 - every sourced visual file matches its recorded checksum, free budget and redistribution license
+  ---
+  duration_ms: 17.464458
+  type: 'test'
+  ...
+# Subtest: both actor quality levels contain actual skinned geometry and matching seated-animation bones
+ok 30 - both actor quality levels contain actual skinned geometry and matching seated-animation bones
+  ---
+  duration_ms: 6.742333
+  type: 'test'
+  ...
+# Subtest: the renderer module graph resolves locally, including GLTFLoader dependencies
+ok 31 - the renderer module graph resolves locally, including GLTFLoader dependencies
+  ---
+  duration_ms: 9.509583
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.564458

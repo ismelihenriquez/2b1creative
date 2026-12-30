@@ -1,0 +1,34 @@
+caught  old headline  ->  BAR 5: headlines, prices, delivery windows, tooltip and refund line match the copy deck | BAR 6: nothing on the page is false
+caught  old showroom heading  ->  BAR 5: headlines, prices, delivery windows, tooltip and refund line match the copy deck | BAR 6: nothing on the page is false
+caught  08:58 to 23:00 claim  ->  BAR 6: nothing on the page is false
+caught  Mostly taps claim  ->  BAR 6: nothing on the page is false
+caught  fifteen minutes claim  ->  BAR 6: nothing on the page is false
+caught  This sits between  ->  BAR 6: nothing on the page is false
+caught  months of meetings  ->  BAR 6: nothing on the page is false | BAR 10: the FAQ, prices and calls to action are in the HTML without JavaScript
+caught  registered mark on the page  ->  BAR 6: nothing on the page is false
+caught  registered mark on the terms  ->  BAR 6: nothing on the page is false
+caught  recording labelled Live site  ->  BAR 6: nothing on the page is false
+caught  recording button says Open  ->  BAR 6: nothing on the page is false
+caught  concept label gone  ->  BAR 6: nothing on the page is false
+caught  plan loses its Scene label  ->  BAR 6: nothing on the page is false
+caught  Day 3 card already approved  ->  BAR 6: nothing on the page is false
+caught  stamp visible from the start  ->  BAR 6: nothing on the page is false
+caught  soon line missing on one tier  ->  every tier opens its own payment link, or the email form while that link is empty
+caught  terms drop the launch price promise  ->  every tier opens its own payment link, or the email form while that link is empty
+caught  promise misquotes the terms  ->  the promise quotes the terms word for word
+caught  reduced-motion CSS rule gone  ->  reduced motion is a real CSS rule, and a preview is paused, never thrown away
+caught  preview src stripped again  ->  reduced motion is a real CSS rule, and a preview is paused, never thrown away
+caught  showroom previews with the full recording  ->  reduced motion is a real CSS rule, and a preview is paused, never thrown away
+caught  funnel.js names a missing file  ->  every local file the page names exists, and crawlers are allowed
+caught  linked tier opens the email form  ->  a tier with a payment link goes to that link and drops the "opens soon" line | one bad link does not take the good one down
+caught  soon line stays with a link  ->  a tier with a payment link goes to that link and drops the "opens soon" line
+caught  every tier sent to one link  ->  a tier with a payment link goes to that link and drops the "opens soon" line | one bad link does not take the good one down
+caught  email form never opens  ->  a tier without a link opens the email form for that tier | the config in this repository sends each tier to its own link, or to the email form | a missing or broken promo-config.json leaves every tier button working | one bad link does not take the good one down
+caught  tier not written in the form  ->  a tier without a link opens the email form for that tier | a missing or broken promo-config.json leaves every tier button working | email interest, showroom, call, question and offer events are separate and carry no personal data
+caught  any address accepted as a link  ->  a tier without a link opens the email form for that tier | a missing or broken promo-config.json leaves every tier button working | one bad link does not take the good one down
+caught  broken config not caught  ->  a missing or broken promo-config.json leaves every tier button working
+caught  click waits for the config for ever  ->  a missing or broken promo-config.json leaves every tier button working | one bad link does not take the good one down | email interest, showroom, call, question and offer events are separate and carry no personal data
+caught  email counted as a checkout  ->  email interest, showroom, call, question and offer events are separate and carry no personal data
+caught  email address in an event  ->  email interest, showroom, call, question and offer events are separate and carry no personal data
+caught  offer counted before it is seen  ->  email interest, showroom, call, question and offer events are separate and carry no personal data
+33 of 33 deliberate breaks caught

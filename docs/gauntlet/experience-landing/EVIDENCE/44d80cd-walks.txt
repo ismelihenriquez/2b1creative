@@ -1,0 +1,159 @@
+Raw numbers from the round 2 walk on commit 44d80cd. T3 built-in browser, private profile, page served from this folder.
+Each block is the exact result of one scripted run.
+
+== 1440x900 navigation: chapter, px from the top after the click, marked current, frames of travel
+["close", 0, "location", 81]
+["questions", 0, "location", 29]
+["promise", 0, "location", 30]
+["offer", 0, "location", 26]
+["how", 0, "location", 34]
+["gap", 0, "location", 28]
+["showroom", 0, "location", 35]
+["hero", 0, "location", 39]
+errors []
+
+== 1440x900 motion: chapter, entrance, scroll device, different states out of 3, states (scroll | transform | opacity)
+["hero", "curtain", "film", 3, ["0|matrix(1, 0, 0, 1, 0, 0)|1", "1782|matrix(1, 0, 0, 1, 0, -86.5)|0", "4365|matrix(1, 0, 0, 1, 0, -136)|0"]]
+["showroom", "dolly", "walk", 3, ["4410|matrix3d(0.980064, 0, -0.198684, 0, 0, 1, 0, 0, 0.198684, 0, 0.980064, 0, -217.7, -9.9, -725.7, 1)|1", "6075|matrix3d(0.617585, 0, -0.786504, 0, 0, 1, 0, 0, 0.786504, 0, 0.617585, 0, 1016.1, 0, 1361.3, 1)|0", "7965|matrix3d(-0.566406, 0, -0.824126, 0, 0, 1, 0, 0, 0.824126, 0, -0.566406, 0, 2439.4, 0, 3268.1, 1)|0"]]
+["gap", "tear", "ruler", 3, ["8010|matrix(0.929433, -0.0324565, 0.0324565, 0.929433, 961.9, -120)|1", "9513|matrix(0.971908, -0.0134016, 0.0134016, 0.971908, 61.8, 0)|1", "11205|matrix(1, 0, 0, 1, 375.7, 0)|1"]]
+["how", "drop", "days", 3, ["11250|matrix(0.898794, 0.438371, -0.438371, 0.898794, 662.4, -630)|0", "13199|matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)|1", "15435|matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, -40.5)|1"]]
+["offer", "deal", "drift", 3, ["15480|matrix(0.993865, -0.110602, 0.110602, 0.993865, 239.6, 95.2)|1", "16003|matrix(1, 0, 0, 1, 0, 0)|1", "16497|matrix(0.999766, -0.0216404, 0.0216404, 0.999766, 0, -29)|1"]]
+["promise", "projector", "reel-change", 3, ["16542|matrix(0.952661, -0.304033, 0.304033, 0.952661, 0, 0)|1", "17681|matrix(0.997649, -0.0685377, 0.0685377, 0.997649, 0, 0)|1", "18927|matrix(0.965564, 0.260167, -0.260167, 0.965564, 0, 0)|1"]]
+["questions", "unfold", "scribble", 3, ["18972|matrix(0.990653, -0.136407, 0.136407, 0.990653, 0, 0)|1", "19367|matrix(0.999544, 0.0301896, -0.0301896, 0.999544, 0, 0)|1", "19705|matrix(0.82085, 0.571143, -0.571143, 0.82085, 0, 0)|1"]]
+["close", "enlarge", "hold", 3, ["19750|matrix(0.34725, -0.034905, 0.034905, 0.34725, 0, 0)|1", "20463|matrix(1.0168, 0, 0, 1.0168, 0, 0)|1", "20905|matrix(1.07, 0, 0, 1.07, 0, 0)|1"]]
+errors []
+
+== 1440x900 paced full scroll, about 1.3 s at each showroom position: chosen category, preview films
+["Games", "mazerance-preview.mp4 playing 1.12s"]
+["Software", "mazerance-preview.mp4 paused 1.28s", "sigma-os-preview.mp4 playing 0.83s"]
+["Data storage", "mazerance-preview.mp4 paused 1.28s", "sigma-os-preview.mp4 paused 0.99s", "dataquant-preview.mp4 playing 0.85s"]
+["Skincare", "mazerance-preview.mp4 paused 1.28s", "sigma-os-preview.mp4 paused 0.99s", "dataquant-preview.mp4 paused 1.00s"]
+mp4 requests [["mazerance-preview.mp4", 206], ["sigma-os-preview.mp4", 200], ["dataquant-preview.mp4", 206]]
+failed []
+errors []
+
+== 1440x900 tier buttons: label, dialog open, tier field, name shown, focused field type, soon line visible
+["Start with Scene", true, "scene", "Scene", "email", true]
+["Start with Experience", true, "experience", "Experience", "email", true]
+["Start with Signature", true, "signature", "Signature", "email", true]
+
+== 1440x900 viewer: name, close button box (left,top,right,bottom), size, dialog box, window, both corners clickable
+["Mazerance", "close 1362.5,32.5,1408.5,78.5", "46x46", "dialog 2.5,20.5,1422.5,879.5", "window 1425x900", true]
+["Sigma OS", "close 1362.5,32.5,1408.5,78.5", "46x46", "dialog 2.5,20.5,1422.5,879.5", "window 1425x900", true]
+["DataQuant", "close 1362.5,32.5,1408.5,78.5", "46x46", "dialog 2.5,20.5,1422.5,879.5", "window 1425x900", true]
+["Solana", "close 1216.5,117,1262.5,163", "46x46", "dialog 148.5,105,1276.5,795", "window 1425x900", true]
+
+== 1440x900 other clicks
+stamp ["Approved. Work starts here, and refunds end here.", true]
+sign (text, fits, look before, look after) ["Marisol & Sons Roofing", true, "0", "1"]
+dataLayer [["offer_view"], ["showroom_open", "games", "recording"], ["showroom_open", "software", "recording"], ["showroom_open", "data-storage", "recording"], ["showroom_open", "skincare", "concept"], ["faq_open", 1]]
+localStorage, sessionStorage, cookies [0, 0, ""]
+errors [] failed []
+
+== 1440x900 reduced motion
+["Data storage", "example at 207 to 693 of 900", "jumped, no glide: true", "pressed true", "focused true"]
+["Skincare", "example at 203 to 696 of 900", "jumped, no glide: true", "pressed true", "focused true"]
+["Games", "example at 207 to 693 of 900", "jumped, no glide: true", "pressed true", "focused true"]
+["Software", "example at 207 to 693 of 900", "jumped, no glide: true", "pressed true", "focused true"]
+live false
+loader false
+moving 0
+animationsWhileScrolling 0
+videos 0
+navOffer 0
+stamp "Approved. Work starts here, and refunds end here."
+steps ["Day 0", "Day 3", "Day 4", "Day 9", "Days 9 to 13", "Day 14"]
+errors []
+
+== 390x844 navigation: chapter, px from the top after the click, marked current, frames of travel
+["close", 0, "location", 61]
+["questions", 0, "location", 26]
+["promise", 0, "location", 29]
+["offer", 0, "location", 28]
+["how", 0, "location", 33]
+["gap", 0, "location", 24]
+["showroom", 0, "location", 29]
+["hero", 0, "location", 43]
+errors []
+
+== 390x844 motion: chapter, entrance, scroll device, different states out of 3, states (scroll | transform | opacity)
+["hero", "curtain", "film", 3, ["0|matrix(1, 0, 0, 1, 0, 0)|1", "1405|matrix(1, 0, 0, 1, 0, -86.5)|0", "3503|matrix(1, 0, 0, 1, 0, -136)|0"]]
+["showroom", "dolly", "walk", 3, ["3545|matrix(1, 0, 0, 1, 94.848, 0)|1", "4152|matrix(1, 0, 0, 1, 0, 0)|1", "4758|matrix(1, 0, 0, 1, -23.868, 0)|1"]]
+["gap", "tear", "ruler", 3, ["4800|matrix(0.996195, 0.0871557, -0.0871557, 0.996195, 70, 0)|0.25", "5826|matrix(1, 0, 0, 1, -16.1, 0)|1", "6944|matrix(1, 0, 0, 1, -40, 0)|1"]]
+["how", "drop", "days", 3, ["6986|matrix(0.970296, 0.241922, -0.241922, 0.970296, 117, 50)|1", "8473|matrix(0.999507, 0.0314108, -0.0314108, 0.999507, 0, -20)|1", "10154|matrix(0.999507, 0.0314108, -0.0314108, 0.999507, 0, -22)|1"]]
+["offer", "deal", "drift", 3, ["10196|matrix(0.987688, 0.156434, -0.156434, 0.987688, 101.4, 0)|1", "11375|matrix(1, 0, 0, 1, 0, 0)|1", "12680|matrix(1, 0, 0, 1, 0, -26)|1"]]
+["promise", "projector", "reel-change", 3, ["12722|matrix(0.952874, -0.303368, 0.303368, 0.952874, 0, 0)|1", "13714|matrix(0.997428, -0.0716715, 0.0716715, 0.997428, 0, 0)|1", "14790|matrix(0.964373, 0.264546, -0.264546, 0.964373, 0, 0)|1"]]
+["questions", "unfold", "scribble", 3, ["14832|matrix(0.990533, -0.137272, 0.137272, 0.990533, 0, 0)|1", "15231|matrix(0.99825, 0.0591321, -0.0591321, 0.99825, 0, 0)|1", "15583|matrix(0.84217, 0.539212, -0.539212, 0.84217, 0, 0)|1"]]
+["close", "enlarge", "hold", 3, ["15626|matrix(0.477162, -0.0483, 0.0483, 0.477162, 0, 0)|1", "16238|matrix(1.0157, 0, 0, 1.0157, 0, 0)|1", "16692|matrix(1.07, 0, 0, 1.07, 0, 0)|1"]]
+errors []
+
+== 390x844 paced full scroll, about 1.3 s at each showroom position: chosen category, preview films
+["Games"]
+["Software"]
+["Data storage"]
+["Skincare"]
+mp4 requests []
+failed []
+errors []
+
+== 390x844 tier buttons: label, dialog open, tier field, name shown, focused field type, soon line visible
+["Start with Scene", true, "scene", "Scene", "email", true]
+["Start with Experience", true, "experience", "Experience", "email", true]
+["Start with Signature", true, "signature", "Signature", "email", true]
+
+== 390x844 viewer: name, close button box (left,top,right,bottom), size, dialog box, window, both corners clickable
+["Mazerance", "close 297.3,30,343.3,76", "46x46", "dialog 19.7,24,355.3,820", "window 375x844", true]
+["Sigma OS", "close 297.3,30,343.3,76", "46x46", "dialog 19.7,24,355.3,820", "window 375x844", true]
+["DataQuant", "close 297.3,30,343.3,76", "46x46", "dialog 19.7,24,355.3,820", "window 375x844", true]
+["Solana", "close 312.5,158,358.5,204", "46x46", "dialog 4.5,152,370.5,692", "window 375x844", true]
+
+== 390x844 other clicks
+stamp ["Approved. Work starts here, and refunds end here.", true]
+sign (text, fits, look before, look after) ["Marisol & Sons Roofing", true, "0", "1"]
+dataLayer [["offer_view"], ["showroom_open", "games", "recording"], ["showroom_open", "software", "recording"], ["showroom_open", "data-storage", "recording"], ["showroom_open", "skincare", "concept"], ["faq_open", 1]]
+localStorage, sessionStorage, cookies [0, 0, ""]
+errors [] failed []
+
+== 390x844 reduced motion
+["Data storage", "example at 199 to 645 of 844", "jumped, no glide: true", "pressed true", "focused true"]
+["Skincare", "example at 162 to 682 of 844", "jumped, no glide: true", "pressed true", "focused true"]
+["Games", "example at 159 to 684 of 844", "jumped, no glide: true", "pressed true", "focused true"]
+["Software", "example at 211 to 633 of 844", "jumped, no glide: true", "pressed true", "focused true"]
+live false
+loader false
+moving 0
+animationsWhileScrolling 0
+videos 0
+navOffer 0
+stamp "Approved. Work starts here, and refunds end here."
+steps ["Day 0", "Day 3", "Day 4", "Day 9", "Days 9 to 13", "Day 14"]
+errors []
+
+== 390x844 rules
+cta [714, 768, 844]
+small []
+text []
+sideways 0
+
+== loading screen: width, asked ms, read at ms, state
+[1440, 200, 217, "live opening", "first print in frame 100%"]
+[1440, 1200, 1202, "live opening", "first print in frame 100%"]
+[1440, 2350, 2354, "live opening opened", "first print in frame 100%"]
+[390, 200, 330, "live opening", "first print in frame 98%"]
+[390, 1200, 1204, "live opening", "first print in frame 100%"]
+[390, 2350, 2354, "live opening opened", "first print in frame 93%"]
+
+== first scroll: share of the film picture that changes, by px scrolled
+[1440, [[2, 4.5], [100, 47.4], [200, 76.3], [300, 87.3]]]
+[390, [[2, 9], [100, 71.8], [200, 92.3], [300, 96.8]]]
+
+== other pages: path, width, heading, errors, failed, sideways
+["/experience/onboarding/", 1440, "TELL US your story.", [], [], "sideways 0"]
+["/experience/onboarding/", 390, "TELL US your story.", [], [], "sideways 0"]
+["/experience/confirmed/", 1440, "THANK YOU. We have your brief.", [], [], "sideways 0"]
+["/experience/confirmed/", 390, "THANK YOU. We have your brief.", [], [], "sideways 0"]
+["/experience/confirmed/?type=waitlist", 1440, "Thank you.We have your brief.", [], [], "sideways 0"]
+["/experience/confirmed/?type=waitlist", 390, "Thank you.We have your brief.", [], [], "sideways 0"]
+["/experience/terms/", 1440, "CLEAR EXPECTATIONS. Better experiences.", [], [], "sideways 0"]
+["/experience/terms/", 390, "CLEAR EXPECTATIONS. Better experiences.", [], [], "sideways 0"]
+(The heading column is the first h1 in the file. On ?type=waitlist that one is hidden; the visible heading there is "Thank you. Stay in touch.")
