@@ -130,7 +130,7 @@ The full register with sources is in `docs/research/market-analysis-2b1-experien
 
 - **Monetization in scope:** yes.
 - **Stream:** the business owner pays 2B1 Creative once per website. Billing unit: one site. Ismeli's Stripe account invoices. Main cost driver: agent usage and the hours a person spends directing and checking. Evidence of willingness to pay: competitor prices only. Cheapest test: the first paid order.
-- **Locked at Step 1.5:** three one-time tiers, Scene $1,500, Experience $2,000, Signature $3,000. Live in as little as 14 days, 14 to 45 by tier and buyer response time. Full refund before work starts; none after. Details in `docs/specs/OFFER_ARCHITECTURE.md`.
+- **Locked at Step 1.5:** three one-time tiers, Scene $1,500, Experience $2,000, Signature $3,000 as launch prices through January 31, 2027, then $2,500, $3,500 and $5,000. Live in as little as 14 days, 14 to 45 by tier and buyer response time. Full refund before work starts; none after. Details in `docs/specs/OFFER_ARCHITECTURE.md`.
 
 ## Assumptions and Risks
 

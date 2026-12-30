@@ -50,7 +50,8 @@ Approved 2026-12-30. Prices and promises here are hypotheses until a buyer pays.
 
 | | Scene | Experience | Signature |
 |---|---|---|---|
-| Price (stated, not revealed) | $1,500 | $2,000 | $3,000 |
+| Launch price through January 31, 2027 (stated, not revealed) | $1,500 | $2,000 | $3,000 |
+| Regular price from February 1, 2027 | $2,500 | $3,500 | $5,000 |
 | Immersive scenes | 1 | 1 | 2 |
 | Pages | One long page | Scene page plus up to 5 supporting pages | Scene page plus up to 8 supporting pages |
 | Copy | Refined from what they supply | Written for them | Written for them |
@@ -101,7 +102,9 @@ Standalone values are left unpriced rather than invented.
 - No results guarantee. The handoff bans traffic, revenue and conversion promises.
 
 ## Scarcity / Urgency
-- None. The December 31 promotion and its "10 spots" counter end with the year. A monthly build limit may be shown once the real capacity is measured.
+- New Year launch pricing: $1,500 / $2,000 / $3,000 through January 31, 2027. On February 1, 2027 the prices become $2,500 / $3,500 / $5,000. Approved by Dallion on 2026-12-30.
+- The rise is real: the Stripe links change on February 1. The page says "goes up to", never "was", because no one has been charged the regular price.
+- The December 31 promotion and its "10 spots" counter are removed. A monthly build limit may be shown once the real capacity is measured.
 
 ## Funnel Architecture
 - Funnel type: self-serve checkout with an optional call.
@@ -155,6 +158,7 @@ These change terms written by the site owner in `experience/terms/index.html` an
 | 30 to 60 days from production start | Terms, handoff section 2 | Live in as little as 14 days; 14 to 45 by tier and buyer response time | Ismeli | Fixed-price shops deliver in 7 to 21 days | One timed order |
 | One package at $1,500 | Landing page, Stripe | Three tiers; her package moves to $2,000 | Ismeli | Competitors sell 5 plain pages at $1,900 to $2,500 | Tier mix across the first 10 |
 | 10 spots, ends December 31 | `experience/promo-config.json` | Remove the counter and countdown | Ismeli | The promotion ends with the year | none |
+| One price per tier | Landing page, Stripe | Launch prices through January 31, 2027, then $2,500 / $3,500 / $5,000 | Ismeli | Operator ruling 2026-12-30; her agreement to this row is not yet reported | Orders before and after February 1 |
 | Refund requests after production begins are evaluated case by case | Terms | No refunds once work has started | Ismeli | Operator ruling | Refund requests among the first 10 |
 
 ## Authorized Operations (not executed)
@@ -190,9 +194,9 @@ offer.positioning: a fixed-price website studio that delivers an immersive site 
 offer.best-fit-customer: owner of a US home-services firm or small law firm with a template site @ ## Best-Fit Customer & Purchase Context
 offer.guarantee: full refund before work starts, none after; live in 14 to 45 days by tier; no results guarantee @ ## Commitment / Risk Reversal
 offer.product-impact: three payment links, tier-aware intake, direction card, no counter or countdown @ ## Product / Architecture Impact
-offer.tier.scene: $1,500, one immersive page @ ## Packaging / Tier Design
-offer.tier.experience: $2,000, one scene plus up to 5 supporting pages and written copy @ ## Packaging / Tier Design
-offer.tier.signature: $3,000, two scenes, up to 8 pages, 3 rounds, 30 days of changes @ ## Packaging / Tier Design
+offer.tier.scene: $1,500 launch, $2,500 from February 1 2027, one immersive page @ ## Packaging / Tier Design
+offer.tier.experience: $2,000 launch, $3,500 from February 1 2027, one scene plus up to 5 supporting pages and written copy @ ## Packaging / Tier Design
+offer.tier.signature: $3,000 launch, $5,000 from February 1 2027, two scenes, up to 8 pages, 3 rounds, 30 days of changes @ ## Packaging / Tier Design
 ```
 
 ```sigma-consumes

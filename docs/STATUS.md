@@ -11,6 +11,8 @@
 | 1 | D | 2026-12-30 | "We don't really need 30 days. We can do everything in 14 days from day of payment." (Dallion) | The 14 days run from the day of payment to a live site |
 | 1.5 | E (step 1 gates 3 and 4, step 1.5 gates 1 to 5) | 2026-12-30 | "start with live within 14 days, and then 14 to 45 days however that looks good on copy. The refund, there are no refunds once work has started. I like the day plan. she agreed whats next" (Dallion) | Brief, constitution, North Star and offer approved. Delivery: lead with 14 days, range 14 to 45 by size and buyer response, tooltip "subject to communication with customer". No refunds once work has started. Day plan approved. Ismeli agreed to the changed terms |
 
+| 1.5 | amendment | 2026-12-30 | "Yeah, I like both of them." (Dallion, to: launch pricing through January 31, and regular prices $2,500 / $3,500 / $5,000) | Launch prices $1,500 / $2,000 / $3,000 through January 31, 2027; regular prices from February 1, 2027. Page says "goes up to", never "was" |
+
 ## Draft notes
 
 Step 1 working notes. The approved versions are `docs/specs/MASTER_PRD.md` and `docs/specs/OFFER_ARCHITECTURE.md`; where these notes differ, those win.
@@ -42,3 +44,7 @@ Step 1 working notes. The approved versions are `docs/specs/MASTER_PRD.md` and `
 | Monetization | Yes: one-time $1,500 / $2,000 / $3,000 | new (operator) |
 
 Evidence status: no buyer has been spoken to. Every user claim is the founders' view. First assumption to test: a local service owner will pay $1,500 or more for this without a call.
+
+### Step 9 (draft, awaiting gate 3)
+
+Page type: services sales page on `/experience/`. Primary action: pick a tier and pay. Traffic: social content (draft). Experiments: none, baseline first. Copy deck: `docs/landing-page/LANDING-PAGE.md`.
