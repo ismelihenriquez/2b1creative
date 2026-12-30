@@ -319,7 +319,7 @@ if (root.classList.contains('opening')) {
     near(ramp(s, 1.9, 2.2)); sketch(ramp(s, 4.12, 4.7));
     if (now !== shown) { shown = now; buttons.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
   }, () => { listTop = untransformed(list); listHeight = list.offsetHeight; steps.forEach(s => { s.top = untransformed(s.el); }); });
-  // The visitor plays the approval: a click on the button, or straight on the card.
+  // The visitor plays the approval with the Day 4 button only, so the card can never read Approved on Day 3.
   const stamp = $('[data-stamp]'), said = $('.stamped');
   const press = () => {
     const on = card.classList.toggle('approved');
@@ -327,7 +327,6 @@ if (root.classList.contains('opening')) {
     said.textContent = on ? 'Approved. Work starts here, and refunds end here.' : '';
   };
   stamp.addEventListener('click', press);
-  $('.approve').addEventListener('click', () => { if (!live || phone || shown === 1 || shown === 2) press(); });
   const tip = $('.tip'), ask = $('button', tip);
   const tell = open => { ask.setAttribute('aria-expanded', String(open)); };
   ask.addEventListener('click', () => tell(ask.getAttribute('aria-expanded') !== 'true'));

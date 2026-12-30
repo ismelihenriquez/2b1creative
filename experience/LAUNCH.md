@@ -30,9 +30,9 @@ Notification reference: https://docs.netlify.com/manage/forms/notifications/
 
 ## Stripe: turning checkout on
 
-The three tier buttons do not charge anyone yet. While a tier has no payment link, the line "Checkout opens soon. Leave your email and we send your link at the launch price." shows under its button, and the button takes an email through the `experience-waitlist` form, with the tier in a hidden field. Pasting a link in step 3 removes the line and sends the button to Stripe. No other edit is needed. If `promo-config.json` is missing or broken, the buttons keep taking emails.
+The three tier buttons do not charge anyone yet. While a tier has no payment link, the line "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31." shows under its button, and the button takes an email through the `experience-waitlist` form, with the tier in a hidden field. Pasting a link in step 3 removes the line and sends the button to Stripe. No other edit is needed. If `promo-config.json` is missing or broken, the buttons keep taking emails.
 
-The terms (section 2) promise the launch price to anyone who leaves an email through January 31, 2027. Keep links that charge the launch price for those people after February 1.
+The launch price applies to payments made through January 31, 2027. An email left while checkout is closed does not hold the price past that date; that would be a new promise and needs the owner to approve it first.
 
 1. In the Stripe Dashboard, create one payment link per tier: Scene $1,500, Experience $2,000, Signature $3,000, each one-time in USD.
 2. On each link, set **After payment** to redirect to `https://2b1creative.com/experience/onboarding`.
@@ -49,7 +49,7 @@ The terms (section 2) promise the launch price to anyone who leaves an email thr
 
 ## February 1, 2027: prices go up
 
-The page does not change by itself. On February 1 edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, "New Year launch pricing, through January 31.", "Launch pricing ends January 31.", "from $1,500" and "$3,000 for our largest" on the price line, "From $1,500" on the phone bar, "at the launch price" under each tier button, in the email box and on the confirmation page, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
+The page does not change by itself. On February 1 edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, "New Year launch pricing, through January 31.", "Launch pricing ends January 31.", "from $1,500" and "$3,000 for our largest" on the price line, "From $1,500" on the phone bar, "Launch prices apply through January 31." under each tier button and in the email box, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
 
 ## Showroom
 

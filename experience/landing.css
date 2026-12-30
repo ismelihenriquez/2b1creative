@@ -229,7 +229,7 @@ a{touch-action:manipulation}
 .card dl{margin-top:14px;border-top:2px solid var(--ink)}
 .card dl div{display:grid;grid-template-columns:5em 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #10101040;font-size:16px}.card dt{font-weight:700}
 .swatches{display:flex;margin-top:8px}.swatches i{width:36px;height:20px;background:#244b3a}.swatches i:nth-child(2){background:#83a187}.swatches i:nth-child(3){background:#f6d998}.swatches i:nth-child(4){background:#e29a6f}.swatches i:nth-child(5){background:#ac664d}
-.approve{position:relative;display:grid;place-items:center start;padding:0 20px;height:74px;margin-top:16px;border:2px dashed #10101080;font:italic 23px/1 var(--hand);pointer-events:auto;cursor:pointer}
+.approve{position:relative;display:grid;place-items:center start;padding:0 20px;height:74px;margin-top:16px;border:2px dashed #10101080;font:italic 23px/1 var(--hand)}
 .stamp{position:absolute;right:6%;padding:6px 18px;border:4px solid var(--blue);color:var(--blue);background:#fffdf6;font:400 34px/1.1 var(--head);text-transform:uppercase;opacity:calc(var(--near,0)*.34);transform:translateY(calc(var(--near,0)*-26px)) rotate(-9deg) scale(calc(2.2 - var(--near,0)*.8))}
 .approved .stamp{opacity:1;transform:rotate(-9deg);transition:transform .17s cubic-bezier(.6,0,.9,.6),opacity .1s}
 .approved.card{animation:thud .22s .15s var(--out)}

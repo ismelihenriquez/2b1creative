@@ -98,7 +98,7 @@ The current "What's included", "One website. Two ways to explore" and "Our proce
 | Live in | 14 days | 14 to 30 days | 30 to 45 days |
 | Button | Start with Scene | Start with Experience | Start with Signature |
 
-- Under each button while that tier has no payment link: "Checkout opens soon. Leave your email and we send your link at the launch price." The line goes away when the link exists.
+- Under each button while that tier has no payment link: "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31." The line goes away when the link exists.
 - Beside the tiers: The clock starts the day you pay. It waits for you: days we spend waiting on your brief or feedback don't count. No call needed. Want one first? Book a call.
 - Under every tier: phone version, basic search setup, domain connection, launch, and the code handed to you.
 - Not included, said once: hosting and domain fees, online stores, logins, logo design, ongoing maintenance.

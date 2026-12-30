@@ -73,6 +73,7 @@ test('BAR 6: nothing on the page is false', () => {
   assert.match(days[3], /<b class="stamp" aria-hidden="true">Approved<\/b>/);
   assert.equal(text(days[3]).match(/approved/gi).length, 1, 'the only "Approved" on Day 3 is the stamp');
   assert.match(read('experience/landing.css'), /^\.stamp\{[^}]*opacity:calc\(var\(--near,0\)/m, 'the stamp is invisible until Day 4 comes near');
+  assert.doesNotMatch(read('experience/landing.js'), /\.approve'\)\.addEventListener/, 'the card itself cannot be stamped; only the Day 4 button does it');
   assert.match(text(days[4]), /You approve it in writing\./);
   // Only the sites we built carry a live link or a recording.
   assert.deepEqual([...main.matchAll(/data-watch="([^"]+)"/g)].map(match => match[1]), ['mazerance', 'sigma-os', 'dataquant']);
@@ -98,10 +99,10 @@ test('every tier opens its own payment link, or the email form while that link i
   assert.match(text(dialog), /Checkout opens soon/);
   for (const tier of Object.keys(stripeLinks)) {
     const soon = main.match(new RegExp(`<p class="soon" id="soon-${tier}" data-soon="${tier}">([^<]+)</p>`))[1];
-    assert.equal(soon, 'Checkout opens soon. Leave your email and we send your link at the launch price.');
+    assert.equal(soon, 'Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31.');
     assert.ok(deck.includes(soon));
   }
-  assert.match(read('experience/terms/index.html'), /If you leave your email through January 31, 2027 because checkout is not open yet, we send your payment link at the launch price\./);
+  assert.match(read('experience/terms/index.html'), /If you leave your email because checkout is not open yet, we send your payment link\. The launch price applies to payments made through January 31, 2027\./);
   for (const attr of ['name="experience-waitlist"', 'method="POST"', 'data-netlify="true"', 'name="tier"', 'type="email"']) assert.ok(dialog.includes(attr), attr);
 });
 
