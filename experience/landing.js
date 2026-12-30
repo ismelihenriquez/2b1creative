@@ -229,6 +229,14 @@ if (root.classList.contains('opening')) {
   viewer.addEventListener('close', () => { empty(); measure(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cut(); else wake(); });
   // Solana, the concept: a small working site.
+  const light = $('.sun-shift', sample);
+  light.addEventListener('click', () => {
+    const dusk = sample.classList.toggle('dusk');
+    light.setAttribute('aria-pressed', String(dusk));
+    $('span', light).textContent = dusk ? '☾' : '☼';
+    $('b', light).textContent = dusk ? 'Try dawn' : 'Try dusk';
+    $('[data-view="home"] strong', sample).innerHTML = dusk ? 'Moonlight<br>in a <i>drop.</i>' : 'Sunlight<br>in a <i>drop.</i>';
+  });
   const pages = $$('button[data-page]', sample);
   pages.forEach(b => b.addEventListener('click', () => {
     sample.dataset.page = b.dataset.page;

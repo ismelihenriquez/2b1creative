@@ -102,7 +102,10 @@ test('one pen mark everywhere, and no star', () => {
 
 test('BAR 10: the FAQ, prices and calls to action are in the HTML without JavaScript', () => {
   const pairs = [...chapter('questions').body.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(row=>row.map(text));
-  assert.equal(pairs.length,8);
+  assert.equal(pairs.length,7);
+  assert.doesNotMatch(html, /make this with AI|checkout alone doesn’t hold|instagram\.com\/2b1creative\.com/i);
+  assert.match(html, /Yes\. After we verify your payment and brief, we’ll invite you to a mandatory onboarding call/);
+  assert.match(html, /www\.instagram\.com\/2b1creative"/);
   for (const [, question, answer] of pairs) { has('questions', question); has('questions', answer); }
   for (const id of ['hero', 'showroom', 'close']) assert.match(chapter(id).body, /<a class="button" href="#offer">Claim My Spot<\/a>/);
   const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(match => JSON.parse(match[1]));

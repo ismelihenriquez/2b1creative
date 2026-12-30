@@ -12,7 +12,7 @@ function paint() {
   const state = availability(config);
   const {status, total, left} = state;
   const active = status === 'active';
-  const message = active ? left + ' of ' + total + ' spots left' :
+  const message = active ? left + ' out of ' + total + ' spots left' :
     status === 'sold' ? 'Sold out' : status === 'expired' ? 'Offer ended' : 'Checkout unavailable';
   for (const el of $$('[data-spots]')) {
     el.textContent = el.dataset.spots === 'bar' ? message :
