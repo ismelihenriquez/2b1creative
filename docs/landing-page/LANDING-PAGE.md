@@ -60,7 +60,8 @@ The current "What's included", "One website. Two ways to explore" and "Our proce
 - Primary CTA: **Start my site**
 - Supporting CTA: See the work
 - Launch line above the buttons: **New Year launch pricing. Prices go up February 1.**
-- The spot counter and the old countdown are removed.
+- While the spot count is known the launch line reads "Launch pricing: 10 spots, through January 31." and, after the first sale, "Launch pricing: 7 of 10 spots left."
+- The old countdown is removed. The spots are real: see "Launch spots" under chapter 5.
 
 ### 2 · The showroom
 - Headline: **Sites we built. Step inside.**
@@ -98,11 +99,21 @@ The current "What's included", "One website. Two ways to explore" and "Our proce
 | Live in | 14 days | 14 to 30 days | 30 to 45 days |
 | Button | Start with Scene | Start with Experience | Start with Signature |
 
-- Under each button while that tier has no payment link: "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31." The line goes away when the link exists.
+- Under each button while that tier has no payment link: "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last." The line goes away when the link exists.
 - Beside the tiers: The clock starts the day you pay. It waits for you: days we spend waiting on your brief or feedback don't count. No call needed. Want one first? Book a call.
 - Under every tier: phone version, basic search setup, domain connection, launch, and the code handed to you.
 - Not included, said once: hosting and domain fees, online stores, logins, logo design, ongoing maintenance.
-- Above the table: "New Year launch pricing, through January 31." The page says "goes up to", never "was".
+- The page says "goes up to", never "was".
+- **Launch spots** (owners' ruling, 2026-12-30): 10 in total across the three tiers. The launch price ends when 10 are paid for or on January 31, 2027, whichever comes first. A spot is taken by payment, not by an email. The page shows ten ticket stubs beside the headline, one torn off per sale, and this line:
+
+| State of `promo-config.json` | Line above the table | Buttons |
+|---|---|---|
+| None sold | 10 launch spots. When they're gone, or on January 31, prices go up. | As set by the payment links |
+| Some sold | 7 of 10 launch spots left. When they're gone, or on January 31, prices go up. | As set by the payment links |
+| All sold | All 10 launch spots are taken. | Every price is the regular one, and every button takes an email for the regular-price link |
+| Missing or invalid | New Year launch pricing, through January 31. | As set by the payment links |
+
+- Never "10 of 10 left", a countdown clock, "reserved for you" or invented activity.
 - No "most popular" badge. No sales data exists.
 
 ### 6 · The promise
@@ -122,7 +133,8 @@ The current "What's included", "One website. Two ways to explore" and "Our proce
 
 ### 8 · Close
 - Headline: **Your competitors have a website.**
-- Line: Have the one people remember. Launch pricing ends January 31.
+- Line: Have the one people remember. Then the spots line in short ("10 launch spots, through January 31."), or "Launch pricing ends January 31." without a count.
+- One pen mark is used across the page, the customer pages and the film: a quick underline that doubles back. It sits under the name on the sign and never over it.
 - The visitor types a business name and sees it on the sign: "See your name on the sign". Under it: "A quick sketch. Nothing is saved or sent."
 - CTA: **Start my site**
 - The current "Ready to build your world?" headline is replaced.
@@ -145,7 +157,7 @@ The current "What's included", "One website. Two ways to explore" and "Our proce
 - Supporting: "See the work", which scrolls to the showroom.
 - Placement: hero, after the showroom, the offer, the close, and a sticky bar on phones that steps aside while another action button is on screen.
 - The optional call is a text link in chapters 4, 5 and 7. It is never a button.
-- One urgency line, and it is real: prices go up February 1, 2027.
+- One urgency rule, and it is real: prices go up when 10 launch spots are paid for or on February 1, 2027.
 
 ## Mobile Rules
 

@@ -27,12 +27,13 @@ a{touch-action:manipulation}
 .chapter{position:relative;color:var(--ink)}
 .chapter[data-tone=dark]{color:var(--cream)}
 
-/* Navigation. No slab of its own: it takes the colour of the scene underneath. */
+/* Navigation. It takes the colour of the scene underneath, solid, so nothing is read through it. Over a held picture it clears. */
 .nav{position:fixed;inset:0 0 auto;z-index:40;height:72px;padding:0 var(--gutter);display:flex;align-items:center;gap:clamp(14px,2vw,30px);color:var(--cream);transition:color .25s;pointer-events:none}
 .nav>*{pointer-events:auto}
 .nav::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0d0a08e0,#0d0a0880 62%,#0d0a0800);transition:opacity .25s}
-.nav::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(var(--under,#fff7e7) 58%,#fff7e700);transition:opacity .25s}
-.nav[data-tone=light]{color:var(--ink)}.nav[data-tone=light]::before{opacity:0}.nav[data-tone=light]::after{opacity:1}
+.nav::after{content:'';position:absolute;inset:0 0 -14px;z-index:-1;pointer-events:none;background-color:var(--ground,var(--film));mask-image:linear-gradient(#000 calc(100% - 16px),#0000);transition:opacity .25s,background-color .25s}
+.nav[data-tone=light]{color:var(--ink)}.nav:not([data-clear])::before,.nav[data-clear]::after{opacity:0}
+.live .chapter :is(h2,h3,.price strong),.live :is(.showroom-head p,.hero-end p,.folds summary){transition:opacity .16s}.live .chapter .tucked{opacity:0}
 .brand{font:400 27px/44px var(--head);text-transform:uppercase;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .nav nav{margin-left:auto;display:flex;gap:clamp(12px,1.55vw,26px)}
 .nav nav a{position:relative;display:flex;align-items:center;min-height:44px;min-width:44px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
@@ -73,11 +74,12 @@ a{touch-action:manipulation}
 .opened .loader-hero{transform:none}
 .opened .loader-print,.opened .loader-text{opacity:0;transition:opacity .2s;animation:none}
 .opened .p1{transform:translate(calc(520*var(--s)),calc(128*var(--s))) rotate(-4.9deg) scale(calc(1/var(--k)));transition:transform .68s cubic-bezier(.7,0,.2,1),opacity .16s .52s}
-.loader-text{position:absolute;inset:auto 0 max(24px,4.5vh);display:flex;align-items:center;justify-content:center;gap:18px;font-size:28px}
-.loader-text b{font:400 1em/1 var(--head);text-transform:uppercase}.loader-text i{font:italic 1.1em/1 var(--hand)}
-.loader-star,.scribble{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.loader-star path,.scribble path{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--drawn,0))}
-.loader-star{width:58px;height:56px}.loader-star path{transition:stroke-dashoffset .3s linear}
+.loader-text{position:absolute;inset:auto 0 max(48px,7vh);display:flex;align-items:center;justify-content:center;gap:18px;font-size:28px}
+.loader-text b{position:relative;font:400 1em/1 var(--head);text-transform:uppercase}.loader-text i{font:italic 1.1em/1 var(--hand)}
+/* The one pen mark of the page: a quick underline that doubles back. --drawn pulls it out, --gone wipes it from its start. */
+.underline{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.underline path{stroke-dasharray:1 2;stroke-dashoffset:calc(1.03*(1 - var(--drawn,0) - var(--gone,0)))}
+.loader .underline{position:absolute;left:0;top:calc(100% + 6px);width:100%}.loader .underline path{transition:stroke-dashoffset .3s linear}
 
 /* 1. Hero */
 .hero{background:var(--film)}
@@ -193,7 +195,7 @@ a{touch-action:manipulation}
 .blueprint{display:flex;justify-content:flex-end;gap:8px}
 .blueprint i{width:62px;aspect-ratio:1;border:2px solid var(--ink)}.blueprint i:nth-child(2){border-radius:50%}.blueprint i:nth-child(3){clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--ink);border:0}
 @media(min-width:761px){
- .live .gap{height:360svh;padding:0}
+ .live .gap{height:400svh;padding:0}
  .live .gap .stage{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;padding:104px var(--gutter) 0}
  .live .gap h2{font-size:clamp(38px,min(4.9vw,8.4svh),82px)}
  .live .ruler{position:absolute;left:0;right:0;top:66%;height:34%;margin:0;border:0}
@@ -208,6 +210,16 @@ a{touch-action:manipulation}
  .live .gap-line span{transition:color .3s;color:#5f5a50}.live .gap-line .said{color:var(--ink);text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:4px;text-underline-offset:5px}
  .live .reading{display:block;position:absolute;left:0;bottom:34px;font:400 clamp(60px,9vw,150px)/.9 var(--head);font-variant-numeric:tabular-nums}
  .live .reading::before{content:'';position:absolute;left:0;bottom:100%;margin-bottom:12px;border:11px solid #0000;border-bottom-color:var(--ink);transform:translateX(-50%)}
+}
+/* After the launch price ours stands past the template shop, so the two labels change sides of their poles. */
+@media(min-width:761px){
+ .live [data-price=regular] .tag.us{left:0;right:auto;transform-origin:0 100%;text-align:left}.live [data-price=regular] .tag.shop{left:auto;right:100%;transform-origin:100% 100%;text-align:right}
+ .live [data-price=regular] .tag.us::before{left:0;right:auto}.live [data-price=regular] .tag.shop::before{left:auto;right:0}
+ .live [data-price=regular] .tag.us img{margin:0 0 10px 14px}.live [data-price=regular] .plain{margin-left:auto}
+}
+@media(max-width:760px){
+ [data-price=regular] .tag.us{top:calc(100%*2500/11600);bottom:auto;padding:16px 0 0}[data-price=regular] .tag.shop{top:auto;bottom:calc(100% - 100%*2000/11600);padding:0 0 12px}
+ [data-price=regular] .tag.us::before{top:0;bottom:auto}[data-price=regular] .tag.shop::before{top:auto;bottom:0}
 }
 
 /* 4. How it works: a pile of prints and fourteen days. */
@@ -230,7 +242,7 @@ a{touch-action:manipulation}
 .card dl div{display:grid;grid-template-columns:5em 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #10101040;font-size:16px}.card dt{font-weight:700}
 .swatches{display:flex;margin-top:8px}.swatches i{width:36px;height:20px;background:#244b3a}.swatches i:nth-child(2){background:#83a187}.swatches i:nth-child(3){background:#f6d998}.swatches i:nth-child(4){background:#e29a6f}.swatches i:nth-child(5){background:#ac664d}
 .approve{position:relative;display:grid;place-items:center start;padding:0 20px;height:74px;margin-top:16px;border:2px dashed #10101080;font:italic 23px/1 var(--hand)}
-.stamp{position:absolute;right:6%;padding:6px 18px;border:4px solid var(--blue);color:var(--blue);background:#fffdf6;font:400 34px/1.1 var(--head);text-transform:uppercase;opacity:calc(var(--near,0)*.34);transform:translateY(calc(var(--near,0)*-26px)) rotate(-9deg) scale(calc(2.2 - var(--near,0)*.8))}
+.stamp{position:absolute;right:6%;padding:6px 18px;border:4px solid var(--blue);color:var(--blue);background:#fffdf6;font:400 34px/1.1 var(--head);text-transform:uppercase;opacity:0;transform:rotate(-9deg) scale(2.2)}
 .approved .stamp{opacity:1;transform:rotate(-9deg);transition:transform .17s cubic-bezier(.6,0,.9,.6),opacity .1s}
 .approved.card{animation:thud .22s .15s var(--out)}
 @keyframes thud{40%{transform:translateY(5px) rotate(.7deg)}}
@@ -252,9 +264,10 @@ a{touch-action:manipulation}
 .live .tip button[aria-expanded=true]+#range-tip{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 @media(hover:hover){.live .tip:hover #range-tip{opacity:1;visibility:visible;transform:none;transition-delay:0s}}
 @media(min-width:761px){
- .live .how{height:470svh;padding:0}
+ .live .how{height:520svh;padding:0}
  .live .how .stage{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;padding:104px var(--gutter) 0}
- .live .how h2{font-size:clamp(36px,min(4.6vw,8svh),78px)}
+ .live .how h2{position:relative;z-index:1;font-size:clamp(36px,min(4.6vw,8svh),78px)}
+ .live .how h2::before{content:'';position:absolute;z-index:-1;inset:-110px calc(var(--gutter)*-1) -14px;background:linear-gradient(var(--green) calc(100% - 18px),#0000)} /* a print arrives from under the heading, never across it */
  .live .steps{position:absolute;inset:0;margin:0;display:block;pointer-events:none}
  .live .step{position:absolute;left:var(--gutter);right:var(--gutter);top:calc(100px + min(4.6vw,8svh));bottom:140px}
  .live .step-print{width:min(100%,calc((100svh - 330px)*1.32),660px)}
@@ -273,9 +286,17 @@ a{touch-action:manipulation}
 
 /* 5. The offer: three tickets, torn on one line. */
 .offer{background:var(--cream);padding:92px var(--gutter) 80px;overflow-x:clip}
-.offer-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 40px;max-width:1380px;margin:0 auto 22px}
-.offer-head h2{font-size:clamp(40px,min(4.7vw,8svh),76px)}
-.offer-head p{font-weight:600;font-size:18px}
+.offer-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 40px;max-width:1380px;margin:0 auto 22px}
+.offer-head h2{font-size:clamp(40px,min(4.4vw,8svh),76px)}
+.offer-head p{font-weight:600;font-size:16px;text-wrap:balance}
+/* Launch spots: one small ticket each. A sold one is torn off at its perforation when the offer comes into view. */
+.tear{display:flex;gap:6px;margin-bottom:9px}.tear:empty{display:none}
+.tear i{position:relative;flex:0 1 32px;height:40px;--c:var(--yellow)}.tear i:nth-child(3n+2){--c:var(--blue)}.tear i:nth-child(3n){--c:var(--pink)}
+.tear i::before,.tear i::after{content:'';position:absolute;left:0;right:0;background:var(--c)}
+.tear i::before{top:0;height:12px;border-radius:3px 3px 0 0}
+.tear i::after{top:12px;bottom:0;border-top:2px dotted var(--cream);border-radius:0 0 3px 3px}
+.tear .sold::before{opacity:.45}
+.tear.torn .sold::after{opacity:0;transform:translate(7px,34px) rotate(38deg);transition:transform .55s cubic-bezier(.5,0,.8,.5),opacity .2s .35s;transition-delay:calc(var(--n)*90ms + .3s),calc(var(--n)*90ms + .6s)}
 .offer h2 em{color:var(--blue)}
 .tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:18px clamp(12px,1.6vw,26px);max-width:1380px;margin:auto}
 .ticket{--c:var(--yellow);--k:var(--ink);--n:13px;display:flex;flex-direction:column;color:var(--k);filter:drop-shadow(0 14px 20px #4a2d1230)}
@@ -296,6 +317,18 @@ a{touch-action:manipulation}
 @media(hover:hover){[data-tone=light] .stub .button:hover{background:var(--cream);color:var(--ink)}}
 .rules{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px 40px;font-size:16px}
 .offer-foot{max-width:1380px;margin:30px auto 0;padding-top:22px;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:16px 40px;font-size:16px}
+/* A computer screen holds the heading, the three tiers and their buttons together while they are read. */
+@media(min-width:1121px) and (min-height:680px){
+ .live .offer{padding-top:0}.live .offer-hold::after{content:'';display:block;height:65svh}
+ .live .offer-pin{position:sticky;top:0;min-height:100svh;padding-top:84px}
+ .live .offer-foot{margin-top:0}
+ .offer-head{flex-wrap:nowrap}.offer-head h2{flex:none}
+}
+@media(min-width:1121px) and (max-height:860px){
+ .offer-head{margin-bottom:14px}.offer-head h2{font-size:min(4vw,7svh)}.tear i{height:30px}
+ .face{padding-top:14px;padding-bottom:12px}.ticket h3{font-size:36px}.for{font-size:15px}.price{margin:6px 0}.price strong{font-size:min(5.4vw,9.4svh)}.price span{margin-top:2px;font-size:15px}
+ .face li{padding:2px 0;font-size:15px}.stub{padding-top:14px;padding-bottom:12px}.stub::before{margin:-14px 0 9px}.stub p{margin-bottom:6px;font-size:15px}.stub .button{min-height:46px}.stub .soon{margin-top:6px;font-size:13px}
+}
 
 /* 6. The promise: a projector in a dark room. */
 .promise{background:#0c0a0c;padding:120px var(--gutter)}
@@ -315,7 +348,7 @@ a{touch-action:manipulation}
 .slip li:nth-child(2){--n:1}.slip li:nth-child(3){--n:2}.slip li:nth-child(4){--n:3}
 .vow:nth-of-type(odd) .slip{transform:rotate(2deg)}.vow:nth-of-type(even) .slip{transform:rotate(-2deg)}
 .beam{display:none}
-.live .promise{height:270svh;padding:0}
+.live .promise{height:320svh;padding:0}
 .live .promise .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .live .beam{display:block;position:absolute;left:50%;top:-34vh;width:0;height:0;will-change:transform}
 .beam::before{content:'';position:absolute;left:-70vw;width:140vw;top:0;height:170vh;clip-path:polygon(49% 0,51% 0,100% 100%,0 100%);background:linear-gradient(var(--b,#f2b638aa),#0000 88%);opacity:.36}
@@ -330,7 +363,7 @@ a{touch-action:manipulation}
 /* 7. Questions */
 .questions{background:var(--pink);padding:120px var(--gutter) 110px;display:grid;grid-template-columns:.8fr 1.2fr;gap:5vw;overflow-x:clip}
 .questions-head{position:sticky;top:110px;align-self:start}
-.scribble{width:min(24vw,330px);height:auto;margin:30px 0;stroke-width:5;--drawn:1}
+.scribble{width:min(26vw,380px);height:auto;margin:10px 0 34px;--drawn:1}
 .folds details{border-top:2px solid var(--ink);transform-origin:50% 0}
 .folds details:last-child{border-bottom:2px solid var(--ink)}
 .folds summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:76px;padding:14px 0;font:400 clamp(24px,2.3vw,36px)/1.15 var(--head);text-transform:uppercase;cursor:pointer;list-style:none}
@@ -353,7 +386,7 @@ a{touch-action:manipulation}
 .sign::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 48% 46%,#fff3,#0000 45%,#2a160033)}
 .sign b{position:relative;display:block;width:100%;font:400 13cqw/1.02 var(--head);text-transform:uppercase;letter-spacing:-.015em;text-wrap:balance}
 .sign i{position:relative;font:italic 6.4cqw/1.1 var(--hand);letter-spacing:-.02em;margin-top:2.4cqh}
-.sign svg{position:absolute;right:3cqw;bottom:-7cqh;width:31cqw;height:auto;fill:none;stroke:var(--mark,var(--blue));stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transform:rotate(8deg)}
+.sign svg{position:relative;width:46cqw;flex:none;margin-top:1.6cqh;stroke:var(--mark,var(--blue));--drawn:var(--lit,1)}
 .sign[data-look="1"]{--paper:#1254b8;--type:#fff7e7;--mark:#f2b638}.sign[data-look="2"]{--paper:#ee7f9e;--mark:#fff7e7}.sign[data-look="3"]{--paper:#15382f;--type:#fff7e7;--mark:#ee9a64}
 .sign:is([data-look="1"],[data-look="3"]) b{font-family:var(--hand);font-style:italic;text-transform:none;letter-spacing:-.04em;line-height:.95}
 .try{margin-bottom:22px}.try label{display:block;margin-bottom:8px;font-weight:600;font-size:17px}
@@ -475,30 +508,31 @@ dialog::backdrop{background:#0c0a0ccc}
  .tickets{grid-template-columns:1fr;gap:26px}.ticket.experience{order:-2}.rules{order:-1;grid-template-columns:1fr;padding:4px 0}
  .price strong{font-size:84px}
  .offer-foot{grid-template-columns:1fr}
- .live .promise{height:250svh}
+ .live .promise{height:300svh}
  .vow,.live .vow{grid-template-columns:1fr;align-content:center;gap:26px}.slip{padding:16px 18px 18px;font-size:16px}.quote{font-size:22px}.lines{margin-top:44px}.slip li{padding-block:7px}
  .vow h3{font-size:clamp(40px,min(12vw,6.6svh),60px)}.vow:last-child h3{font-size:clamp(76px,min(23vw,13svh),112px)}.vow h3+p{margin-top:12px;font-size:24px}
  .beam::before{left:-130vw;width:260vw}
  .questions{grid-template-columns:1fr;padding:84px var(--gutter) 70px;gap:28px}
- .questions-head{position:relative;top:0;padding-right:110px}.questions .scribble{position:absolute;right:0;top:-8px;width:96px;margin:0}
+ .questions-head{position:relative;top:0}.questions .scribble{width:200px;margin:4px 0 14px}
  .questions-head p{margin-top:8px}
  .folds summary{min-height:70px;font-size:25px}.folds p{padding-right:0;font-size:17px}
  .live .close{height:150svh}
- .last-frame::after{background:linear-gradient(#0b0c1c00 30%,#0b0c1ce6 68%,#0b0c1c)}
- .last-frame,.sign{--s:max(100cqw/780,min(100cqw/408,37cqh/219))}
- .last-frame img{position:absolute;max-width:none;width:calc(780*var(--s));height:auto;left:calc(50cqw - 423*var(--s));top:calc(82px - 586*var(--s))}
- .sign{left:calc(50cqw - 174*var(--s));top:82px;width:calc(348*var(--s));height:calc(219*var(--s));padding:0 calc(20*var(--s));clip-path:polygon(0 0,99.4% 10%,100% 100%,0 96.3%)}.sign b,.sign i{transform:skewY(2.2deg)}
- .close-copy{right:var(--gutter);max-width:none;bottom:26px;display:grid}.close-copy .button{width:100%}.close-copy .try{order:-1;margin-bottom:20px}.close-copy h2{max-width:none;font-size:clamp(38px,min(11.4vw,6.4svh),60px)}.close-copy p{font-size:17px;max-width:none;margin:8px 0 16px}.try label{font-size:16px}
+ .last-frame::after{background:linear-gradient(#0b0c1c00 calc(var(--top) + 205*var(--s)),#0b0c1ce0 calc(var(--top) + 219*var(--s) + 80px),#0b0c1c 80%)}
+ /* The name box sits right under the sign. While it is typed in, --pan follows the part of the screen the keyboard leaves free. */
+ .close .stage{--s:max(100vw/780,min(100vw/408,var(--tall,37svh)/219));--top:82px}.close .typing{--top:calc(var(--pan) + 66px)}
+ .last-frame img{position:absolute;max-width:none;width:calc(780*var(--s));height:auto;left:calc(50cqw - 423*var(--s));top:calc(var(--top) - 586*var(--s))}
+ .sign{--s:inherit;left:calc(50cqw - 174*var(--s));top:var(--top);width:calc(348*var(--s));height:calc(219*var(--s));padding:0 calc(20*var(--s));clip-path:polygon(0 0,99.4% 10%,100% 100%,0 96.3%)}.sign b,.sign i{transform:skewY(2.2deg)}
+ .close-copy{right:var(--gutter);max-width:none;top:calc(var(--top) + 219*var(--s) + 12px);bottom:26px;display:grid;grid-template-rows:auto 1fr}.close-copy .button{width:100%}.close-copy .try{order:-1;margin:0}.close-copy h2{align-self:end;max-width:none;font-size:clamp(38px,min(11.4vw,6.4svh),60px)}.close-copy p{font-size:17px;max-width:none;margin:8px 0 16px}.try label{font-size:16px}
  .contact-prints img{width:50vw;border-width:7px}
  .footer{padding-bottom:40px}
  .bar:not([hidden]){position:fixed;z-index:35;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--cream);font-weight:600}
- .bar .button{flex:1;max-width:240px;min-height:50px}
+ .bar .button{flex:1;max-width:220px;min-height:50px}.bar b,.bar small{display:block;line-height:1.3;white-space:nowrap}.bar small{font-size:13px;font-weight:500}
  #viewer{padding:6px 12px 12px}#viewer header{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 12px;padding-bottom:8px}#viewer header .shut{grid-area:1/2}#viewer header span{grid-row:2;margin:0}
  .reel-slot{width:calc(100vw - 48px)}.reel-slot[data-size=mobile]{height:min(calc(100svh - 170px),calc((100vw - 48px)*2336/1080))}
  .reel-slot .sample{height:min(120vw,60svh);display:flex;flex-direction:column}.reel-slot .sample-hero{flex:1;aspect-ratio:auto}
  .menu-open .bar{display:none!important} .rules a,.step-text a,.questions-head a,.offer-foot a,.small-print a{padding:13px 0}
 }
-@media(max-width:760px) and (max-height:700px){.hero .launch{margin-bottom:6px}.sub{font-size:15px}.try small,.close-copy h2+p{display:none}}
+@media(max-width:760px) and (max-height:700px){.hero .launch{margin-bottom:6px}.sub{font-size:15px}.try small{display:none}.close-copy h2{font-size:36px}.close-copy h2+p{font-size:15px;margin:4px 0 10px}.close .stage{--tall:29svh}.typing .try label{position:absolute;clip-path:inset(50%)}}
 
 /* Reduced motion: nothing moves by itself, and nothing eases. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

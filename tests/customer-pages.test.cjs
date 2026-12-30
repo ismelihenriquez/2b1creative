@@ -50,7 +50,7 @@ test('customer and payment-link confirmations have separate next steps', () => {
 test('the customer pages carry the agreed terms and none of the old ones', () => {
   const terms = page('terms');
   for (const copy of [/as little as 14 days/, /30 to 45 days/, /It is optional\./, /Once work has started there are no refunds\./,
-    /Work starts when you approve your direction card\./, /through January 31, 2027/]) assert.match(terms, copy);
+    /Work starts when you approve your direction card\./, /or on January 31, 2027, whichever comes first/]) assert.match(terms, copy);
   for (const html of [terms, brief, confirmation])
     assert.doesNotMatch(html, /mandatory|required private|30–60|January 4, 2027|project spot|December 31, 2026/i);
 });

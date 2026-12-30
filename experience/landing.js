@@ -8,11 +8,13 @@ const ramp = (n, a, b) => clamp((n - a) / (b - a));
 const soft = n => n * n * (3 - 2 * n);
 const mix = (a, b, t) => a + (b - a) * t;
 const small = matchMedia('(max-width: 760px)');
-let phone = small.matches, vh = innerHeight, vw = root.clientWidth, y = scrollY;
+const { follow } = window.CinematicJourney;
+let phone = small.matches, vh = innerHeight, vw = root.clientWidth, y = scrollY, eased = { at: y, lead: y }, finger = false, glide = 0;
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
 
 /* ---------- the clock ---------- */
-const chapters = $$('.chapter').map(el => ({ el, id: el.id, top: 0, height: 0, on: false }));
+const chapters = $$('.chapter').map(el => ({ el, id: el.id, top: 0, height: 0, on: false, picture: el.matches('.hero,.promise,.close'),
+  ground: el.id === 'close' ? '#0b0c1c' : getComputedStyle(el).backgroundColor }));
 const chapter = id => chapters.find(c => c.id === id);
 const pageTop = el => el.getBoundingClientRect().top + scrollY;
 const untransformed = el => { let top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop; return top; };
@@ -26,19 +28,22 @@ function measure() {
 }
 function tick(now) {
   frame = 0;
-  const dt = last && now - last < 120 ? now - last : 16, far = Math.abs(scrollY - y);
-  last = now;
-  y = far < .4 || far > vh * 1.6 || !live ? scrollY : y + (scrollY - y) * (1 - Math.exp(-dt / 75));
+  // Eased for a wheel or a key. A finger, a menu glide and reduced motion already set the pace: no lag for them.
+  eased = !live || finger || glide ? { at: scrollY, lead: scrollY } : follow(eased, scrollY, last ? Math.min(.1, (now - last) / 1000) : .016, vh);
+  y = eased.at; last = now;
   if (live) for (const c of chapters) {
     const enter = (y + vh - c.top) / vh, leave = (y + vh - c.top - c.height) / vh, near = enter > -.15 && leave < 1.15;
     if (c.move && (near || c.on)) c.move({ enter: clamp(enter), hold: c.height > vh ? clamp((y - c.top) / (c.height - vh)) : 0, leave: clamp(leave) });
     c.on = near;
   }
+  document.dispatchEvent(new CustomEvent('page:move', { detail: y }));
   navigate();
-  if (y !== scrollY) wake();
+  if (y !== scrollY || eased.lead !== y) wake(); else last = 0;
 }
 function wake() { if (!frame) frame = requestAnimationFrame(tick); }
 addEventListener('scroll', wake, { passive: true });
+for (const type of ['touchstart', 'input']) addEventListener(type, () => { finger = true; }, { passive: true }); // input: the film's slider
+for (const type of ['wheel', 'keydown']) addEventListener(type, () => { finger = false; }, { passive: true });
 addEventListener('resize', measure, { passive: true });
 
 /* ---------- navigation ---------- */
@@ -47,13 +52,22 @@ function navigate() {
   let here = chapters[0];
   for (const c of chapters) if (c.top <= scrollY + Math.min(200, vh * .3)) here = c;
   const under = chapters.findLast(c => c.top <= scrollY + 36) || here;
-  if (nav.dataset.tone !== under.el.dataset.tone) nav.dataset.tone = under.el.dataset.tone;
+  if (nav.dataset.over !== under.id) { nav.dataset.over = under.id; nav.dataset.tone = under.el.dataset.tone; nav.style.setProperty('--ground', under.ground); }
+  // A picture held in place shows through the bar. Anything that slides under it meets a solid ground.
+  nav.toggleAttribute('data-clear', live && under.picture && scrollY + vh <= under.top + under.height + 1);
   for (const a of links) {
     const current = a.hash === '#' + here.id;
     if (current !== a.hasAttribute('aria-current')) current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
-    if (current) a.style.setProperty('--read', clamp((scrollY - here.top + vh * .3) / here.height).toFixed(3));
+    if (current) a.style.setProperty('--read', clamp((y - here.top + vh * .3) / here.height).toFixed(3));
   }
   bar.hidden = scrollY < vh * .7 || inView.size > 0;
+}
+// A headline bows out before the bar can cut it.
+if (live) {
+  const edge = new IntersectionObserver(entries => {
+    for (const e of entries) e.target.classList.toggle('tucked', e.boundingClientRect.top < e.rootBounds.top);
+  }, { rootMargin: '-66px 0px 0px', threshold: [0, .99] });
+  $$('.chapter :is(h2,h3,.price strong),.showroom-head p,.hero-end p,.folds summary').forEach(el => edge.observe(el));
 }
 // The phone bar steps aside while another action button is on screen.
 const inView = new Set(), watcher = new IntersectionObserver(entries => {
@@ -61,7 +75,6 @@ const inView = new Set(), watcher = new IntersectionObserver(entries => {
   navigate();
 }, { threshold: .5 });
 $$('[data-tier],.hero-end .button,.showroom-foot .button,.close-copy .button').forEach(b => watcher.observe(b));
-let glide = 0;
 const halt = () => { cancelAnimationFrame(glide); glide = 0; };
 for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, halt, { passive: true });
 function goTo(top, done) {
@@ -229,7 +242,7 @@ if (root.classList.contains('opening')) {
   const ruler = $('.ruler'), canvas = $('canvas', ruler), pen = canvas.getContext('2d'), reading = $('.reading'), fill = $('.fill', ruler);
   const tags = $$('.tag', ruler).map(el => ({ el, price: +el.dataset.price })), lines = $$('.gap-line span');
   const money = n => '$' + Math.round(n).toLocaleString('en-US'), top = 11000;
-  let w = 0, h = 0, from = 0, length = 1;
+  let w = 0, h = 0, from = 0, length = 1, prices = [], cost = 0;
   function say(name) { lines.forEach(l => l.classList.toggle('said', l.dataset.from === name)); }
   stage('gap', ({ enter, hold, leave }) => {
     if (phone) {
@@ -245,13 +258,13 @@ if (root.classList.contains('opening')) {
       return say(at > 10200 ? 'studio' : at > 1850 && at < 3200 ? 'shop' : 'us');
     }
     // $0 to our price, on to the template shop, the long empty run, then the whole line at once.
-    const at = 1500 * soft(ramp(hold, .02, .18)) + 500 * soft(ramp(hold, .25, .33)) + 9000 * soft(ramp(hold, .4, .74));
-    const out = soft(ramp(hold, .78, .94)), wide = w / 4000, fit = w * .76 / top, scale = wide * (fit / wide) ** out;
+    const at = cost * soft(ramp(hold, .02, .2)) + (2000 - cost) * soft(ramp(hold, .25, .34)) + 9000 * soft(ramp(hold, .38, .78));
+    const out = soft(ramp(hold, .8, .95)), wide = w / 4000, fit = w * .76 / top, scale = wide * (fit / wide) ** out;
     const anchor = mix(w * .3 + (top - at) * wide, w * .92, out), x = d => anchor - (top - d) * scale;
     pen.clearRect(0, 0, w, h);
     const base = 26;
-    pen.fillStyle = '#1254b8'; pen.fillRect(x(1500), base - 7, 1500 * scale, 14);
-    for (const d of [1500, 2000, 3000]) pen.fillRect(x(d) - 2, base - 15, 4, 30); // the three launch prices
+    pen.fillStyle = '#1254b8'; pen.fillRect(x(cost), base - 7, (prices[2] - cost) * scale, 14);
+    for (const d of prices) pen.fillRect(x(d) - 2, base - 15, 4, 30);
     pen.fillStyle = '#101010'; pen.fillRect(Math.max(0, x(0)), base - 1.5, Math.min(w, x(top)) - Math.max(0, x(0)), 3);
     pen.font = '500 15px Inter, sans-serif'; pen.textAlign = 'center';
     const each = scale * 100 > 7 ? 100 : 500;
@@ -263,15 +276,18 @@ if (root.classList.contains('opening')) {
     }
     for (const { el, price } of tags) {
       const near = out || soft(1 - ramp(Math.abs(at - price), 400, 2600));
-      el.style.transform = `translate3d(${x(price).toFixed(1)}px,${((1 - soft(ramp(enter, .5, 1))) * -120).toFixed(1)}px,0) scale(${mix(.86, 1, near).toFixed(3)}) rotate(${((1 - near) * (price === 2000 ? 4 : -4)).toFixed(2)}deg)`;
+      el.style.transform = `translate3d(${x(price).toFixed(1)}px,${((1 - soft(ramp(enter, .5, 1))) * -46).toFixed(1)}px,0) scale(${mix(.86, 1, near).toFixed(3)}) rotate(${((1 - near) * (price === 2000 ? 4 : -4)).toFixed(2)}deg)`;
     }
     // The big number ends where our price does: under the blue stretch of the line.
     const ours = out > .5;
-    reading.classList.toggle('ours', ours); reading.textContent = money(ours ? 1500 : at);
-    reading.style.transform = `translate3d(${(ours ? x(1500) : w * .3).toFixed(1)}px,${(-leave * 60).toFixed(1)}px,0)`;
-    reading.style.opacity = (1 - ramp(out, 0, .3) + ramp(out, .7, 1)).toFixed(3);
+    reading.classList.toggle('ours', ours); reading.textContent = money(ours ? cost : at);
+    reading.style.transform = `translate3d(${(ours ? x(cost) : w * .3).toFixed(1)}px,${(-leave * 60).toFixed(1)}px,0)`;
+    // It goes with its own chapter: faded out before Day 0 has taken a third of the screen.
+    reading.style.opacity = ((1 - ramp(out, 0, .3) + ramp(out, .7, 1)) * (1 - ramp(leave, .02, .26))).toFixed(3);
     say(out > .5 ? 'us' : at > 6000 ? 'studio' : at > 1750 ? 'shop' : 'us');
   }, () => {
+    // The prices are read from the tickets, so the line is right when the launch price is over.
+    prices = $$('.price strong').map(el => +el.textContent.replace(/\D/g, '')); cost = tags.find(t => t.el.matches('.us')).price = prices[0];
     w = ruler.clientWidth; h = 90;
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (!phone) { canvas.width = w * dpr; canvas.height = h * dpr; pen.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -289,24 +305,24 @@ if (root.classList.contains('opening')) {
   const toStep = i => { const c = chapter('how'); goTo(c.top + (c.height - vh) * (i + .4) / days.length); };
   buttons.forEach((b, i) => b.addEventListener('click', () => toStep(i)));
   steps.forEach(({ el }, i) => el.addEventListener('focusin', () => { if (live && !phone && i !== shown) toStep(i); }));
-  const near = t => card.style.setProperty('--near', t.toFixed(3));
   const sketch = t => marks.forEach((m, i) => { m.style.strokeDashoffset = (1 - ramp(t, i * .5, i * .5 + .5)).toFixed(3); });
   stage('how', ({ enter, hold, leave }) => {
     if (phone) {
       list.style.setProperty('--fill', clamp((y + vh * .62 - listTop) / listHeight).toFixed(4));
       steps.forEach(({ print, top }, i) => {
         const seen = (y + vh - top) / vh, t = soft(ramp(seen, .02, .5));
-        if (!print) return near(ramp(seen, .05, .4));
+        if (!print) return;
         print.style.transform = `translate3d(${((1 - t) * (i % 2 ? 30 : -30)).toFixed(1)}vw,${((1 - t) * 50 - ramp(seen, .7, 1.5) * 22).toFixed(1)}px,0) rotate(${mix(i % 2 ? 14 : -14, tilt[i] * .6, t).toFixed(2)}deg)`;
         if (i === 4) sketch(ramp(seen, .4, .8));
       });
-      return;
+      // A day is current once its heading is well up the screen. The Day 4 button is only in reach after that.
+      return turn(steps.findLastIndex(({ top }) => y + vh * .75 > top));
     }
     const s = hold * days.length, now = Math.min(ends, Math.floor(s + .06));
     steps.forEach(({ print, text, el }, i) => {
-      const land = i ? soft(ramp(s, i - .28, i + .12)) : soft(ramp(enter, .35, .95));
+      const land = i ? soft(ramp(s, i - .4, i + .12)) : soft(ramp(enter, .35, .95));
       if (print) {
-        print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 46 : -46)).toFixed(2)}vw,${((1 - land) * -70 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
+        print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 36 : -36)).toFixed(2)}vw,${((1 - land) * -52 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
         print.style.opacity = ramp(land, 0, .1).toFixed(3);
       }
       const come = i ? ramp(s, i - .02, i + .12) : 1, go = i < ends ? ramp(s, i + .84, i + .98) : 0;
@@ -316,17 +332,23 @@ if (root.classList.contains('opening')) {
     });
     const leg = Math.min(ends, Math.floor(s + .3)), day = s < .7 ? 0 : mix(days[Math.max(0, leg - 1)], days[leg], soft(ramp(s, leg - .3, leg + .1)));
     track.style.transform = `scaleX(${(day / 14).toFixed(4)})`;
-    near(ramp(s, 1.9, 2.2)); sketch(ramp(s, 4.12, 4.7));
-    if (now !== shown) { shown = now; buttons.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
+    sketch(ramp(s, 4.12, 4.7));
+    turn(now);
   }, () => { listTop = untransformed(list); listHeight = list.offsetHeight; steps.forEach(s => { s.top = untransformed(s.el); }); });
-  // The visitor plays the approval with the Day 4 button only, so the card can never read Approved on Day 3.
+  // The visitor plays the approval with the Day 4 button only. Going back to Day 3 lifts it again.
   const stamp = $('[data-stamp]'), said = $('.stamped');
-  const press = () => {
-    const on = card.classList.toggle('approved');
+  const press = on => {
+    card.classList.toggle('approved', on);
     stamp.textContent = on ? 'Lift the stamp' : 'Stamp the sample card';
     said.textContent = on ? 'Approved. Work starts here, and refunds end here.' : '';
   };
-  stamp.addEventListener('click', press);
+  stamp.addEventListener('click', () => press(!card.classList.contains('approved')));
+  function turn(now) {
+    if (now === shown) return;
+    shown = now;
+    buttons.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+    if (now < 2) press(false);
+  }
   const tip = $('.tip'), ask = $('button', tip);
   const tell = open => { ask.setAttribute('aria-expanded', String(open)); };
   ask.addEventListener('click', () => tell(ask.getAttribute('aria-expanded') !== 'true'));
@@ -337,14 +359,15 @@ if (root.classList.contains('opening')) {
 /* ---------- 5. the offer: three tickets dealt from one stack ---------- */
 {
   const tickets = $$('.ticket').map(el => ({ el, x: 0, top: 0 }));
-  stage('offer', ({ enter, leave }) => tickets.forEach(({ el, x, top }, i) => {
+  stage('offer', ({ enter, hold, leave }) => tickets.forEach(({ el, x, top }, i) => {
     if (phone) {
       const seen = (y + vh - top) / vh, t = soft(ramp(seen, 0, .45)), side = i % 2 ? -1 : 1;
       el.style.transform = `translate3d(${((1 - t) * side * 26).toFixed(2)}vw,${(-ramp(seen, 1, 2) * 26).toFixed(1)}px,0) rotate(${((1 - t) * side * 9).toFixed(2)}deg)`;
       return;
     }
-    const t = soft(ramp(enter, .2, .92)), turn = [-10, 2, 12][i];
-    el.style.transform = `translate3d(${((1 - t) * x).toFixed(1)}px,${((1 - t) * 150 - leave * [70, 170, 20][i]).toFixed(1)}px,0) rotate(${((1 - t) * turn + leave * [-3, 0, 3][i]).toFixed(2)}deg)`;
+    // While the three are held for reading, each in turn steps up a little.
+    const t = soft(ramp(enter, .2, .92)), turn = [-10, 2, 12][i], step = soft(clamp(1 - Math.abs(hold * 4 - i - .7)));
+    el.style.transform = `translate3d(${((1 - t) * x).toFixed(1)}px,${((1 - t) * 150 - step * 9 - leave * [50, 110, 20][i]).toFixed(1)}px,0) rotate(${((1 - t) * turn + leave * [-3, 0, 3][i]).toFixed(2)}deg)`;
   }), () => {
     const box = $('.tickets'), middle = box.offsetWidth / 2;
     tickets.forEach(t => { t.x = middle - t.el.offsetLeft - t.el.offsetWidth / 2; t.top = untransformed(t.el); });
@@ -368,16 +391,17 @@ if (root.classList.contains('opening')) {
   stage('promise', ({ enter, hold, leave }) => {
     const s = hold * 3;
     vows.forEach(({ el, slip, words, rest }, i) => {
-      const come = i ? ramp(s, i - .08, i + .24) : ramp(enter, .35, .95), go = i < 2 ? soft(ramp(s, i + .78, i + .93)) : leave * .6;
+      const come = i ? ramp(s, i - .1, i + .4) : ramp(enter, .35, .95), go = i < 2 ? soft(ramp(s, i + .78, i + .93)) : leave * .6;
       words.forEach((w, n) => {
         const t = soft(ramp(come * (words.length + 3), n, n + 3));
         w.style.opacity = t.toFixed(3); w.style.transform = `translate3d(0,${((1 - t) * 38).toFixed(1)}px,0)`;
       });
       rest.style.opacity = ramp(come, .7, 1).toFixed(3);
-      // The paper that backs the promise slides down the beam, then its lines are ticked.
-      const t = soft(ramp(come, .3, .9));
-      slip.style.transform = `translate3d(0,${((1 - t) * -70).toFixed(1)}vh,0) rotate(${(lean[i] + (1 - t) * lean[i] * 9).toFixed(2)}deg) scale(${mix(.4, 1, t).toFixed(3)})`;
-      slip.style.setProperty('--drawn', ramp(i < 2 ? s : s + leave, i + .2, i + .6).toFixed(3));
+      // The paper that backs the promise slides down the beam (on a phone it rises, clear of the headline), then its lines are ticked.
+      const t = soft(ramp(come, .1, .95));
+      slip.style.transform = `translate3d(0,${((1 - t) * (phone ? 26 : -46)).toFixed(2)}vh,0) rotate(${(lean[i] + (1 - t) * lean[i] * 6).toFixed(2)}deg) scale(${mix(.6, 1, t).toFixed(3)})`;
+      slip.style.opacity = ramp(t, .04, .4).toFixed(3);
+      slip.style.setProperty('--drawn', ramp(i < 2 ? s : s + leave, i + .38, i + .72).toFixed(3));
       el.style.pointerEvents = come > .5 && go < .5 ? '' : 'none';
       el.style.opacity = (come > 0 ? 1 - go : 0).toFixed(3);
       el.style.transform = `translate3d(0,${(-go * 60).toFixed(1)}px,0) scale(${(1 + go * .16).toFixed(3)})`;
@@ -387,16 +411,19 @@ if (root.classList.contains('opening')) {
   });
 }
 
-/* ---------- 7. questions: rows unfold, the star draws itself ---------- */
+/* ---------- 7. questions: rows unfold, an underline draws itself and wipes itself away ---------- */
 {
-  const rows = $$('.folds details').map(el => ({ el, top: 0 })), star = $('.scribble');
+  const rows = $$('.folds details').map(el => ({ el, top: 0 })), line = $('.scribble');
   stage('questions', ({ enter, leave }) => {
+    const clear = line.previousElementSibling.getBoundingClientRect().bottom - 66;
     rows.forEach(({ el, top }) => {
       const t = soft(ramp((y + vh - top) / vh, 0, .24));
       el.style.transform = `perspective(900px) rotateX(${((1 - t) * -70).toFixed(2)}deg)`; el.style.opacity = mix(.15, 1, t).toFixed(3);
     });
-    star.style.setProperty('--drawn', ramp(enter, .4, 1).toFixed(3));
-    star.style.transform = `rotate(${(enter * 26 + leave * 70 - 20).toFixed(2)}deg)`;
+    line.style.setProperty('--drawn', ramp(enter, .4, 1).toFixed(3));
+    // It is wiped away over the last 60 px before the bar would cut it.
+    line.style.setProperty('--gone', (1 - ramp(clear, 0, 60)).toFixed(3));
+    line.style.transform = `translate3d(${((enter - 1 + leave) * 60).toFixed(1)}px,0,0) rotate(${(enter * 5 - 6 + leave * 4).toFixed(2)}deg)`;
   }, () => rows.forEach(r => { r.top = untransformed(r.el); }));
 }
 
@@ -405,8 +432,19 @@ if (root.classList.contains('opening')) {
   const sign = $('.sign'), name = $('b', sign), field = $('#sign-name'), looks = 4;
   function fit() {
     let size = sign.clientHeight * .56;
-    do name.style.fontSize = (size *= .94) + 'px'; while (size > 9 && (name.scrollWidth > name.clientWidth + 1 || name.offsetHeight > sign.clientHeight * .6));
+    do name.style.fontSize = (size *= .94) + 'px'; while (size > 9 && (name.scrollWidth > name.clientWidth + 1 || name.offsetHeight > sign.clientHeight * .52));
   }
+  // Phone: while a name is typed, the sign and the box sit together in the part of the screen the keyboard leaves free.
+  const stand = $('.close .stage'), seen = window.visualViewport;
+  function settle() {
+    const typing = phone && document.activeElement === field, c = chapter('close');
+    stand.classList.toggle('typing', typing);
+    stand.style.setProperty('--pan', (typing && seen ? seen.offsetTop : 0) + 'px');
+    if (typing && live && (scrollY < c.top || scrollY > c.top + c.height - vh)) scrollTo({ top: c.top + 1, behavior: 'instant' });
+    fit();
+  }
+  for (const type of ['focus', 'blur']) field.addEventListener(type, settle);
+  for (const type of ['resize', 'scroll']) seen?.addEventListener(type, () => { if (document.activeElement === field) settle(); });
   field.addEventListener('input', () => { name.textContent = field.value.trim() || 'Your name here'; fit(); });
   field.addEventListener('keydown', e => { if (e.key === 'Enter') field.blur(); });
   $('[data-restyle]').addEventListener('click', () => { sign.dataset.look = (+sign.dataset.look + 1) % looks; fit(); });
@@ -414,14 +452,14 @@ if (root.classList.contains('opening')) {
   const still = $('.last-frame'), prints = $$('.contact-prints img'), copy = $('.close-copy');
   stage('close', ({ enter, hold }) => {
     const t = soft(ramp(enter, .42, .97));
-    still.style.transform = `rotate(${((1 - t) * -6).toFixed(2)}deg) scale(${(mix(phone ? .46 : .32, 1, t) + hold * .07).toFixed(4)})`;
+    still.style.transform = `rotate(${((1 - t) * -6).toFixed(2)}deg) scale(${(mix(phone ? .46 : .32, 1, t) + hold * (phone ? .02 : .07)).toFixed(4)})`;
     prints.forEach((p, i) => {
       const x = [-1, 1, -1, 1][i], v = [-1, -1, 1, 1][i];
       p.style.transform = `translate3d(${(x * t * 46).toFixed(2)}vw,${(v * t * 40).toFixed(2)}vh,0) rotate(${(x * (6 + t * 22)).toFixed(2)}deg)`;
     });
     sign.style.setProperty('--lit', ramp(enter, .55, .9).toFixed(3));
     const c = ramp(enter, .82, 1);
-    copy.style.opacity = c.toFixed(3); copy.style.transform = `translate3d(0,${((1 - c) * 40 - hold * 18).toFixed(1)}px,0)`;
+    copy.style.opacity = c.toFixed(3); copy.style.transform = `translate3d(0,${((1 - c) * 40 - hold * (phone ? 0 : 18)).toFixed(1)}px,0)`;
   });
 }
 

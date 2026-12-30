@@ -36,9 +36,9 @@
   <div class="loader-print p3"><img src="/experience/media/process-refine.webp" width="784" height="520" alt=""></div>
   <div class="loader-hero"><picture><source media="(max-width: 760px)" srcset="/experience/media/hero-first-phone.webp"><img src="/experience/media/hero-first.webp" width="1600" height="1000" alt=""></picture></div>
   <div class="loader-print p1"><img src="/experience/media/process-discover.webp" width="784" height="520" alt="" fetchpriority="high"></div>
-  <div class="loader-text"><b>2B1 Creative</b><svg class="loader-star" viewBox="0 0 124 120" aria-hidden="true"><path pathLength="1" d="M17 103 Q38 65 61 7 L85 110 L6 44 Q57 49 117 29 Q56 70 19 106 M17 101 L64 12 L83 108"/></svg><i>It starts with an idea.</i></div>
+  <div class="loader-text"><b>2B1 Creative<svg class="underline" viewBox="0 0 240 56"><path pathLength="1" d="M6 21 C58 10 142 7 229 12 C239 13 236 20 222 22 C160 29 92 32 47 43 C38 46 43 50 54 49 C104 43 152 41 191 46"/></svg></b><i>It starts with an idea.</i></div>
 </div>
-<header class="nav" data-tone="dark">
+<header class="nav" data-tone="dark" data-clear>
   <a class="brand" href="#hero">2B1 Creative</a>
   <nav id="chapters" aria-label="Chapters"><a href="#hero">Intro</a><a href="#showroom">Showroom</a><a href="#gap">The gap</a><a href="#how">How it works</a><a href="#offer">The offer</a><a href="#promise">The promise</a><a href="#questions">Questions</a><a href="#close">Finale</a></nav>
   <a class="button small nav-start" href="#offer">Start my site</a>
@@ -52,7 +52,7 @@
     <canvas id="studio-canvas" data-poster="/experience/media/mazerance-desktop.jpg" aria-hidden="true"></canvas>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-copy" data-moves>
-      <p class="launch">New Year launch pricing. Prices go up February 1.</p>
+      <p class="launch" data-spots="hero">New Year launch pricing. Prices go up February 1.</p>
       <h1 id="hero-title"><span class="line"><span>The internet is</span></span> <span class="line"><span>full of websites.</span></span> <em class="line"><span>Be an experience.</span></em></h1>
       <p class="sub">A custom interactive site for your business, at a fixed price, live in as little as 14 days.</p>
       <p class="acts"><a class="button" href="#offer">Start my site</a><a class="link" href="#showroom">See the work</a></p>
@@ -108,12 +108,12 @@
 <section id="gap" class="chapter gap" data-tone="light" data-enter="tear" data-scroll="ruler" aria-labelledby="gap-title">
 <div class="stage">
     <header class="gap-head"><h2 id="gap-title">Studio work, <em>without the studio quote.</em></h2>
-    <p class="gap-line"><span data-from="studio">Studios that build sites like these start around $11,000 and take months.</span> <span data-from="shop">Template shops charge about $2,000 for five plain pages.</span> <span data-from="us">This costs what the template shop does.</span></p></header>
+    <p class="gap-line"><span data-from="studio">Studios that build sites like these start around $11,000 and take months.</span> <span data-from="shop">Template shops charge about $2,000 for five plain pages.</span> <span data-from="us" data-then="Ours starts at $2,500.">This costs what the template shop does.</span></p></header>
     <div class="ruler">
       <canvas aria-hidden="true"></canvas>
       <ul>
         <li class="tag shop" data-price="2000"><span class="plain" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p><b>Template shop</b> about $2,000 <small>plain pages</small></p></li>
-        <li class="tag us" data-moves data-price="1500"><img src="/experience/media/process-create.webp" width="784" height="520" alt="" loading="lazy" decoding="async"><p><b>The Experience</b> from $1,500 <small>an interactive site, $3,000 for our largest</small></p></li>
+        <li class="tag us" data-moves data-price="1500"><img src="/experience/media/process-create.webp" width="784" height="520" alt="" loading="lazy" decoding="async"><p><b>The Experience</b> <span data-then="from $2,500">from $1,500</span> <small data-then="an interactive site, $5,000 for our largest">an interactive site, $3,000 for our largest</small></p></li>
         <li class="tag studio" data-price="11000"><span class="blueprint" aria-hidden="true"><i></i><i></i><i></i></span><p><b>3D studio</b> from $11,000</p></li>
       </ul>
       <span class="fill" aria-hidden="true"></span><span class="thousands" aria-hidden="true"><i style="--at:4">$4,000</i><i style="--at:5">$5,000</i><i style="--at:6">$6,000</i><i style="--at:7">$7,000</i><i style="--at:8">$8,000</i><i style="--at:9">$9,000</i></span><p class="reading" aria-hidden="true">$0</p>
@@ -139,28 +139,30 @@
 </section>
 
 <section id="offer" class="chapter offer" data-tone="light" data-enter="deal" data-scroll="drift" aria-labelledby="offer-title">
-<div class="offer-head"><h2 id="offer-title">Three ways in. <em>One price each.</em></h2><p>New Year launch pricing, through January 31.</p></div>
+<div class="offer-hold"><div class="offer-pin">
+  <div class="offer-head"><h2 id="offer-title">Three ways in. <em>One price each.</em></h2><div><span class="tear" aria-hidden="true"></span><p data-spots="offer">New Year launch pricing, through January 31.</p></div></div>
   <div class="tickets">
     <article class="ticket scene" data-moves aria-labelledby="t-scene">
       <div class="face"><h3 id="t-scene">Scene</h3><p class="for">One strong page</p>
-        <p class="price"><strong>$1,500</strong><span>Launch price. Goes up to <b>$2,500</b> February 1.</span></p>
+        <p class="price"><strong data-then="$2,500">$1,500</strong><span data-then="Regular price.">Launch price. Goes up to <b>$2,500</b> February 1.</span></p>
         <ul><li>One immersive page</li><li>Your copy refined</li><li>2 rounds of changes</li></ul></div>
-      <div class="stub"><p>Live in <b>14 days</b> from payment</p><button type="button" class="button" data-tier="scene" aria-describedby="soon-scene">Start with Scene</button><p class="soon" id="soon-scene" data-soon="scene">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31.</p></div>
+      <div class="stub"><p>Live in <b>14 days</b> from payment</p><button type="button" class="button" data-tier="scene" aria-describedby="soon-scene">Start with Scene</button><p class="soon" id="soon-scene" data-soon="scene" data-then="Leave your email and we send your payment link at the regular price.">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last.</p></div>
     </article>
     <article class="ticket experience" aria-labelledby="t-experience">
       <div class="face"><h3 id="t-experience">Experience</h3><p class="for">A full small-business site</p>
-        <p class="price"><strong>$2,000</strong><span>Launch price. Goes up to <b>$3,500</b> February 1.</span></p>
+        <p class="price"><strong data-then="$3,500">$2,000</strong><span data-then="Regular price.">Launch price. Goes up to <b>$3,500</b> February 1.</span></p>
         <ul><li>One immersive page plus up to 5 more pages</li><li>Copy written for you</li><li>2 rounds of changes</li></ul></div>
-      <div class="stub"><p>Live in <b>14 to 30 days</b> from payment</p><button type="button" class="button" data-tier="experience" aria-describedby="soon-experience">Start with Experience</button><p class="soon" id="soon-experience" data-soon="experience">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31.</p></div>
+      <div class="stub"><p>Live in <b>14 to 30 days</b> from payment</p><button type="button" class="button" data-tier="experience" aria-describedby="soon-experience">Start with Experience</button><p class="soon" id="soon-experience" data-soon="experience" data-then="Leave your email and we send your payment link at the regular price.">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last.</p></div>
     </article>
     <article class="ticket signature" aria-labelledby="t-signature">
       <div class="face"><h3 id="t-signature">Signature</h3><p class="for">The site that has to carry the brand</p>
-        <p class="price"><strong>$3,000</strong><span>Launch price. Goes up to <b>$5,000</b> February 1.</span></p>
+        <p class="price"><strong data-then="$5,000">$3,000</strong><span data-then="Regular price.">Launch price. Goes up to <b>$5,000</b> February 1.</span></p>
         <ul><li>Two immersive scenes</li><li>Up to 8 more pages</li><li>Copy written for you</li><li>3 rounds of changes</li><li>30 days of text and image changes</li></ul></div>
-      <div class="stub"><p>Live in <b>30 to 45 days</b> from payment</p><button type="button" class="button" data-tier="signature" aria-describedby="soon-signature">Start with Signature</button><p class="soon" id="soon-signature" data-soon="signature">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31.</p></div>
+      <div class="stub"><p>Live in <b>30 to 45 days</b> from payment</p><button type="button" class="button" data-tier="signature" aria-describedby="soon-signature">Start with Signature</button><p class="soon" id="soon-signature" data-soon="signature" data-then="Leave your email and we send your payment link at the regular price.">Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last.</p></div>
     </article>
     <ul class="rules"><li><b>The clock</b> starts the day you pay.</li><li><b>It waits for you.</b> Days we spend waiting on your brief or feedback don’t count.</li><li><b>No call needed.</b> Want one first? <a href="https://calendly.com/hello2b1/website-development-eoy-sale" target="_blank" rel="noopener noreferrer">Book a call</a>.</li></ul>
   </div>
+  </div></div>
   <div class="offer-foot"><p><b>In every tier:</b> phone version, basic search setup, domain connection, launch, and the code handed to you.</p><p><b>Not included:</b> hosting and domain fees, online stores, logins, logo design, ongoing maintenance.</p><p>When you pay you agree to the <a href="/experience/terms/">service and refund terms</a>.</p></div>
   <noscript><p>To order, email <a href="mailto:hello@2b1creative.com">hello@2b1creative.com</a> with the tier you want.</p></noscript>
 </section>
@@ -179,7 +181,7 @@
 </section>
 
 <section id="questions" class="chapter questions" data-tone="light" data-enter="unfold" data-scroll="scribble" aria-labelledby="questions-title">
-<div class="questions-head"><h2 id="questions-title">Questions</h2><svg data-moves class="scribble" viewBox="0 0 124 120" aria-hidden="true"><path pathLength="1" d="M17 103 Q38 65 61 7 L85 110 L6 44 Q57 49 117 29 Q56 70 19 106 M17 101 L64 12 L83 108"/></svg><p>Want to talk first? <a href="https://calendly.com/hello2b1/website-development-eoy-sale" target="_blank" rel="noopener noreferrer">Book a call</a>.</p></div>
+<div class="questions-head"><h2 id="questions-title">Questions</h2><svg data-moves class="underline scribble" viewBox="0 0 240 56" aria-hidden="true"><path pathLength="1" d="M6 21 C58 10 142 7 229 12 C239 13 236 20 222 22 C160 29 92 32 47 43 C38 46 43 50 54 49 C104 43 152 41 191 46"/></svg><p>Want to talk first? <a href="https://calendly.com/hello2b1/website-development-eoy-sale" target="_blank" rel="noopener noreferrer">Book a call</a>.</p></div>
   <div class="folds"><details name="faq"><summary>Can’t I make this with AI?</summary><p>You can get a scene out of an AI builder. The camera path, the phone version and the finish are the work, and that is what we do. If you need a plain site, a builder at $17 a month is the right choice.</p></details><details name="faq"><summary>Why is it this price?</summary><p>The scope is small and written down, and our build process is fast. Studio projects run for months. Ours is a written scope and a fast build.</p></details><details name="faq"><summary>Do I have to get on a call?</summary><p>No. You approve a written plan. A call is there if you want one.</p></details><details name="faq"><summary>What if I’m slow sending things?</summary><p>The clock waits for you. Days we spend waiting on your intake or feedback don’t count.</p></details><details name="faq"><summary>Will it be slow on phones?</summary><p>Every site gets a phone version and a reduced-motion version, and we record its phone speed score before launch.</p></details><details name="faq"><summary>What’s not included?</summary><p>Hosting and domain fees, stores, logins, logo design and ongoing maintenance. We can quote those.</p></details><details name="faq"><summary>What if I want my money back?</summary><p>Ask before work starts and you get all of it. Work starts when you approve your direction card.</p></details></div>
 </section>
 
@@ -187,21 +189,21 @@
 <div class="stage">
     <div class="contact-prints" aria-hidden="true"><img src="/experience/media/brief-idea.webp" width="980" height="650" alt="" loading="lazy"><img src="/experience/media/process-discover.webp" width="784" height="520" alt="" loading="lazy"><img src="/experience/media/process-launch.webp" width="784" height="520" alt="" loading="lazy"><img src="/experience/media/brief-call.webp" width="980" height="650" alt="" loading="lazy"></div>
     <div class="last-frame" data-moves><picture><source media="(max-width: 760px)" srcset="/experience/media/close-frame-phone.webp" width="780" height="1688"><img src="/experience/media/close-frame.webp" width="1600" height="1000" alt="The showroom from the film, with a lit sign on the wall." fetchpriority="low" decoding="async"></picture>
-      <div class="sign" data-look="0" aria-hidden="true"><svg viewBox="0 0 124 120"><path d="M17 103 Q38 65 61 7 L85 110 L6 44 Q57 49 117 29 Q56 70 19 106 M17 101 L64 12 L83 108"/></svg><b>Your name here</b><i>Be an experience.</i></div></div>
-    <div class="close-copy"><h2 id="close-title">Your competitors have <em>a website.</em></h2><p>Have the one people remember. Launch pricing ends January 31.</p>
+      <div class="sign" data-look="0" aria-hidden="true"><b>Your name here</b><svg class="underline" viewBox="0 0 240 56"><path pathLength="1" d="M6 21 C58 10 142 7 229 12 C239 13 236 20 222 22 C160 29 92 32 47 43 C38 46 43 50 54 49 C104 43 152 41 191 46"/></svg><i>Be an experience.</i></div></div>
+    <div class="close-copy"><h2 id="close-title">Your competitors have <em>a website.</em></h2><p>Have the one people remember. <span data-spots="close">Launch pricing ends January 31.</span></p>
       <div class="try"><label for="sign-name">See your name on the sign</label><p><input type="text" id="sign-name" placeholder="Your business name" maxlength="32" autocomplete="organization" spellcheck="false" aria-describedby="sign-note"><button type="button" class="link" data-restyle>Change the look</button></p><small id="sign-note">A quick sketch. Nothing is saved or sent.</small></div>
       <a class="button" href="#offer">Start my site</a></div>
   </div>
 </section>
 </main>
 <footer class="footer"><a class="brand" href="/">2B1 Creative</a><p><a href="/experience/terms/">Service and refund terms</a><a href="mailto:hello@2b1creative.com">hello@2b1creative.com</a><a href="https://www.instagram.com/2b1creative.com" target="_blank" rel="noopener noreferrer">Instagram</a></p></footer>
-<div class="bar" hidden><span>From $1,500</span><a class="button" href="#offer">Start my site</a></div>
+<div class="bar" hidden><p><b data-then="From $2,500">From $1,500</b><small data-spots="bar"></small></p><a class="button" href="#offer">Start my site</a></div>
 <dialog id="checkout" aria-labelledby="checkout-title">
   <button type="button" class="shut" data-shut aria-label="Close">×</button>
-  <h2 id="checkout-title">Checkout opens soon</h2>
-  <p>Leave your email and we send your payment link for <b data-tier-name>The Experience</b>. Launch prices apply to payments made through January 31, 2027.</p>
+  <h2 id="checkout-title" data-then="Get your payment link">Checkout opens soon</h2>
+  <p>Leave your email and we send your payment link for <b data-tier-name>The Experience</b>. <span data-then="The launch spots are taken, so the link is for the regular price.">Launch prices apply to payments made through January 31, 2027, while launch spots last. An email does not hold a spot.</span></p>
   <form name="experience-waitlist" method="POST" action="/experience/confirmed/?type=waitlist" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="experience-waitlist"><input type="hidden" name="tier" value="">
+    <input type="hidden" name="form-name" value="experience-waitlist"><input type="hidden" name="tier" value=""><input type="hidden" name="price" value="launch">
     <p class="sr-only" aria-hidden="true"><label>Leave this blank<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required autofocus></label>
     <button class="button" type="submit">Send me the link</button>

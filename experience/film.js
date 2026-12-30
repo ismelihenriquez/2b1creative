@@ -5,7 +5,7 @@ import * as T from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
-import {designSequence} from './design-sequence.js';
+import {designSequence,underline} from './design-sequence.js';
 import {buildSpaces} from './film-sets.js';
 
 export function createStudio(canvas,wake,fail) {
@@ -98,8 +98,7 @@ function laptop(s,x,z){const group=new T.Group();group.scale.setScalar(.72);grou
   mark.rotation.x=-.13;keyboard(group,12,.042,.006,.032,-.259,.012,-.089,.047,.038,matKey);box(group,.18,.003,.065,0,.012,.13,matKey,.005);const screen=print(group,.575,.34,0,.205,-.174,(c,w,h)=>{c.fillStyle='#fff7e7';c.fillRect(0,0,w,h);c.fillStyle=C.blue;c.fillRect(0,0,w,h*.14);c.fillStyle=C.ink;c.font='bold 52px Arial';c.fillText('Bring your idea.',55,150);c.font='italic 48px Georgia';c.fillText('Build your world.',55,215);for(let i=0;i<4;i++){c.fillStyle=[C.blue,C.pink,C.green,C.yellow][i];c.fillRect(55+i*220,285,180,160)}c.fillStyle=C.ink;c.font='24px Arial';c.fillText('BRAND / AUDIENCE / CREATIVE DIRECTION',55,520)});screen.rotation.x=-.13;return screen}
 function mug(s,x,z){vessel(s,x,.828,z,.052,.106,milk);const h=mesh(s,new T.TorusGeometry(.031,.007,10,24),milk,x+.055,.886,z);const coffee=mesh(s,new T.CircleGeometry(.043,32),mat('#38261a',.25),x,.923,z);coffee.rotation.x=-Math.PI/2}
 function notebook(s,x,z){box(s,.26,.018,.34,x,.841,z,M.green,.008);for(let i=0;i<3;i++)box(s,.245,.003,.325,x,.851+i*.003,z,M.cream,.001);const o=print(s,.23,.31,x,.859,z,(c,w,h)=>{c.fillStyle='#f4eddd';c.fillRect(0,0,w,h);c.strokeStyle='#8c9b9c';c.lineWidth=2;for(let y=120;y<h;y+=80){c.beginPath();c.moveTo(50,y);c.lineTo(w-50,y);c.stroke()}c.fillStyle='#333';c.font='italic 62px Georgia';c.fillText('An idea…',80,230);c.strokeStyle=C.blue;c.lineWidth=12;c.strokeRect(110,360,500,300);c.lineWidth=6;c.strokeRect(685,360,190,300);
-  c.fillStyle=C.blue;c.fillRect(110,820,270,280);c.strokeStyle='#f2b638';c.lineWidth=20;c.beginPath();
-  for(let i=0;i<6;i++){const a=i*Math.PI*.8-1.57;c.lineTo(245+107*Math.cos(a),960+107*Math.sin(a))}c.stroke()});o.rotation.x=-Math.PI/2;o.castShadow=false;const pen=box(s,.009,.009,.21,x+.161,s===home?.833:.843,z,M.brass,.003);pen.rotation.y=.3}
+  c.fillStyle=C.blue;c.fillRect(110,820,270,280);underline(c,140,935,210,18)});o.rotation.x=-Math.PI/2;o.castShadow=false;const pen=box(s,.009,.009,.21,x+.161,s===home?.833:.843,z,M.brass,.003);pen.rotation.y=.3}
 
 const home=scene();light(home);
 box(home,9,.08,8,0,-.05,0,floorOak);box(home,9,3.4,.12,0,1.7,3.2,M.cream);box(home,.12,3.4,8,4.4,1.7,0,M.cream);

@@ -46,15 +46,14 @@ test('overlaps keep both shots moving, including when scrubbing in reverse',()=>
   assert.equal(shots(.674999).first.shot,4);
   assert.ok(shots(.355).first.door>.99);
 });
-test('camera follows scroll consistently across refresh rates, and skips long jumps',()=>{
-  for(const fps of [30,60,120]){
-    let p=.4;
-    for(let i=0;i<fps/5;i++)p=follow(p,.5,1/fps);
-    assert.ok(Math.abs(p-(.5-.1*Math.exp(-.2/.082)))<1e-8);
-    assert.ok(follow(p,.4,1/fps)<p);
-    for(let i=0;i<fps;i++)p=follow(p,.5,1/fps);
-    assert.equal(p,.5);
-    assert.equal(follow(p,1,1/fps),1);
-    assert.equal(follow(1,0,1/fps),0);
-  }
+test('the page follows the scroll the same at any refresh rate, softly, and settles', () => {
+  const run = (fps, seconds, state, to) => { for (let i = 0; i < fps * seconds; i++) state = follow(state, to, 1 / fps); return state; };
+  const at = [30, 60, 120].map(fps => run(fps, .2, { at: 0, lead: 0 }, 100).at);
+  for (const y of at) assert.ok(Math.abs(y - at[0]) < 1e-9 && y > 70 && y < 100);
+  // One wheel notch moves nothing by more than a fifth of itself in a frame, where the raw scroll moves it all at once.
+  let state = { at: 0, lead: 0 }, largest = 0;
+  for (let i = 0; i < 60; i++) { const next = follow(state, 100, 1 / 60); assert.ok(next.at >= state.at && next.at <= 100); largest = Math.max(largest, next.at - state.at); state = next; }
+  assert.ok(largest < 20, String(largest));
+  assert.deepEqual(state, { at: 100, lead: 100 }, 'settled, so the loop can stop');
+  assert.ok(follow({ at: 0, lead: 0 }, 5000, 1 / 60, 900).at >= 4100, 'a jump never leaves the page a screen behind');
 });

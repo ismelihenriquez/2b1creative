@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('experience/index.html');
@@ -56,8 +57,8 @@ test('BAR 5: headlines, prices, delivery windows, tooltip and refund line match 
 
 test('BAR 6: nothing on the page is false', () => {
   const page = text(html);
-  assert.doesNotMatch(page, /\bwas \$|spots?\b.*\b(left|remaining)|countdown|testimonial|trusted by|most popular|guarantee|\bsecure\b|encrypted|\d+% (more|faster|increase)|\d+x\b/i);
-  assert.doesNotMatch(html, /id="(countdown|spots?)|<blockquote|class="[^"]*(logo-wall|testimonial|countdown)/i);
+  assert.doesNotMatch(page, /\bwas \$|\d+ (of \d+ )?(launch )?spots|reserved for you|countdown|testimonial|trusted by|most popular|guarantee|\bsecure\b|encrypted|\d+% (more|faster|increase)|\d+x\b/i);
+  assert.doesNotMatch(html, /id="countdown|<blockquote|class="[^"]*(logo-wall|testimonial|countdown)/i);
   // Claims the round 1 judge could not verify, and the mark there is no registration on file for.
   assert.doesNotMatch(html, /pay today|open any of them|mostly taps|fifteen minutes|\b\d\d:\d\d\b|this sits between|months of meetings/i);
   for (const file of ['index.html', 'terms/index.html', 'onboarding/index.html', 'confirmed/index.html']) assert.doesNotMatch(read('experience/' + file), /®|&reg;|&#174;/, file);
@@ -72,11 +73,40 @@ test('BAR 6: nothing on the page is false', () => {
   assert.match(text(days[0]), /You pay and fill in your brief\./);
   assert.match(days[3], /<b class="stamp" aria-hidden="true">Approved<\/b>/);
   assert.equal(text(days[3]).match(/approved/gi).length, 1, 'the only "Approved" on Day 3 is the stamp');
-  assert.match(read('experience/landing.css'), /^\.stamp\{[^}]*opacity:calc\(var\(--near,0\)/m, 'the stamp is invisible until Day 4 comes near');
-  assert.doesNotMatch(read('experience/landing.js'), /\.approve'\)\.addEventListener/, 'the card itself cannot be stamped; only the Day 4 button does it');
   assert.match(text(days[4]), /You approve it in writing\./);
   // Only the sites we built carry a live link or a recording.
   assert.deepEqual([...main.matchAll(/data-watch="([^"]+)"/g)].map(match => match[1]), ['mazerance', 'sigma-os', 'dataquant']);
+});
+
+test('the stamp shows only after the Day 4 button is pressed, and Day 3 lifts it', () => {
+  // Hidden in the stylesheet, and one class alone can bring it back.
+  const rules = [...read('experience/landing.css').matchAll(/([^{}]*\.stamp\b(?!ed)[^{}]*)\{([^}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body.match(/opacity:([^;]+)/)?.[1]]);
+  assert.deepEqual(rules.filter(([, opacity]) => opacity), [['.stamp', '0'], ['.approved .stamp', '1']]);
+  // Runs the page's own code for the card.
+  const script = read('experience/landing.js'), classes = new Set(), said = {};
+  const code = script.slice(script.indexOf("const stamp = $('[data-stamp]')"), script.indexOf('const tip = '));
+  const stamp = { addEventListener: (type, run) => { stamp[type] = run; } };
+  const card = { classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), contains: name => classes.has(name) } };
+  const turn = vm.runInNewContext(`let shown = -1; ${code}; turn`, { $: s => s === '.stamped' ? said : stamp, card, buttons: [] });
+  turn(1); turn(2);
+  assert.equal(classes.size, 0, 'reaching Day 4 does not stamp the card');
+  stamp.click();
+  assert.ok(classes.has('approved'));
+  turn(3); turn(2);
+  assert.ok(classes.has('approved'), 'it stays while the visitor is on Day 4 or later');
+  turn(1);
+  assert.deepEqual([classes.size, stamp.textContent, said.textContent], [0, 'Stamp the sample card', '']);
+});
+
+test('one pen mark everywhere, and no star', () => {
+  const files = fs.readdirSync(path.join(root, 'experience'), { recursive: true }).filter(file => /\.(html|css|js)$/.test(file) && !/^(vendor|lab)\//.test(file));
+  assert.ok(files.length > 10);
+  for (const file of files) assert.doesNotMatch(read('experience/' + file), /M17 103|Math\.PI\s*\*\s*\.8/, file);
+  const marks = ['index.html', 'onboarding/index.html', 'confirmed/index.html', 'design-sequence.js'].flatMap(file => read('experience/' + file).match(/M6 21 C[\d C]+/g) || [file]);
+  assert.equal(marks.length, 7, 'loader, Questions, sign, the brief, both confirmations and the film');
+  assert.equal(new Set(marks).size, 1);
+  // On the sign the mark comes after the name in the flow, so it cannot cover it.
+  assert.match(html, /<div class="sign"[^>]*><b>Your name here<\/b><svg class="underline"/);
 });
 
 test('BAR 10: the FAQ, prices and calls to action are in the HTML without JavaScript', () => {
@@ -97,12 +127,14 @@ test('every tier opens its own payment link, or the email form while that link i
   for (const link of Object.values(stripeLinks)) assert.match(link, /^(https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+)?$/);
   const dialog = html.match(/<dialog id="checkout"[\s\S]*?<\/dialog>/)[0];
   assert.match(text(dialog), /Checkout opens soon/);
+  assert.match(text(dialog), /An email does not hold a spot\./);
   for (const tier of Object.keys(stripeLinks)) {
-    const soon = main.match(new RegExp(`<p class="soon" id="soon-${tier}" data-soon="${tier}">([^<]+)</p>`))[1];
-    assert.equal(soon, 'Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31.');
+    const soon = main.match(new RegExp(`<p class="soon" id="soon-${tier}" data-soon="${tier}"[^>]*>([^<]+)</p>`))[1];
+    assert.equal(soon, 'Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last.');
     assert.ok(deck.includes(soon));
   }
-  assert.match(read('experience/terms/index.html'), /If you leave your email because checkout is not open yet, we send your payment link\. The launch price applies to payments made through January 31, 2027\./);
+  assert.match(read('experience/terms/index.html'), /If you leave your email because checkout is not open yet, we send your payment link\./);
+  assert.match(read('experience/terms/index.html'), /They end when 10 launch spots, counted across all three tiers, are paid for, or on January 31, 2027, whichever comes first\.[^<]*A spot is taken by payment, not by leaving an email or opening checkout\./);
   for (const attr of ['name="experience-waitlist"', 'method="POST"', 'data-netlify="true"', 'name="tier"', 'type="email"']) assert.ok(dialog.includes(attr), attr);
 });
 

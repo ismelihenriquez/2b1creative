@@ -1,5 +1,13 @@
 import * as T from './vendor/three.module.js';
 
+// The studio's pen mark, the same stroke as on the page: a quick underline that doubles back.
+export function underline(ctx,x,y,width,weight){
+  const s=width/240;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  Object.assign(ctx,{strokeStyle:'#f2b638',lineWidth:weight/s,lineCap:'round',lineJoin:'round'});
+  ctx.stroke(new Path2D('M6 21 C58 10 142 7 229 12 C239 13 236 20 222 22 C160 29 92 32 47 43 C38 46 43 50 54 49 C104 43 152 41 191 46'));ctx.restore();
+}
+
 export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,cylinder,mesh,line,print,contact,renderer,chair}){
   const smooth=T.MathUtils.smoothstep;
   // Remote design sprint. The camera slides past the designer to the prototype bay.
@@ -53,8 +61,7 @@ export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,c
     cards.push(o)
   }
   const paper=print(home,.125,.132,1,.99,.14,(p,w,h)=>{
-    p.fillStyle=C.blue;p.fillRect(0,0,w,h);p.strokeStyle=C.yellow;p.lineWidth=44;p.beginPath();
-    for(let j=0;j<=5;j++){let a=-Math.PI/2+j*Math.PI*.8;p.lineTo(w/2+345*Math.cos(a),h/2+345*Math.sin(a))}p.stroke()
+    p.fillStyle=C.blue;p.fillRect(0,0,w,h);underline(p,w*.14,h*.42,w*.72,44)
   });
   let last='';
   function paint(ctx,mode,t){

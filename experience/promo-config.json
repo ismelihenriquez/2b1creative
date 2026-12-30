@@ -1,4 +1,6 @@
 {
+  "launchSpots": 10,
+  "launchSpotsSold": 0,
   "stripePaymentLink": "https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00",
   "stripeLinks": {
     "scene": "",

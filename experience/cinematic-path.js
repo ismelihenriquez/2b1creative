@@ -41,9 +41,13 @@ function shots(value,still=false){
   return {first:directed(next-1),second:directed(next),edit:index,
     mix:smooth(.5+(p-cuts[index])/(2*overlap[index]))};
 }
-function follow(from,to,seconds){
-  if(Math.abs(to-from)>.19||Math.abs(to-from)<.00008)return to;
-  return from+(to-from)*(1-Math.exp(-Math.max(0,seconds)/.082));
+// The whole page follows the scroll through this: two short lags in a row, so a wheel notch starts and ends
+// softly instead of stepping. Exact at any refresh rate. It never trails by more than `limit`, and it settles.
+function follow(state,to,seconds,limit=Infinity){
+  const k=Math.max(0,seconds)/.07,fade=Math.exp(-k),near=n=>Math.max(to-limit,Math.min(to+limit,n));
+  const lead=near(state.lead),at=near(state.at);
+  const next={lead:to+(lead-to)*fade,at:to+(at-to+(lead-to)*k)*fade};
+  return Math.abs(next.at-to)<.3&&Math.abs(next.lead-to)<.3?{lead:to,at:to}:next;
 }
 const api={sample,titles,marks,stops,cuts,shots,follow};if(typeof module==='object'&&module.exports)module.exports=api;else root.CinematicJourney=api;
 })(typeof window==='object'?window:globalThis);

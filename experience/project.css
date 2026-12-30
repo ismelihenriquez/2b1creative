@@ -25,7 +25,10 @@
 .print-paper { background:#fffdf8; padding:3%; box-shadow:0 9px 20px #452b161c,0 1px 3px #452b1624; }
 .print-paper img { display:block; width:100%; height:auto; aspect-ratio:98/65; object-fit:cover; }
 .print-paper figcaption { text-align:center; margin:3% 0 0; color:var(--ink); font:italic clamp(22px,2vw,32px)/1.15 'Instrument Serif',Georgia,serif; }
-.film-print svg { position:absolute; width:28%; bottom:3%; right:-13%; color:var(--yellow); transform:rotate(12deg); }
+.film-print svg { position:absolute; width:52%; bottom:-7%; right:-12%; color:var(--yellow); transform:rotate(-7deg); }
+.film-print path { stroke-dasharray:1 2; animation:pen .9s .35s cubic-bezier(.4,0,.2,1) backwards; }
+@keyframes pen { from { stroke-dashoffset:1.03; } }
+@media (prefers-reduced-motion:reduce) { .film-print path { animation:none; } }
 
 .questions { min-width:0; }
 .wizard-progress { margin:0 0 10px; }
@@ -74,7 +77,7 @@
 .response .eyebrow { margin-bottom:18px; }
 .response .film-print { margin:0 auto; width:86%; max-width:530px; transform:rotate(3deg); }
 .response .film-print::before { transform:rotate(-9deg) translate(-3%,0); }
-.response .film-print svg { right:auto; left:-13%; bottom:9%; }
+.response .film-print svg { right:auto; left:-12%; bottom:-5%; }
 .response .caption { margin:14px 0 0; max-width:47ch; }
 .handoff { display:grid; grid-template-columns:repeat(3,1fr); gap:5vw; border-block:var(--rule); padding:34px 0; margin:28px 0; }
 .handoff p,.direct { margin:0; }
@@ -98,7 +101,6 @@
   .intro .film-print { justify-self:center; width:79%; margin:0; }
   .intro figcaption { display:none; }
   .intro .print-paper { padding:5% 5% 11%; }
-  .intro .film-print svg { width:34%; }
   .response { padding:6px 0 22px; }
   .response .film-print { max-width:405px; margin:24px auto 10px; }
   .response h1 { font-size:clamp(57px,14vw,85px); }

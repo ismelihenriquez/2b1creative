@@ -30,9 +30,9 @@ Notification reference: https://docs.netlify.com/manage/forms/notifications/
 
 ## Stripe: turning checkout on
 
-The three tier buttons do not charge anyone yet. While a tier has no payment link, the line "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31." shows under its button, and the button takes an email through the `experience-waitlist` form, with the tier in a hidden field. Pasting a link in step 3 removes the line and sends the button to Stripe. No other edit is needed. If `promo-config.json` is missing or broken, the buttons keep taking emails.
+The three tier buttons do not charge anyone yet. While a tier has no payment link, the line "Checkout opens soon. Leave your email and we send your payment link. Launch prices apply through January 31, while launch spots last." shows under its button, and the button takes an email through the `experience-waitlist` form, with the tier in a hidden field. Pasting a link in step 3 removes the line and sends the button to Stripe. No other edit is needed. If `promo-config.json` is missing or broken, the buttons keep taking emails.
 
-The launch price applies to payments made through January 31, 2027. An email left while checkout is closed does not hold the price past that date; that would be a new promise and needs the owner to approve it first.
+The launch price applies to the first 10 payments, through January 31, 2027. An email left while checkout is closed holds neither a spot nor the price; that would be a new promise and needs the owner to approve it first.
 
 1. In the Stripe Dashboard, create one payment link per tier: Scene $1,500, Experience $2,000, Signature $3,000, each one-time in USD.
 2. On each link, set **After payment** to redirect to `https://2b1creative.com/experience/onboarding`.
@@ -40,6 +40,8 @@ The launch price applies to payments made through January 31, 2027. An email lef
 
 ```json
 {
+  "launchSpots": 10,
+  "launchSpotsSold": 0,
   "stripePaymentLink": "https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00",
   "stripeLinks": { "scene": "", "experience": "", "signature": "" }
 }
@@ -47,9 +49,21 @@ The launch price applies to payments made through January 31, 2027. An email lef
 
 `stripePaymentLink` is the old single link. It charges $1,500 and no button uses it. Deactivate it in Stripe when the new links are live.
 
-## February 1, 2027: prices go up
+## Launch spots: keeping the count true
 
-The page does not change by itself. On February 1 edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, "New Year launch pricing, through January 31.", "Launch pricing ends January 31.", "from $1,500" and "$3,000 for our largest" on the price line, "From $1,500" on the phone bar, "Launch prices apply through January 31." under each tier button and in the email box, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
+There are 10 launch spots across the three tiers. The page shows what `experience/promo-config.json` says, so the count is only as true as this file.
+
+1. After each paid launch order, find the payment in Stripe first. An email, a form or an opened checkout is not a sale.
+2. Raise `launchSpotsSold` by one, commit and deploy. Whether a refund frees its spot again is not decided: ask the owners before lowering the number.
+3. Leave `launchSpots` at 10. Raising it would make the page and section 2 of the terms untrue.
+
+Both must be whole numbers, and sold can never be above 10. Otherwise the page shows no count, only the January 31 line, and the launch prices stay up.
+
+**When the tenth is paid:** deactivate the three launch links in Stripe right away, because an open Stripe page can still charge the launch price. Then set `launchSpotsSold` to `10`. The page changes by itself: "All 10 launch spots are taken.", regular prices, and every button takes an email for the regular-price link, with `regular` in the form's hidden `price` field. It ignores the payment links in this state. The page description and the `application/ld+json` block still name the launch prices, so make the edits in the next section soon after, and create regular-price links to open checkout again.
+
+## February 1, 2027, or the tenth sale: prices go up
+
+On February 1 the page does not change by itself. Edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, the row of launch spots and its lines (`data-spots`, `.tear`, and the two spot fields in `promo-config.json`), the `data-then` texts, "Launch pricing ends January 31.", "from $1,500" and "$3,000 for our largest" on the price line, "From $1,500" on the phone bar, the launch sentence under each tier button and in the email box, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
 
 ## Showroom
 
