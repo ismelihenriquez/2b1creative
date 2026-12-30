@@ -104,7 +104,8 @@ Standalone values are left unpriced rather than invented.
 ## Scarcity / Urgency
 - New Year launch pricing: $1,500 / $2,000 / $3,000 through January 31, 2027. On February 1, 2027 the prices become $2,500 / $3,500 / $5,000. Approved by Dallion on 2026-12-30.
 - The rise is real: the Stripe links change on February 1. The page says "goes up to", never "was", because no one has been charged the regular price.
-- The December 31 promotion and its "10 spots" counter are removed. A monthly build limit may be shown once the real capacity is measured.
+- Launch spots: 10 in total across the three tiers. The launch price ends when 10 are paid for or on January 31, 2027, whichever comes first. Asked for by Ismeli through Dallion on 2026-12-30; ten is the number in her handoff. The page shows only the real count, updated by hand from paid orders. An email does not hold a spot.
+- The December 31 deadline and its countdown stay removed.
 
 ## Funnel Architecture
 - Funnel type: self-serve checkout with an optional call.
@@ -128,7 +129,7 @@ Standalone values are left unpriced rather than invented.
 - Schema consequences: an order carries its tier; the intake records the tier and the payment date so the launch date can be computed.
 - Billing consequences: three Stripe Payment Links, one per tier, each redirecting to the intake with the checkout session id. Stripe sandbox for all testing. Payment-platform audit: one link is named in `experience/promo-config.json`; it was not opened and the account was not inspected, since the account is Ismeli's.
 - Entitlement consequences: none in software. The tier sets the scope printed on the direction card.
-- UX consequences: the offer section shows three tiers with Experience leading; the spot counter and countdown come off; the confirmation page shows the day plan and the optional call; the terms page states 14 days from payment and the optional call.
+- UX consequences: the offer section shows three tiers with Experience leading and the real launch-spot count; the countdown comes off; the confirmation page shows the day plan and the optional call; the terms page states 14 days from payment and the optional call.
 - What Step 2 must inherit: private storage for uploads, a server function for the payment webhook and the emailed brief, no buyer data in the repository.
 - What Step 8/11 must implement: tier-aware intake, launch-date calculation, direction card template and approval record.
 
@@ -157,7 +158,7 @@ These change terms written by the site owner in `experience/terms/index.html` an
 | Mandatory onboarding call | Terms, handoff sections 2 and 5H | Call optional; written direction card approval replaces it | Ismeli | Five shops sell with no call; most Designjoy buyers still booked one | Calls booked among the first 10 |
 | 30 to 60 days from production start | Terms, handoff section 2 | Live in as little as 14 days; 14 to 45 by tier and buyer response time | Ismeli | Fixed-price shops deliver in 7 to 21 days | One timed order |
 | One package at $1,500 | Landing page, Stripe | Three tiers; her package moves to $2,000 | Ismeli | Competitors sell 5 plain pages at $1,900 to $2,500 | Tier mix across the first 10 |
-| 10 spots, ends December 31 | `experience/promo-config.json` | Remove the counter and countdown | Ismeli | The promotion ends with the year | none |
+| 10 spots, ends December 31 | `experience/promo-config.json` | Replace with 10 launch spots through January 31, 2027; no countdown | Ismeli | The promotion ends with the year | none |
 | One price per tier | Landing page, Stripe | Launch prices through January 31, 2027, then $2,500 / $3,500 / $5,000 | Ismeli | Operator ruling 2026-12-30; her agreement to this row is not yet reported | Orders before and after February 1 |
 | Refund requests after production begins are evaluated case by case | Terms | No refunds once work has started | Ismeli | Operator ruling | Refund requests among the first 10 |
 

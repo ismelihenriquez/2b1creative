@@ -29,3 +29,15 @@ Prove it with numbers, before and after, at both sizes: simulate wheel notches (
 - Click-through at 1440x900 and 390x844: no console errors, no failed requests, 8 of 8 menu links.
 - Screenshots of each fixed spot in `docs/gauntlet/experience-landing/EVIDENCE/` named `r3-*`, and a short `REPORT-builder-r3.md`. Keep raw probe JSON out of commits; never bypass the secret scanner.
 - Read your diff once to delete and shrink. Commit by path, push to the feature branch, and quote `git log origin/feature/experience-eoy-2026 --oneline -1`.
+
+## 4. Launch spots (added 2026-12-30: "she want an anchor of 'slots' to get people to buy now as part of the promo")
+The rule: **10 launch spots in total across the three tiers. The launch price ends when 10 are paid for or on January 31, 2027, whichever comes first.** Ten is Ismeli's own number (`docs/EXPERIENCE-HANDOFF.md` line 42). The spots are real, so the page may only show the real count.
+
+- `experience/promo-config.json` gets `launchSpots: 10` and `launchSpotsSold: 0`. People edit the sold number by hand after matching a paid Stripe order. Leave `stripePaymentLink` and `stripeLinks` untouched.
+- None sold: "10 launch spots. When they're gone, or on January 31, prices go up." Never "10 of 10 left"; it tells visitors nobody has bought. From the first sale: "7 of 10 launch spots left."
+- Show it as designed, not as a banner: a row of ten ticket stubs in the offer heading area that tear off as spots sell, with the line in real text for screen readers. Repeat one short line in the hero price note, the phone bar if it fits, and the close.
+- All ten sold: no launch price may be charged. The spots line says "All 10 launch spots are taken." and each button takes an email for the regular-price link in place of Stripe. No launch-price wording stays beside a button in that state.
+- Config missing or invalid (not whole numbers, sold above total): show the January 31 line only, no count.
+- No countdown clock, no "reserved for you", no fake activity, no timer reset. An email does not hold a spot: say so in the email box.
+- Terms section 2 says the same rule in one or two plain sentences, including that a spot is taken by payment, not by email or by opening checkout. This is the one terms change allowed in this round.
+- Update `docs/landing-page/LANDING-PAGE.md`, `experience/LAUNCH.md` (how to update the count, and what to do at ten) and `llms.txt`. The test that bans the words "spots left" becomes tests of the four states: none sold, some sold, sold out, bad config.

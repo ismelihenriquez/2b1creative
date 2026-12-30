@@ -13,6 +13,7 @@
 
 | 1.5 | amendment | 2026-12-30 | "Yeah, I like both of them." (Dallion, to: launch pricing through January 31, and regular prices $2,500 / $3,500 / $5,000) | Launch prices $1,500 / $2,000 / $3,000 through January 31, 2027; regular prices from February 1, 2027. Page says "goes up to", never "was" |
 | 9 | after the overnight build | 2026-12-30 | "let's swap the star and then make your polishes Make it smooth [...] once it's done push to get hub. Let [Ismeli] pull it She can run her audit as she see fit. We're gonna use her stripe" (Dallion) | Star replaced; six polish spots and smoother scroll; Ismeli pulls the branch and audits it; payment on her Stripe account |
+| 9 | launch spots | 2026-12-30 | "she want an anchor of "slots" to get people to buy now as part of the promo" (Dallion, for Ismeli) | 10 launch spots across the three tiers, her handoff number; launch price ends at 10 paid orders or January 31, 2027, whichever is first |
 
 ## Draft notes
 
