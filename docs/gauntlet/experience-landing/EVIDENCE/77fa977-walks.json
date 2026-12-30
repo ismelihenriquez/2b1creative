@@ -1,0 +1,1110 @@
+{
+"1440x900": {
+"nav_landing_px": [
+[
+"close",
+0,
+"location"
+],
+[
+"questions",
+0,
+"location"
+],
+[
+"promise",
+0,
+"location"
+],
+[
+"offer",
+0,
+"location"
+],
+[
+"how",
+0,
+"location"
+],
+[
+"gap",
+0,
+"location"
+],
+[
+"showroom",
+0,
+"location"
+],
+[
+"hero",
+0,
+"location"
+]
+],
+"motion_three_positions": [
+[
+"hero",
+"curtain",
+"film",
+"hero-copy",
+3,
+[
+"0|matrix(1, 0, 0, 1, 0, 0)|1.00|",
+"1782|matrix(1, 0, 0, 1, 0, -86.5)|0.00|",
+"4320|matrix(1, 0, 0, 1, 0, -136)|0.00|"
+]
+],
+[
+"showroom",
+"dolly",
+"walk",
+"exhibit away",
+3,
+[
+"4320|matrix3d(0.970633, 0, -0.240567, 0, 0, 1, 0, 0, 0.240567, 0, 0.970633, 0, -264.5, -12.1, -881.7, 1)|1.00|",
+"6075|matrix3d(0.617585, 0, -0.786504, 0, 0, 1, 0, 0, 0.786504, 0, 0.617585, 0, 1016.1, 0, 1361.3, 1)|0.00|",
+"7920|matrix3d(-0.559193, 0, -0.829038, 0, 0, 1, 0, 0, 0.829038, 0, -0.559193, 0, 2429.6, 0, 3255, 1)|0.00|"
+]
+],
+[
+"gap",
+"tear",
+"ruler",
+"tag us",
+3,
+[
+"7920|matrix(0.929433, -0.0324565, 0.0324565, 0.929433, 961.9, -120)|1.00|",
+"9513|matrix(0.971908, -0.0134016, 0.0134016, 0.971908, 61.8, 0)|1.00|",
+"11160|matrix(1, 0, 0, 1, 375.7, 0)|1.00|"
+]
+],
+[
+"how",
+"drop",
+"days",
+"step-print",
+3,
+[
+"11160|matrix(0.898794, 0.438371, -0.438371, 0.898794, 662.4, -630)|0.00|",
+"12996|matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)|1.00|",
+"14940|matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, -36)|1.00|"
+]
+],
+[
+"offer",
+"deal",
+"drift",
+"ticket scene",
+3,
+[
+"14940|matrix(0.989999, -0.141074, 0.141074, 0.989999, 312.8, 121.7)|1.00|",
+"15612|matrix(1, 0, 0, 1, 0, 0)|1.00|",
+"16134|matrix(0.999784, -0.0207679, 0.0207679, 0.999784, 0, -27.9)|1.00|"
+]
+],
+[
+"promise",
+"projector",
+"reel-change",
+"beam",
+3,
+[
+"16134|matrix(0.948434, -0.316974, 0.316974, 0.948434, 0, 0)|1.00|",
+"17727|matrix(0.999735, -0.0230363, 0.0230363, 0.999735, 0, 0)|1.00|",
+"19374|matrix(0.957722, 0.287695, -0.287695, 0.957722, 0, 0)|1.00|"
+]
+],
+[
+"questions",
+"unfold",
+"scribble",
+{},
+3,
+[
+"19374|matrix(0.985996, -0.166769, 0.166769, 0.985996, 0, 0)|1.00|",
+"19914|matrix(0.964603, 0.263705, -0.263705, 0.964603, 0, 0)|1.00|",
+"20152|matrix(0.82972, 0.55818, -0.55818, 0.82972, 0, 0)|1.00|"
+]
+],
+[
+"close",
+"enlarge",
+"hold",
+"last-frame",
+3,
+[
+"20152|matrix(0.318247, -0.0334491, 0.0334491, 0.318247, 0, 0)|1.00|",
+"20955|matrix(1.0312, 0, 0, 1.0312, 0, 0)|1.00|",
+"21397|matrix(1.07, 0, 0, 1.07, 0, 0)|1.00|"
+]
+]
+],
+"loader_ms_class_state": [
+[
+138,
+"live opening",
+"block/1.00"
+],
+[
+195,
+"live opening",
+"block/1.00"
+],
+[
+253,
+"live opening",
+"block/1.00"
+],
+[
+304,
+"live opening",
+"block/1.00"
+],
+[
+433,
+"live opening",
+"block/1.00"
+],
+[
+580,
+"live opening",
+"block/1.00"
+],
+[
+633,
+"live opening",
+"block/1.00"
+],
+[
+685,
+"live opening",
+"block/1.00"
+],
+[
+736,
+"live opening",
+"block/1.00"
+],
+[
+790,
+"live opening",
+"block/1.00"
+],
+[
+843,
+"live opening",
+"block/1.00"
+],
+[
+893,
+"live opening",
+"block/1.00"
+],
+[
+946,
+"live opening",
+"block/1.00"
+],
+[
+1000,
+"live opening",
+"block/1.00"
+],
+[
+1051,
+"live opening",
+"block/1.00"
+],
+[
+1104,
+"live opening",
+"block/1.00"
+],
+[
+1155,
+"live opening",
+"block/1.00"
+],
+[
+1207,
+"live opening",
+"block/1.00"
+],
+[
+1257,
+"live opening",
+"block/1.00"
+],
+[
+1308,
+"live opening",
+"block/1.00"
+],
+[
+1360,
+"live opening",
+"block/1.00"
+],
+[
+1415,
+"live opening",
+"block/1.00"
+],
+[
+1469,
+"live opening",
+"block/1.00"
+],
+[
+1524,
+"live opening",
+"block/1.00"
+],
+[
+1578,
+"live opening",
+"block/1.00"
+],
+[
+1632,
+"live opening",
+"block/1.00"
+],
+[
+1686,
+"live opening",
+"block/1.00"
+],
+[
+1739,
+"live opening",
+"block/1.00"
+],
+[
+1790,
+"live opening",
+"block/1.00"
+],
+[
+1845,
+"live opening",
+"block/1.00"
+],
+[
+1898,
+"live opening",
+"block/1.00"
+],
+[
+1953,
+"live opening",
+"block/1.00"
+],
+[
+2004,
+"live opening opened",
+"block/1.00"
+],
+[
+2057,
+"live opening opened",
+"block/1.00"
+],
+[
+2110,
+"live opening opened",
+"block/1.00"
+],
+[
+2161,
+"live opening opened",
+"block/1.00"
+],
+[
+2215,
+"live opening opened",
+"block/1.00"
+],
+[
+2267,
+"live opening opened",
+"block/1.00"
+],
+[
+2319,
+"live opening opened",
+"block/1.00"
+],
+[
+2371,
+"live opening opened",
+"block/1.00"
+],
+[
+2422,
+"live opening opened",
+"block/1.00"
+],
+[
+2474,
+"live opening opened",
+"block/1.00"
+],
+[
+2529,
+"live opening opened",
+"block/1.00"
+],
+[
+2579,
+"live opening opened",
+"block/1.00"
+],
+[
+2630,
+"live opening opened",
+"block/1.00"
+],
+[
+2683,
+"live opening opened",
+"block/1.00"
+],
+[
+2736,
+"live",
+"gone"
+],
+[
+2789,
+"live",
+"gone"
+],
+[
+2839,
+"live",
+"gone"
+],
+[
+2895,
+"live",
+"gone"
+],
+[
+2947,
+"live",
+"gone"
+],
+[
+3002,
+"live",
+"gone"
+],
+[
+3056,
+"live",
+"gone"
+],
+[
+3110,
+"live",
+"gone"
+],
+[
+3165,
+"live",
+"gone"
+],
+[
+3218,
+"live",
+"gone"
+],
+[
+3269,
+"live",
+"gone"
+],
+[
+3324,
+"live",
+"gone"
+],
+[
+3378,
+"live",
+"gone"
+],
+[
+3482,
+"live",
+"gone"
+],
+[
+3599,
+"live",
+"gone"
+],
+[
+3662,
+"live",
+"gone"
+],
+[
+3787,
+"live",
+"gone"
+],
+[
+3898,
+"live",
+"gone"
+],
+[
+4018,
+"live",
+"gone"
+],
+[
+4070,
+"live",
+"gone"
+],
+[
+4195,
+"live",
+"gone"
+],
+[
+4305,
+"live",
+"gone"
+],
+[
+4389,
+"live",
+"gone"
+],
+[
+4513,
+"live",
+"gone"
+],
+[
+4582,
+"live",
+"gone"
+],
+[
+4687,
+"live",
+"gone"
+],
+[
+4800,
+"live",
+"gone"
+],
+[
+4881,
+"live",
+"gone"
+],
+[
+4990,
+"live",
+"gone"
+],
+[
+5057,
+"live",
+"gone"
+],
+[
+5129,
+"live",
+"gone"
+],
+[
+5196,
+"live",
+"gone"
+],
+[
+5279,
+"live",
+"gone"
+],
+[
+5366,
+"live",
+"gone"
+],
+[
+5490,
+"live",
+"gone"
+],
+[
+5566,
+"live",
+"gone"
+],
+[
+5650,
+"live",
+"gone"
+]
+]
+},
+"390x844": {
+"nav_landing_px": [
+[
+"close",
+0,
+"location"
+],
+[
+"questions",
+0,
+"location"
+],
+[
+"promise",
+0,
+"location"
+],
+[
+"offer",
+0,
+"location"
+],
+[
+"how",
+0,
+"location"
+],
+[
+"gap",
+0,
+"location"
+],
+[
+"showroom",
+0,
+"location"
+],
+[
+"hero",
+0,
+"location"
+]
+],
+"motion_three_positions": [
+[
+"hero",
+"curtain",
+"film",
+"hero-copy",
+3,
+[
+"0|matrix(1, 0, 0, 1, 0, 0)|1.00|",
+"1405|matrix(1, 0, 0, 1, 0, -86.5)|0.00|",
+"3461|matrix(1, 0, 0, 1, 0, -136)|0.00|"
+]
+],
+[
+"showroom",
+"dolly",
+"walk",
+"exhibit",
+3,
+[
+"3460|matrix(1, 0, 0, 1, 142.116, 0)|1.00|",
+"4150|matrix(1, 0, 0, 1, 0, 0)|1.00|",
+"4711|matrix(1, 0, 0, 1, -27.885, 0)|1.00|"
+]
+],
+[
+"gap",
+"tear",
+"ruler",
+"tag us",
+3,
+[
+"4711|matrix(0.996195, 0.0871557, -0.0871557, 0.996195, 70, 0)|0.25|",
+"5810|matrix(1, 0, 0, 1, -25.1, 0)|1.00|",
+"6871|matrix(1, 0, 0, 1, -40, 0)|1.00|"
+]
+],
+[
+"how",
+"drop",
+"days",
+"step-print",
+3,
+[
+"6871|matrix(0.970296, 0.241922, -0.241922, 0.970296, 117, 50)|1.00|",
+"8293|matrix(0.999507, 0.0314108, -0.0314108, 0.999507, 0, -14.7)|1.00|",
+"9750|matrix(0.999507, 0.0314108, -0.0314108, 0.999507, 0, -22)|1.00|"
+]
+],
+[
+"offer",
+"deal",
+"drift",
+"ticket scene",
+3,
+[
+"9750|matrix(0.987688, 0.156434, -0.156434, 0.987688, 101.4, 0)|1.00|",
+"11030|matrix(1, 0, 0, 1, 0, 0)|1.00|",
+"12314|matrix(1, 0, 0, 1, 0, -26)|1.00|"
+]
+],
+[
+"promise",
+"projector",
+"reel-change",
+"beam",
+3,
+[
+"12314|matrix(0.948434, -0.316974, 0.316974, 0.948434, 0, 0)|1.00|",
+"13694|matrix(0.999739, -0.0228618, 0.0228618, 0.999739, 0, 0)|1.00|",
+"15099|matrix(0.957722, 0.287695, -0.287695, 0.957722, 0, 0)|1.00|"
+]
+],
+[
+"questions",
+"unfold",
+"scribble",
+{},
+3,
+[
+"15099|matrix(0.985996, -0.166769, 0.166769, 0.985996, 0, 0)|1.00|",
+"15605|matrix(0.984777, 0.17382, -0.17382, 0.984777, 0, 0)|1.00|",
+"15892|matrix(0.82972, 0.55818, -0.55818, 0.82972, 0, 0)|1.00|"
+]
+],
+[
+"close",
+"enlarge",
+"hold",
+"last-frame",
+3,
+[
+"15892|matrix(0.45748, -0.0480831, 0.0480831, 0.45748, 0, 0)|1.00|",
+"16589|matrix(1.0312, 0, 0, 1.0312, 0, 0)|1.00|",
+"17043|matrix(1.07, 0, 0, 1.07, 0, 0)|1.00|"
+]
+]
+],
+"loader_ms_class_state": [
+[
+179,
+"live opening",
+"block/1.00"
+],
+[
+230,
+"live opening",
+"block/1.00"
+],
+[
+284,
+"live opening",
+"block/1.00"
+],
+[
+346,
+"live opening",
+"block/1.00"
+],
+[
+409,
+"live opening",
+"block/1.00"
+],
+[
+538,
+"live opening",
+"block/1.00"
+],
+[
+712,
+"live opening",
+"block/1.00"
+],
+[
+766,
+"live opening",
+"block/1.00"
+],
+[
+818,
+"live opening",
+"block/1.00"
+],
+[
+869,
+"live opening",
+"block/1.00"
+],
+[
+923,
+"live opening",
+"block/1.00"
+],
+[
+975,
+"live opening",
+"block/1.00"
+],
+[
+1026,
+"live opening",
+"block/1.00"
+],
+[
+1080,
+"live opening",
+"block/1.00"
+],
+[
+1133,
+"live opening",
+"block/1.00"
+],
+[
+1183,
+"live opening",
+"block/1.00"
+],
+[
+1236,
+"live opening",
+"block/1.00"
+],
+[
+1286,
+"live opening",
+"block/1.00"
+],
+[
+1339,
+"live opening",
+"block/1.00"
+],
+[
+1393,
+"live opening",
+"block/1.00"
+],
+[
+1444,
+"live opening",
+"block/1.00"
+],
+[
+1499,
+"live opening",
+"block/1.00"
+],
+[
+1553,
+"live opening",
+"block/1.00"
+],
+[
+1609,
+"live opening",
+"block/1.00"
+],
+[
+1661,
+"live opening",
+"block/1.00"
+],
+[
+1711,
+"live opening",
+"block/1.00"
+],
+[
+1765,
+"live opening",
+"block/1.00"
+],
+[
+1820,
+"live opening",
+"block/1.00"
+],
+[
+1875,
+"live opening",
+"block/1.00"
+],
+[
+1928,
+"live opening",
+"block/1.00"
+],
+[
+1978,
+"live opening",
+"block/1.00"
+],
+[
+2031,
+"live opening opened",
+"block/1.00"
+],
+[
+2085,
+"live opening opened",
+"block/1.00"
+],
+[
+2135,
+"live opening opened",
+"block/1.00"
+],
+[
+2190,
+"live opening opened",
+"block/1.00"
+],
+[
+2244,
+"live opening opened",
+"block/1.00"
+],
+[
+2298,
+"live opening opened",
+"block/1.00"
+],
+[
+2352,
+"live opening opened",
+"block/1.00"
+],
+[
+2407,
+"live opening opened",
+"block/1.00"
+],
+[
+2461,
+"live opening opened",
+"block/1.00"
+],
+[
+2515,
+"live opening opened",
+"block/1.00"
+],
+[
+2566,
+"live opening opened",
+"block/1.00"
+],
+[
+2625,
+"live opening opened",
+"block/1.00"
+],
+[
+2676,
+"live opening opened",
+"block/1.00"
+],
+[
+2728,
+"live",
+"gone"
+],
+[
+2784,
+"live",
+"gone"
+],
+[
+2838,
+"live",
+"gone"
+],
+[
+2893,
+"live",
+"gone"
+],
+[
+2947,
+"live",
+"gone"
+],
+[
+3002,
+"live",
+"gone"
+],
+[
+3056,
+"live",
+"gone"
+],
+[
+3110,
+"live",
+"gone"
+],
+[
+3165,
+"live",
+"gone"
+],
+[
+3219,
+"live",
+"gone"
+],
+[
+3274,
+"live",
+"gone"
+],
+[
+3328,
+"live",
+"gone"
+],
+[
+3383,
+"live",
+"gone"
+],
+[
+3498,
+"live",
+"gone"
+],
+[
+3583,
+"live",
+"gone"
+],
+[
+3638,
+"live",
+"gone"
+],
+[
+3753,
+"live",
+"gone"
+],
+[
+3877,
+"live",
+"gone"
+],
+[
+3988,
+"live",
+"gone"
+],
+[
+4112,
+"live",
+"gone"
+],
+[
+4217,
+"live",
+"gone"
+],
+[
+4323,
+"live",
+"gone"
+],
+[
+4441,
+"live",
+"gone"
+],
+[
+4561,
+"live",
+"gone"
+],
+[
+4668,
+"live",
+"gone"
+],
+[
+4784,
+"live",
+"gone"
+],
+[
+4844,
+"live",
+"gone"
+],
+[
+4938,
+"live",
+"gone"
+],
+[
+5055,
+"live",
+"gone"
+],
+[
+5157,
+"live",
+"gone"
+],
+[
+5256,
+"live",
+"gone"
+],
+[
+5314,
+"live",
+"gone"
+],
+[
+5436,
+"live",
+"gone"
+],
+[
+5520,
+"live",
+"gone"
+],
+[
+5639,
+"live",
+"gone"
+]
+],
+"phone_rules": {
+"small": [],
+"tiny": [],
+"heroButton": [
+714,
+768
+],
+"sw": 375,
+"cw": 375
+}
+}
+}

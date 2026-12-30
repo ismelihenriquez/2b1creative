@@ -1,0 +1,20 @@
+FAILS AS IT SHOULD | swap two chapters | BAR 1: eight chapters in the approved order, each with a nav ; BAR 5: headlines, prices, delivery windows, tooltip and refu
+FAILS AS IT SHOULD | drop one nav link | BAR 1: eight chapters in the approved order, each with a nav
+FAILS AS IT SHOULD | a chapter without a marked element | BAR 4: every chapter declares an entrance, a scroll move and
+FAILS AS IT SHOULD | a chapter without a stage | BAR 4: every chapter declares an entrance, a scroll move and
+FAILS AS IT SHOULD | wrong regular price | BAR 5: headlines, prices, delivery windows, tooltip and refu
+FAILS AS IT SHOULD | changed headline | BAR 5: headlines, prices, delivery windows, tooltip and refu
+FAILS AS IT SHOULD | refund line removed | BAR 5: headlines, prices, delivery windows, tooltip and refu
+FAILS AS IT SHOULD | tooltip changed | BAR 5: headlines, prices, delivery windows, tooltip and refu
+FAILS AS IT SHOULD | a "was" price | BAR 6: nothing on the page is false
+FAILS AS IT SHOULD | a spot counter | BAR 6: nothing on the page is false
+FAILS AS IT SHOULD | concept label removed | BAR 6: nothing on the page is false
+FAILS AS IT SHOULD | an FAQ answer removed | BAR 10: the FAQ, prices and calls to action are in the HTML 
+FAILS AS IT SHOULD | price data out of step | BAR 10: the FAQ, prices and calls to action are in the HTML 
+FAILS AS IT SHOULD | a payment link on another site | every tier opens its own payment link, or the email form whi
+FAILS AS IT SHOULD | a missing picture | every local file the page names exists, and crawlers are all
+FAILS AS IT SHOULD | crawlers blocked | every local file the page names exists, and crawlers are all
+FAILS AS IT SHOULD | the link changed | the owner’s existing Stripe link is unchanged and no button 
+FAILS AS IT SHOULD | mandatory call back in the terms | the customer pages carry the agreed terms and none of the ol
+FAILS AS IT SHOULD | old waitlist text | customer and payment-link confirmations have separate next s
+19 of 19 deliberate breaks caught
