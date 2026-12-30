@@ -304,8 +304,10 @@ if (root.classList.contains('opening')) {
     const s = hold * days.length, now = Math.min(ends, Math.floor(s + .06));
     steps.forEach(({ print, text, el }, i) => {
       const land = i ? soft(ramp(s, i - .28, i + .12)) : soft(ramp(enter, .35, .95));
-      if (print) print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 46 : -46)).toFixed(2)}vw,${((1 - land) * -70 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
-      if (print) print.style.opacity = ramp(land, 0, .1).toFixed(3);
+      if (print) {
+        print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 46 : -46)).toFixed(2)}vw,${((1 - land) * -70 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
+        print.style.opacity = ramp(land, 0, .1).toFixed(3);
+      }
       const come = i ? ramp(s, i - .02, i + .12) : 1, go = i < ends ? ramp(s, i + .84, i + .98) : 0;
       text.style.opacity = (come * (1 - go)).toFixed(3);
       text.style.transform = `translate3d(0,${((1 - come) * 46 - go * 46).toFixed(1)}px,0)`;
