@@ -113,6 +113,10 @@ test('the promise quotes the terms word for word', () => {
 test('reduced motion is a real CSS rule, and a preview is paused, never thrown away', () => {
   assert.match(read('experience/landing.css'), /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important;transition:none!important\}\}/);
   assert.doesNotMatch(read('experience/landing.js'), /removeAttribute\('src'\)|\.src = ''|\.load\(\)/);
+  // Chrome cuts off a paused download that does not fit its buffer, so the previews stay small.
+  const previews = [...main.matchAll(/data-media="([^"]+)"/g)].map(match => `experience/media/${match[1]}-preview.mp4`);
+  assert.equal(previews.length, 3);
+  for (const file of previews) assert.ok(fs.statSync(path.join(root, file)).size < 2.5e6, file);
 });
 
 test('every local file the page names exists, and crawlers are allowed', () => {

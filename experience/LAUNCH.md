@@ -53,7 +53,7 @@ The page does not change by itself. On February 1 edit `experience/index.html` b
 
 ## Showroom
 
-The four exhibits live in `experience/index.html`. Each recording has four files in `experience/media/`: `<name>-desktop.mp4`, `<name>-desktop.jpg`, `<name>-mobile.mp4`, `<name>-mobile.jpg`. A recording loads only when its exhibit is on screen or someone opens it. Show only sites we built, and keep the "Concept" label on anything we made up. Mazerance links to its live site. Sigma OS and DataQuant open as recordings because we found no public address that matches them.
+The four exhibits live in `experience/index.html`. Each recording has five files in `experience/media/`: `<name>-desktop.mp4`, `<name>-desktop.jpg`, `<name>-mobile.mp4`, `<name>-mobile.jpg`, and `<name>-preview.mp4`, nine seconds of the desktop recording without sound, under 2.5 MB. The preview loads when its exhibit is on screen, the full recording only when someone opens it. Show only sites we built, and keep the "Concept" label on anything we made up. Mazerance links to its live site. Sigma OS and DataQuant open as recordings because we found no public address that matches them.
 
 ## Counting visits
 

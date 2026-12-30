@@ -119,10 +119,11 @@ if (root.classList.contains('opening')) {
   }
   let current = 0, rolling = null, timer = 0, near = false;
   const saver = navigator.connection?.saveData;
-  // One element per recording, kept for the whole visit. Pausing never cancels a download.
+  // One element per file, kept for the whole visit. A pause never cancels a download, and the previews are
+  // nine-second cuts, small enough to arrive whole.
   const films = new Map();
   function reel(name, options) {
-    if (!films.has(name)) films.set(name, Object.assign(document.createElement('video'), { muted: true, playsInline: true, poster: `/experience/media/${name}.jpg`, src: `/experience/media/${name}.mp4` }));
+    if (!films.has(name)) films.set(name, Object.assign(document.createElement('video'), { muted: true, playsInline: true, src: `/experience/media/${name}.mp4` }));
     return Object.assign(films.get(name), options);
   }
   function cut() {
@@ -134,7 +135,7 @@ if (root.classList.contains('opening')) {
   function roll(show) {
     const slug = show.dataset.media;
     if (!slug || document.body.dataset.motion === 'paused') return;
-    const film = reel(slug + '-desktop', { loop: true, controls: false, tabIndex: -1 }), button = $('[data-roll]', show);
+    const film = reel(slug + '-preview', { loop: true, tabIndex: -1 }), button = $('[data-roll]', show);
     film.setAttribute('aria-hidden', 'true');
     film.addEventListener('playing', () => { if (rolling?.film === film) film.classList.add('on'); }, { once: true });
     rolling = { film, button, show }; button.hidden = false; button.textContent = 'Pause';
@@ -205,8 +206,8 @@ if (root.classList.contains('opening')) {
   function show(size) {
     empty();
     sizes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
-    const film = reel(slug + '-' + size, { controls: true, loop: false, tabIndex: 0 });
-    film.removeAttribute('aria-hidden'); film.setAttribute('aria-label', $('#viewer-name').textContent + ' recording');
+    const film = reel(slug + '-' + size, { controls: true, poster: `/experience/media/${slug}-${size}.jpg` });
+    film.setAttribute('aria-label', $('#viewer-name').textContent + ' recording');
     slot.dataset.size = size; slot.append(film); if (live) film.play().catch(() => {});
   }
   $$('[data-watch]').forEach(b => b.addEventListener('click', () => { slug = b.dataset.watch; open(b); show(phone ? 'mobile' : 'desktop'); }));
