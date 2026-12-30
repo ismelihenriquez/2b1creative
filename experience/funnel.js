@@ -1,63 +1,93 @@
-/* What a visitor chooses: the tier buttons, the email form, and an anonymous count of both.
-   Events go to window.dataLayer and nowhere else. Never put a name, an email or typed text in one. */
+// Only anonymous events. Payment and capacity are reconciled in Stripe by the team.
 (function () {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const track = (event, detail) => (window.dataLayer = window.dataLayer || []).push({ event, ...detail });
-const PAY = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/;
 
-/* Launch spots. The sold number in promo-config.json is raised by hand after each paid order, so the page only ever
-   shows a real count. Numbers that make no sense show no count, and the page keeps its January 31 line.
-   True when every spot is sold: launch prices give way to the regular ones and no button may lead to a checkout. */
-function countSpots({ launchSpots: total, launchSpotsSold: sold }) {
-  if (!Number.isInteger(total) || !Number.isInteger(sold) || total < 1 || sold < 0 || sold > total) return false;
-  const left = total - sold, count = sold ? `${left} of ${total} launch spots left` : `${total} launch spots`;
-  const gone = `All ${total} launch spots are taken.`;
-  const lines = left ? {
-    hero: `Launch pricing: ${sold ? `${left} of ${total} spots left.` : `${total} spots, through January 31.`}`,
-    offer: `${count}. When they’re gone, or on January 31, prices go up.`,
-    close: `${count}, through January 31.`,
-    bar: sold ? `${left} of ${total} spots left` : count
-  } : { hero: gone, offer: gone, close: gone, bar: '' };
-  for (const el of $$('[data-spots]')) el.textContent = lines[el.dataset.spots];
-  $('.tear').innerHTML = Array.from({ length: total }, (_, i) => i < left ? '<i></i>' : `<i class="sold" style="--n:${total - 1 - i}"></i>`).join('');
-  if (left) return false;
-  for (const el of $$('[data-then]')) el.textContent = el.dataset.then;
-  document.title = document.title.replace('$1,500', '$2,500');
-  form.elements.price.value = document.body.dataset.price = 'regular';
-  dispatchEvent(new Event('resize')); // the price line measures itself again
-  return true;
-}
-
-/* One payment link per tier, from promo-config.json. A tier without one says so and takes an email instead. */
-const links = {}, dialog = $('#checkout'), form = $('form', dialog);
-const config = fetch('/experience/promo-config.json', { cache: 'no-cache' }).then(r => r.json()).then(promo => {
-  const { stripeLinks } = promo;
-  if (countSpots(promo)) return;
-  for (const button of $$('[data-tier]')) {
-    const { tier } = button.dataset, link = stripeLinks[tier];
-    if (typeof link !== 'string' || !PAY.test(link)) continue;
-    links[tier] = link;
-    $(`[data-soon="${tier}"]`).hidden = true;
-    button.removeAttribute('aria-describedby');
+const {packages, availability} = window.offer;
+const dialog = $('#checkout'), pay = $('#agreement'), wait = $('#interest');
+const buttons = $$('[data-tier]');
+let config, selected, version = 0, busy = false;
+function paint() {
+  const state = availability(config);
+  const {status, total, left} = state;
+  const active = status === 'active';
+  const message = active ? left + ' of ' + total + ' spots left' :
+    status === 'sold' ? 'Sold out' : status === 'expired' ? 'Offer ended' : 'Checkout unavailable';
+  for (const el of $$('[data-spots]')) {
+    el.textContent = el.dataset.spots === 'bar' ? message :
+      active ? 'Year-end offer · ' + message + ' · Ends Dec 31, 2026 at 11:59 pm ET or at sellout' :
+      message + ' · Join the free waitlist';
   }
-}).catch(() => {});
-$$('[data-tier]').forEach(button => button.addEventListener('click', async () => {
-  const { tier } = button.dataset;
-  await Promise.race([config, new Promise(done => setTimeout(done, 1500))]);
-  if (links[tier]) { track('checkout_started', { tier }); return location.assign(links[tier]); }
-  form.elements.tier.value = tier;
-  $('[data-tier-name]', dialog).textContent = button.textContent.replace('Start with ', '');
-  if (!dialog.open) dialog.showModal();
+  $('.tear').replaceChildren(...Array.from({length:total || 0}, (_, i) => {
+    const dot = document.createElement('i');
+    if (i >= left) { dot.className = 'sold'; dot.style.setProperty('--n', total - i - 1); }
+    return dot;
+  }));
+  for (const b of buttons) {
+    b.disabled = false;
+    b.textContent = active ? 'Claim ' + packages[b.dataset.tier].name : 'Join free waitlist';
+  }
+  for (const a of $$('a.button[href="#offer"]')) a.textContent = active ? 'Claim My Spot' : 'Join waitlist';
+  $('.bar b').textContent = active ? 'From $1,500' : 'Free waitlist';
+  $('.sub').textContent = active ? 'Custom interactive websites from $1,500. One upfront payment.' : 'Custom interactive websites. Join the free waitlist for future availability.';
+  if (selected) {
+    const p = packages[selected];
+    wait.hidden = active;
+    pay.hidden = !active;
+    $('#checkout-title').textContent = active ? p.name + ' · ' + p.price : 'Join the waitlist';
+    $('#checkout-copy').textContent = active ? p.scope + ' Estimated delivery in ' + p.estimate + ' from confirmed production start. One upfront payment in USD.' :
+      message + '. Get an email if a spot opens. No charge, reservation or enrollment.';
+    wait.elements.tier.value = selected;
+  }
+  return state;
+}
+async function refresh() {
+  const id = ++version;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  let data;
+  try {
+    const response = await fetch('/experience/promo-config.json', {cache:'no-store', signal:controller.signal});
+    if (response.ok) data = await response.json();
+  } catch { /* unavailable is never permission to charge */ }
+  finally { clearTimeout(timeout); }
+  if (id !== version) return;
+  config = data;
+  return paint();
+}
+buttons.forEach(button => button.addEventListener('click', () => {
+  selected = button.dataset.tier;
+  pay.reset();
+  paint();
+  dialog.showModal();
 }));
-form.addEventListener('submit', () => track('email_interest', { tier: form.elements.tier.value }));
-
+dialog.addEventListener('close', () => { selected = null; });
+pay.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || !selected || !pay.reportValidity()) return;
+  busy = true;
+  const tier = selected;
+  const submit = $('button', pay);
+  submit.disabled = true;
+  const state = await refresh();
+  busy = submit.disabled = false;
+  if (!dialog.open || selected !== tier || state?.status !== 'active' || !pay.reportValidity()) return;
+  track('checkout_started', {tier});
+  location.assign(state.links[tier]);
+});
+wait.addEventListener('submit', () => track('waitlist', {tier:selected}));
+refresh();
+setInterval(() => { if (!document.hidden && !busy && !dialog.open) refresh(); }, 60000);
+setInterval(() => {
+  if (config && availability(config).status === 'expired' && buttons[0].textContent.startsWith("Claim")) paint();
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !dialog.open) refresh(); });
 document.addEventListener('click', e => {
   const hit = s => e.target.closest(s), category = () => e.target.closest('.exhibit').dataset.category;
   if (hit('[data-watch]')) track('showroom_open', { category: category(), view: 'recording' });
   else if (hit('[data-concept]')) track('showroom_open', { category: category(), view: 'concept' });
   else if (hit('.exhibit a')) track('live_site_open', { category: category() });
-  else if (hit('a[href*="calendly.com"]')) track('call_link_click', { chapter: hit('section').id });
 });
 $$('.folds details').forEach((row, i) => row.addEventListener('toggle', () => { if (row.open) track('faq_open', { question: i + 1 }); }));
 new IntersectionObserver(([entry], watcher) => {

@@ -1,67 +1,62 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = path.join(__dirname, '..', 'experience');
-const page = route => fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
-const brief = page('onboarding');
-const confirmation = page('confirmed');
-
-test('the six-step brief keeps the Netlify POST, honeypot and required fields', () => {
-  const form = brief.match(/<form\b[^>]*>/)[0];
-  for (const attr of ['name="experience-onboarding"', 'method="POST"', 'action="/experience/confirmed"',
-    'data-netlify="true"', 'netlify-honeypot="bot-field"']) assert.ok(form.includes(attr), attr);
-  assert.match(brief, /name="form-name" value="experience-onboarding"/);
-  assert.match(brief, /name="bot-field" tabindex="-1"/);
-  const steps = [...brief.matchAll(/<fieldset\b[^>]*>([\s\S]*?)<\/fieldset>/g)];
-  assert.equal(steps.length, 6);
-  assert.match(brief, /<progress [^>]*max="6"/);
-  const required = [...brief.matchAll(/<(?:input|select|textarea)\b[^>]*name="([^"]+)"[^>]*\brequired\b/g)];
-  assert.deepEqual(required.map(match => match[1]), [
-    'full-name', 'business-name', 'checkout-email', 'phone', 'industry', 'business-description',
-    'products-services', 'target-audience', 'website-objectives', 'desired-actions', 'creative-freedom',
-    'creative-vision', 'desired-pages', 'required-functionality', 'needs-commerce', 'copy-approach',
-    'scope-acknowledgment', 'information-consent'
-  ]);
-  assert.match(steps[5][1], /id="brief-review"/);
+const {readFileSync} = require('node:fs');
+const {reconcile, report, scope, unsure} = require('../experience/brief-model.js').briefModel;
+const page = name => readFileSync(require.resolve('../experience/'+name+'index.html'),'utf8');
+const keys = a => reconcile(a).flatMap(p=>p.items.map(q=>q.key));
+const contact = ['name','business','email','phone'];
+test('first step is only contact info, no legacy platform or copy questionnaire',()=>{
+  assert.deepEqual(reconcile({})[0].items.map(i=>i.key),contact);
+  assert.doesNotMatch(page('onboarding/'), /desired-pages|copy-approach|needs-commerce/);
 });
-
-test('every conditional question can be reached through an existing select option', () => {
-  const selects = new Map([...brief.matchAll(/<select name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)]
-    .map(([, key, options]) => [key, [...options.matchAll(/value="([^"]+)"/g)].map(match => match[1])]));
-  const branches = [...brief.matchAll(/data-when="([^"]+)" data-values="([^"]+)"/g)];
-  assert.equal(branches.length, 11);
-  for (const [, key, values] of branches) {
-    for (const value of values.split('|')) assert.ok(selects.get(key)?.includes(value), key + ' → ' + value);
-  }
+for(const [business,site,reference] of [
+  [['Service-based business'],'Yes',true],[['Other'],'No',false],[['E-commerce'],'Yes',false],
+  [['Software or SaaS','Service-based business'],'Yes',true],[['Personal brand or creator'],'No',false],
+  [['Hospitality'],'Yes',false]
+]) test('adaptive brief for '+business,()=>{
+  const data={types:business,industry:'Custom',site,research:reference?'Use my website as a reference':'Use my website and my additional information',domain:'No',description:'Example',url:'https://example.com'};
+  const active=keys(data);
+  assert.equal(active.includes('description'),!reference);
+  assert.equal(active.includes('url'),site==='Yes');
+  assert.equal(active.includes('domain'),site==='No');
+  assert.equal(active.includes('address'),false);
+  assert.deepEqual(report(data).company.types,business);
+  assert.equal(report(data).company.industry,'Custom');
 });
-
-test('customer and payment-link confirmations have separate next steps', () => {
-  const [customer, rest] = confirmation.split('id="waitlist-confirmation"');
-  const waitlist = rest.split('id="confirmation-help"')[0];
-  assert.ok(customer.includes('https://calendly.com/hello2b1/website-development-eoy-sale'));
-  assert.match(customer, /up to 30 minutes is optional/);
-  assert.match(waitlist, /email you the payment link/);
-  assert.doesNotMatch(waitlist, /calendly\.com|buy\.stripe\.com/i);
-  assert.match(page(''), /action="\/experience\/confirmed\/\?type=waitlist"/);
+test('priorities track real selections and custom answers',()=>{
+  const a={actions:['Contact our team','Other'],actionsOther:'Visit',priority:'Visit'};
+  assert.equal(report(a).actions.priority,'Visit');
+  a.actions=['Book a reservation','Purchase products or services'];
+  assert.ok(!report(a).actions.priority);
+  assert.ok(!a.actionsOther);
+  a.actions=[unsure];
+  assert.equal(report(a).actions.priority,unsure);
 });
-
-test('the customer pages carry the agreed terms and none of the old ones', () => {
-  const terms = page('terms');
-  for (const copy of [/as little as 14 days/, /30 to 45 days/, /It is optional\./, /Once work has started there are no refunds\./,
-    /Work starts when you approve your direction card\./, /or on January 31, 2027, whichever comes first/]) assert.match(terms, copy);
-  for (const html of [terms, brief, confirmation])
-    assert.doesNotMatch(html, /mandatory|required private|30–60|January 4, 2027|project spot|December 31, 2026/i);
+test('no essay or edgy humor prompt for a professional customer granting freedom',()=>{
+  const a={vision:'I have a vision',tone:['Witty'],must:'Blue',strong:'No'};
+  assert.equal(report(a).limits.strong,'No');
+  a.tone=['Professional'];a.vision='Surprise me!';
+  assert.ok(!keys(a).includes('must'));
+  assert.ok(!a.strong && !a.must);
 });
-
-test('step and confirmation artwork resolves to lightweight local frames', () => {
-  const prints = [...brief.matchAll(/data-print="([^"]+)"/g)].map(match => match[1] + '.webp');
-  assert.equal(prints.length, 6);
-  for (const [, src] of confirmation.matchAll(/src="\/experience\/media\/([^"]+)"/g)) prints.push(src);
-  for (const name of prints) {
-    const frame = fs.readFileSync(path.join(root, 'media', name));
-    assert.equal(frame.toString('ascii', 8, 12), 'WEBP');
-    assert.ok(frame.length < 150 * 1024, name);
-  }
+test('two contacts and asset references survive serialization, hidden details are removed',()=>{
+  const a={team:'Yes, I’d like to introduce someone else',contacts:[{name:'A'},{name:'B'}],permission:true,materials:[{title:'Brief'}]};
+  assert.equal(report(a).team.contacts.length,2);
+  a.team='No, I’ll be your primary contact';
+  const saved=report(a);
+  assert.equal(saved.assets.materials[0].title,'Brief');
+  assert.ok(!saved.team.contacts && !saved.team.permission);
+});
+test('tier hint changes scope only and cannot expose scheduling',()=>{
+  assert.match(scope('scene'),/14 days/);
+  assert.match(scope('experience'),/14–30 days/);
+  assert.match(scope('signature'),/30–45 days/);
+  for(const name of ['','onboarding/','terms/','confirmed/']) assert.doesNotMatch(page(name), /calendly\.com|January 31|February 1|30–60 days|call is optional|from payment|We have your brief/i);
+  assert.match(page('confirmed/'),/id="waitlist-confirmation"/);
+});
+test('static Netlify schema includes serialized adaptive responses and consent',()=>{
+  const html=page('onboarding/');
+  for(const key of ['experience-onboarding','bot-field','submission-id','project-brief','terms-version','information-consent','scope-acknowledgment','package-reported','checkout-email']) assert.ok(html.includes('name="'+key+'"'));
+  assert.match(html,/data-netlify="true"/);
+  assert.ok(reconcile({}).at(-1).items.every(q=>q.required));
 });

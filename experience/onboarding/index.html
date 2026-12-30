@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tell us your story — The Experience | 2B1 Creative</title><meta name="description" content="Complete your project questionnaire for The Experience by 2B1 Creative."><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="https://2b1creative.com/experience/onboarding"><meta property="og:type" content="website"><meta property="og:title" content="Tell us your story — The Experience"><meta property="og:description" content="Complete your project questionnaire for The Experience by 2B1 Creative."><meta property="og:url" content="https://2b1creative.com/experience/onboarding"><meta name="theme-color" content="#FFF7E7"><link rel="icon" href="/assets/2b1-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/experience/experience.css"><link rel="stylesheet" href="/experience/project.css?v=brief1"><script defer src="/experience/experience.js?v=brief1"></script></head><body class="customer-page"><a class="skip" href="#main">Skip to content</a>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tell us your story — The Experience | 2B1 Creative</title><meta name="description" content="Complete your project questionnaire for The Experience by 2B1 Creative."><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="https://2b1creative.com/experience/onboarding"><meta property="og:type" content="website"><meta property="og:title" content="Tell us your story — The Experience"><meta property="og:description" content="Complete your project questionnaire for The Experience by 2B1 Creative."><meta property="og:url" content="https://2b1creative.com/experience/onboarding"><meta name="theme-color" content="#FFF7E7"><link rel="icon" href="/assets/2b1-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/experience/experience.css"><link rel="stylesheet" href="/experience/project.css?v=launch2"><script defer src="/experience/packages.js"></script><script defer src="/experience/brief-model.js"></script><script defer src="/experience/brief.js"></script></head><body class="customer-page"><a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Project navigation">
   <a class="brand" href="/experience/" target="_blank" rel="noopener">2B1 Creative</a>
   <a class="project-home" href="/experience/" target="_blank" rel="noopener">The Experience</a>
@@ -19,76 +19,27 @@
   </div>
   <div class="questions">
     <div class="wizard-progress" hidden>
-      <div class="step-label"><span id="step-counter">Step 1 of 6</span><span>* Required</span></div>
-      <progress id="onboarding-progress" max="6" value="1" aria-label="Questionnaire progress"></progress>
+      <div class="step-label"><span id="step-counter"></span><span>* Required</span></div>
+      <progress id="onboarding-progress" aria-label="Questionnaire progress"></progress>
     </div>
-    <noscript><p>Required fields are marked *. Answer the follow-up questions that apply to you.</p></noscript>
-    <p class="unsaved">Keep this tab open. We don’t save drafts.</p>
-    <form id="onboarding-form" name="experience-onboarding" method="POST" action="/experience/confirmed" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="experience-onboarding"><p class="honey" aria-hidden="true"><label>Leave this blank<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-<fieldset class="step" data-title="You &amp; your business" data-print="brief-idea" data-caption="It starts with an idea.">
-<legend tabindex="-1">You & your business</legend><p class="step-note">Use the email you entered at checkout. We’ll verify your Stripe payment manually. Opening this form doesn’t confirm payment.</p><div class="form-grid">
-<label class="field">Full name *<input type="text" name="full-name" required maxlength="2000" autocomplete="name"></label>
-<label class="field">Business name *<input type="text" name="business-name" required maxlength="2000" autocomplete="organization"></label></div><div class="form-grid">
-<label class="field">Stripe checkout email *<input type="email" name="checkout-email" required maxlength="2000" autocomplete="email"></label>
-<label class="field">Phone number *<input type="tel" name="phone" required maxlength="2000" autocomplete="tel"></label></div><div class="form-grid">
-<label class="field">Industry *<select name="industry" required><option value="">Choose an option</option><option value="Established business / professional services">Established business / professional services</option><option value="Entrepreneur / personal brand">Entrepreneur / personal brand</option><option value="Technology / AI">Technology / AI</option><option value="Real estate">Real estate</option><option value="Gaming / entertainment">Gaming / entertainment</option><option value="Fashion / retail / e-commerce">Fashion / retail / e-commerce</option><option value="Hospitality / food / travel">Hospitality / food / travel</option><option value="Other">Other</option></select></label>
-<label class="field">Existing website <span class="optional">(optional)</span><input placeholder="https://" type="url" name="existing-website" maxlength="2000"></label></div>
-<label class="field">What does your business do? *<textarea name="business-description" required maxlength="10000"></textarea></label>
-<label class="field">Which products or services should we highlight? *<textarea name="products-services" required maxlength="10000"></textarea></label>
-</fieldset>
-<fieldset class="step" data-title="Your audience &amp; objectives" data-print="brief-vision" data-caption="Who’s it for?">
-<legend tabindex="-1">Your audience & objectives</legend>
-<label class="field">Who is your target audience? *<textarea name="target-audience" required maxlength="10000"></textarea></label>
-<label class="field">What should your website achieve? *<textarea name="website-objectives" required maxlength="10000"></textarea></label>
-<label class="field">What actions should visitors take? *<small>For example: inquire, book, explore your work or shop.</small><textarea name="desired-actions" required maxlength="10000"></textarea></label>
-<div class="conditional" data-when="industry" data-values="Technology / AI">
-<label class="field">Product demo, technical story or launch requirements<textarea name="technology-details" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="industry" data-values="Real estate">
-<label class="field">Property listings, areas served and listing integration needs<textarea name="real-estate-details" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="industry" data-values="Gaming / entertainment">
-<label class="field">Characters, story, media rights and interactive ideas<textarea name="entertainment-details" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="industry" data-values="Fashion / retail / e-commerce">
-<label class="field">Products, catalog size, shipping and checkout needs<textarea name="commerce-details" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="industry" data-values="Hospitality / food / travel">
-<label class="field">Locations, menus, booking and guest experience needs<textarea name="hospitality-details" maxlength="10000"></textarea></label></div>
-</fieldset>
-<fieldset class="step" data-title="Creative direction" data-print="process-discover" data-caption="Finding the direction.">
-<legend tabindex="-1">Creative direction</legend>
-<label class="field">How much creative freedom would you like to give us? *<select name="creative-freedom" required><option value="">Choose an option</option><option value="Follow my specific vision">Follow my specific vision</option><option value="Collaborate with me on the creative direction">Collaborate with me on the creative direction</option><option value="Develop the creative direction for me">Develop the creative direction for me</option></select></label>
-<label class="field">Describe your creative vision *<textarea name="creative-vision" placeholder="How should someone feel when they land on your site?" required maxlength="10000"></textarea></label>
-<div class="conditional" data-when="creative-freedom" data-values="Follow my specific vision">
-<label class="field">What must we follow in your specific vision?<small>Key layouts, interactions, must-haves and anything to avoid.</small><textarea name="specific-vision" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="creative-freedom" data-values="Collaborate with me on the creative direction">
-<label class="field">Where would you like our creative input?<textarea name="collaboration-details" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="creative-freedom" data-values="Develop the creative direction for me">
-<label class="field">Brand personality, inspiration and creative boundaries<textarea name="creative-boundaries" maxlength="10000"></textarea></label></div>
-<label class="field">Design references & what you like about them<small>Website, Figma or other reference links are welcome.</small><textarea name="design-references" maxlength="10000"></textarea></label>
-<label class="field">Brand colors & typography<small>Share brand guidelines or tell us if these need to be developed.</small><textarea name="brand-colors-typography" maxlength="10000"></textarea></label>
-</fieldset>
-<fieldset class="step" data-title="Pages &amp; functionality" data-print="process-create" data-caption="Making it work.">
-<legend tabindex="-1">Pages & functionality</legend>
-<label class="field">Desired pages *<small>Scene is one immersive page. Experience adds up to five more pages. Signature adds up to eight. Extra pages require a separate quote.</small><textarea name="desired-pages" placeholder="For example, Home, About, Services and Contact" required maxlength="10000"></textarea></label>
-<label class="field">Required functionality *<small>Tell us what visitors need to do. Integrations and custom backend work may require a separate quote.</small><textarea name="required-functionality" required maxlength="10000"></textarea></label>
-<label class="field">Current website or e-commerce platform<input type="text" name="current-platform" maxlength="2000"></label>
-<label class="field">Will the site need online shopping? *<select name="needs-commerce" required><option value="">Choose an option</option><option value="Yes">Yes</option><option value="No">No</option><option value="Not sure">Not sure</option></select></label>
-<div class="conditional" data-when="needs-commerce" data-values="Yes|Not sure">
-<label class="field">Store platform and integration requirements<small>Custom e-commerce integrations and backend development are quoted separately.</small><textarea name="store-requirements" maxlength="10000"></textarea></label></div>
-</fieldset>
-<fieldset class="step" data-title="Copy &amp; brand assets" data-print="process-refine" data-caption="The finishing touches.">
-<legend tabindex="-1">Copy & brand assets</legend>
-<label class="field">How should we handle website copy? *<select name="copy-approach" required><option value="">Choose an option</option><option value="Use my existing copy">Use my existing copy</option><option value="Improve my existing copy">Improve my existing copy</option><option value="Create new copy for me">Create new copy for me</option></select></label>
-<div class="conditional" data-when="copy-approach" data-values="Use my existing copy|Improve my existing copy">
-<label class="field">Link to existing copy & notes<small>Share a document or folder link. Tell us what should stay and what can change.</small><textarea name="existing-copy" maxlength="10000"></textarea></label></div>
-<div class="conditional" data-when="copy-approach" data-values="Create new copy for me">
-<label class="field">Key messages, differentiators, offer details & tone<small>New copy is based on business information you supply.</small><textarea name="new-copy-brief" maxlength="10000"></textarea></label></div>
-<label class="field">Asset-sharing links<small>Google Drive, Dropbox, Figma or other links. Share only necessary files with hello@2b1creative.com; avoid publicly accessible folders for private assets. We do not collect file uploads here.</small><textarea name="asset-links" maxlength="10000"></textarea></label>
-<label class="field">Asset readiness or access instructions<small>Tell us what is available and what is still in progress. Never include passwords or secret access keys.</small><textarea name="asset-readiness" maxlength="10000"></textarea></label>
-</fieldset>
-<fieldset class="step" data-title="Review your brief" data-print="process-launch" data-caption="Ready for the world.">
-<legend tabindex="-1">Review your brief</legend>
-<label class="field">Anything else we should know?<textarea name="additional-information" placeholder="Deadlines, preferences or anything we haven’t asked about" maxlength="10000"></textarea></label><div class="review-section" hidden><h2>Check your answers</h2><p>Open any section to review or edit it before sending.</p><div id="brief-review"></div></div><p class="step-note">After you submit, we confirm your payment in Stripe and send your direction card: pages, style, copy and scope on one page. Work starts when you approve it. A call of up to 30 minutes is optional.</p><p class="step-note">Your site can be live in as little as 14 days, and 14 to 45 days depending on its size and how fast we hear back from you. Scene and Experience include two rounds of changes. Signature includes three.</p><label class="check-label"><input type="checkbox" name="scope-acknowledgment" value="Acknowledged scope, timeline and terms" required><span>I understand the scope, the estimated timeline and the <a href="/experience/terms" target="_blank" rel="noopener">service & refund terms (opens in a new tab)</a>.</span></label><label class="check-label"><input type="checkbox" name="information-consent" value="I agree to the team receiving this information for my project" required><span>I agree to 2B1 Creative receiving this information through Netlify Forms for my project and contacting me about it.</span></label>
-</fieldset><p id="wizard-error" class="form-message" role="alert"></p><div class="wizard-nav"><button type="button" class="button light" id="step-back" hidden>← Back</button><button type="button" class="button" id="step-next" hidden>Continue →</button><button type="submit" class="button" id="onboarding-submit">Send my brief ↗</button></div></form>
-    <p class="privacy">Please leave out passwords, financial information and sensitive customer data.</p>
+    <p id="brief-help">Enable JavaScript to complete your brief, or <a href="mailto:hello@2b1creative.com">email us</a> for help after purchase.</p>
+    <form hidden id="onboarding-form" name="experience-onboarding" method="POST" action="/experience/confirmed/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="experience-onboarding">
+      <p class="honey" aria-hidden="true"><label>Leave blank<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <!-- Static Netlify schema. Only these fields are posted. -->
+      <input type="hidden" name="full-name"><input type="hidden" name="business-name">
+      <input type="hidden" name="checkout-email"><input type="hidden" name="phone">
+      <input type="hidden" name="package-reported"><input type="hidden" name="review-flags">
+      <input type="hidden" name="scope-acknowledgment"><input type="hidden" name="information-consent">
+      <input type="hidden" name="submission-id"><input type="hidden" name="terms-version" value="2026-12-31">
+      <input type="hidden" name="workflow-version" value="adaptive-v1">
+      <textarea hidden name="project-brief"></textarea>
+      <p class="unsaved">Keep this tab open. We don’t save drafts.</p>
+      <fieldset class="step"><legend tabindex="-1"></legend><div id="fields"></div></fieldset>
+      <p id="wizard-error" role="alert" tabindex="-1"></p>
+      <div class="wizard-nav"><button type="button" class="button light" id="step-back">← Back</button><button type="submit" class="button" id="step-next">Continue →</button></div>
+    </form>
+    <p class="privacy">Please leave out passwords, access keys, payment details and sensitive customer data.</p>
   </div>
 </main>
 <footer class="footer"><div><a href="/" target="_blank" rel="noopener" class="brand">2B1 Creative</a><p>Think Outside The Box.</p></div><div class="footer-links"><a href="/experience/" target="_blank" rel="noopener">The Experience</a><a href="/experience/terms" target="_blank" rel="noopener">Service & refund terms</a><a href="mailto:hello@2b1creative.com">hello@2b1creative.com</a><a href="https://www.instagram.com/2b1creative.com" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></footer></body></html>

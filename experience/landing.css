@@ -536,3 +536,9 @@ dialog::backdrop{background:#0c0a0ccc}
 
 /* Reduced motion: nothing moves by itself, and nothing eases. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#checkout #agreement label { grid-template-columns:22px 1fr; gap:12px; font-size:15px; }
+#agreement input { width:21px; height:21px; margin:0; accent-color:var(--blue); }
+#checkout { max-height:90svh; overflow:auto; }
+#checkout button:disabled,.ticket button:disabled { opacity:.6; cursor:wait; }
+.hero-copy .launch { text-wrap:balance; max-width:54ch; }
+@media(max-width:760px){ .hero-copy .launch {font-size:13px;line-height:1.35} .acts .button {padding-inline:16px} }
