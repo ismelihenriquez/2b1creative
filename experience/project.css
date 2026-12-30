@@ -2,7 +2,6 @@
 .customer-page { --muted:#59564f; --rule:1px solid #10101035; }
 .customer-page .nav { justify-content:flex-start; gap:22px; height:76px; }
 .customer-page .brand { font:400 28px/1.2 Anton,Impact,sans-serif; text-transform:uppercase; letter-spacing:-.025em; }
-.customer-page .brand sup { vertical-align:top; }
 .project-home,.help { font-size:13px; font-weight:600; text-decoration:none; }
 .project-home { border-left:var(--rule); padding-left:22px; }
 .help { margin-left:auto; padding-block:10px; }

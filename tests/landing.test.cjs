@@ -58,8 +58,22 @@ test('BAR 6: nothing on the page is false', () => {
   const page = text(html);
   assert.doesNotMatch(page, /\bwas \$|spots?\b.*\b(left|remaining)|countdown|testimonial|trusted by|most popular|guarantee|\bsecure\b|encrypted|\d+% (more|faster|increase)|\d+x\b/i);
   assert.doesNotMatch(html, /id="(countdown|spots?)|<blockquote|class="[^"]*(logo-wall|testimonial|countdown)/i);
-  const concept = main.match(/<article class="exhibit" id="exhibit-solana">[\s\S]*?<\/article>/)[0];
-  assert.match(text(concept), /\bConcept\b/);
+  // Claims the round 1 judge could not verify, and the mark there is no registration on file for.
+  assert.doesNotMatch(html, /pay today|open any of them|mostly taps|fifteen minutes|\b\d\d:\d\d\b|this sits between|months of meetings/i);
+  for (const file of ['index.html', 'terms/index.html', 'onboarding/index.html', 'confirmed/index.html']) assert.doesNotMatch(read('experience/' + file), /®|&reg;|&#174;/, file);
+  // Every site says what it is before it offers an action, and the action keeps that promise.
+  const exhibits = [...main.matchAll(/<article class="exhibit" id="exhibit-([\w-]+)"[\s\S]*?<\/article>/g)].map(([body, name]) => [name, body]);
+  assert.deepEqual(exhibits.map(([name, body]) => [name, ...body.match(/<b class="tell">([^<]+)<[\s\S]*?class="button small"[^>]*>([^<]+)</).slice(1).map(copy => copy.trim())]), [
+    ['mazerance', 'Live site', 'Open the live site'], ['sigma-os', 'Recording', 'Watch the recording'],
+    ['dataquant', 'Recording', 'Watch the recording'], ['solana', 'Concept', 'See the concept']]);
+  // The day-by-day plan is the Scene plan, and its card is approved on Day 4, not before.
+  assert.match(chapter('how').body, /<p class="plan"><b>Scene<\/b>/);
+  const days = Object.fromEntries([...chapter('how').body.matchAll(/<li class="step" data-day="(\d+)">([\s\S]*?)<\/li>/g)].map(match => match.slice(1)));
+  assert.match(text(days[0]), /You pay and fill in your brief\./);
+  assert.match(days[3], /<b class="stamp" aria-hidden="true">Approved<\/b>/);
+  assert.equal(text(days[3]).match(/approved/gi).length, 1, 'the only "Approved" on Day 3 is the stamp');
+  assert.match(read('experience/landing.css'), /^\.stamp\{[^}]*opacity:calc\(var\(--near,0\)/m, 'the stamp is invisible until Day 4 comes near');
+  assert.match(text(days[4]), /You approve it in writing\./);
   // Only the sites we built carry a live link or a recording.
   assert.deepEqual([...main.matchAll(/data-watch="([^"]+)"/g)].map(match => match[1]), ['mazerance', 'sigma-os', 'dataquant']);
 });
@@ -82,11 +96,27 @@ test('every tier opens its own payment link, or the email form while that link i
   for (const link of Object.values(stripeLinks)) assert.match(link, /^(https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+)?$/);
   const dialog = html.match(/<dialog id="checkout"[\s\S]*?<\/dialog>/)[0];
   assert.match(text(dialog), /Checkout opens soon/);
+  for (const tier of Object.keys(stripeLinks)) {
+    const soon = main.match(new RegExp(`<p class="soon" id="soon-${tier}" data-soon="${tier}">([^<]+)</p>`))[1];
+    assert.equal(soon, 'Checkout opens soon. Leave your email and we send your link at the launch price.');
+    assert.ok(deck.includes(soon));
+  }
+  assert.match(read('experience/terms/index.html'), /If you leave your email through January 31, 2027 because checkout is not open yet, we send your payment link at the launch price\./);
   for (const attr of ['name="experience-waitlist"', 'method="POST"', 'data-netlify="true"', 'name="tier"', 'type="email"']) assert.ok(dialog.includes(attr), attr);
 });
 
+test('the promise quotes the terms word for word', () => {
+  const quote = text(chapter('promise').body.match(/section 7<\/figcaption><p class="quote">([^<]+)</)[1]);
+  assert.ok(text(read('experience/terms/index.html')).match(/7\. Refunds ([\s\S]*?) 8\. /)[1].includes(quote), quote);
+});
+
+test('reduced motion is a real CSS rule, and a preview is paused, never thrown away', () => {
+  assert.match(read('experience/landing.css'), /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important;transition:none!important\}\}/);
+  assert.doesNotMatch(read('experience/landing.js'), /removeAttribute\('src'\)|\.src = ''|\.load\(\)/);
+});
+
 test('every local file the page names exists, and crawlers are allowed', () => {
-  const names = new Set([...(html + read('experience/landing.js')).matchAll(/["'(](?:https:\/\/2b1creative\.com)?(\/(?:experience|assets)\/[\w/.-]+\.\w+)/g)].map(match => match[1]));
+  const names = new Set([...(html + read('experience/landing.js') + read('experience/funnel.js')).matchAll(/["'(](?:https:\/\/2b1creative\.com)?(\/(?:experience|assets)\/[\w/.-]+\.\w+)/g)].map(match => match[1]));
   assert.ok(names.size > 20);
   for (const name of names) assert.ok(fs.existsSync(path.join(root, name)), name);
   assert.match(read('robots.txt'), /^User-agent: \*\nAllow: \/$/m);

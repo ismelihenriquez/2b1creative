@@ -30,7 +30,9 @@ Notification reference: https://docs.netlify.com/manage/forms/notifications/
 
 ## Stripe: turning checkout on
 
-The three tier buttons do not charge anyone yet. While a tier has no payment link, its button opens "Checkout opens soon" and takes an email through the `experience-waitlist` form, with the tier in a hidden field.
+The three tier buttons do not charge anyone yet. While a tier has no payment link, the line "Checkout opens soon. Leave your email and we send your link at the launch price." shows under its button, and the button takes an email through the `experience-waitlist` form, with the tier in a hidden field. Pasting a link in step 3 removes the line and sends the button to Stripe. No other edit is needed. If `promo-config.json` is missing or broken, the buttons keep taking emails.
+
+The terms (section 2) promise the launch price to anyone who leaves an email through January 31, 2027. Keep links that charge the launch price for those people after February 1.
 
 1. In the Stripe Dashboard, create one payment link per tier: Scene $1,500, Experience $2,000, Signature $3,000, each one-time in USD.
 2. On each link, set **After payment** to redirect to `https://2b1creative.com/experience/onboarding`.
@@ -47,11 +49,27 @@ The three tier buttons do not charge anyone yet. While a tier has no payment lin
 
 ## February 1, 2027: prices go up
 
-The page does not change by itself. On February 1 edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, "New Year launch pricing, through January 31.", "Launch pricing ends January 31.", "from $1,500" on the price line and the phone bar, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
+The page does not change by itself. On February 1 edit `experience/index.html` by hand: the launch line in the hero, the three prices and "Goes up to" lines, "New Year launch pricing, through January 31.", "Launch pricing ends January 31.", "from $1,500" and "$3,000 for our largest" on the price line, "From $1,500" on the phone bar, "at the launch price" under each tier button, in the email box and on the confirmation page, the page title and description, and the prices in the `application/ld+json` block. Then update section 2 of the terms, `llms.txt`, the Stripe links and `tests/landing.test.cjs`.
 
 ## Showroom
 
 The four exhibits live in `experience/index.html`. Each recording has four files in `experience/media/`: `<name>-desktop.mp4`, `<name>-desktop.jpg`, `<name>-mobile.mp4`, `<name>-mobile.jpg`. A recording loads only when its exhibit is on screen or someone opens it. Show only sites we built, and keep the "Concept" label on anything we made up. Mazerance links to its live site. Sigma OS and DataQuant open as recordings because we found no public address that matches them.
+
+## Counting visits
+
+The page writes these events to `window.dataLayer` and sends them nowhere. No analytics tool is connected yet. To use one, add its tag and read them from there.
+
+| Event | When | Detail |
+|---|---|---|
+| `offer_view` | The three tiers come on screen, once per visit | |
+| `checkout_started` | A tier button leaves for Stripe | `tier` |
+| `email_interest` | The email form is sent | `tier` |
+| `showroom_open` | A recording or the concept is opened | `category`, `view` |
+| `live_site_open` | The live site is opened | `category` |
+| `call_link_click` | A booking link is clicked | `chapter` |
+| `faq_open` | A question is opened | `question`, its number |
+
+None of them carries a name, an email address or typed text. A paid order is not counted here: Stripe is the record of that.
 
 ## Manual customer email workflow
 

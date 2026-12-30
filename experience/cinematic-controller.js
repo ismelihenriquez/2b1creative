@@ -22,6 +22,7 @@ function words(pose){
   story.classList.toggle('right',shot===4);
   if(caption.textContent!==pose.chapter)caption.textContent=pose.chapter;
   if(detail.textContent!==notes[shot])detail.textContent=notes[shot];
+  section.toggleAttribute('data-moved',p>.004);
   range.value=Math.round(p*100);range.setAttribute('aria-valuetext',pose.chapter);
 }
 function tick(now){

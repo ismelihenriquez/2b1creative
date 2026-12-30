@@ -53,8 +53,14 @@ function navigate() {
     if (current !== a.hasAttribute('aria-current')) current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
     if (current) a.style.setProperty('--read', clamp((scrollY - here.top + vh * .3) / here.height).toFixed(3));
   }
-  bar.hidden = scrollY < vh * .7 || here.id === 'offer' || here.id === 'close';
+  bar.hidden = scrollY < vh * .7 || inView.size > 0;
 }
+// The phone bar steps aside while another action button is on screen.
+const inView = new Set(), watcher = new IntersectionObserver(entries => {
+  for (const e of entries) inView[e.isIntersecting ? 'add' : 'delete'](e.target);
+  navigate();
+}, { threshold: .5 });
+$$('[data-tier],.hero-end .button,.showroom-foot .button,.close-copy .button').forEach(b => watcher.observe(b));
 let glide = 0;
 const halt = () => { cancelAnimationFrame(glide); glide = 0; };
 for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, halt, { passive: true });
@@ -113,21 +119,27 @@ if (root.classList.contains('opening')) {
   }
   let current = 0, rolling = null, timer = 0, near = false;
   const saver = navigator.connection?.saveData;
+  // One element per recording, kept for the whole visit. Pausing never cancels a download.
+  const films = new Map();
+  function reel(name, options) {
+    if (!films.has(name)) films.set(name, Object.assign(document.createElement('video'), { muted: true, playsInline: true, poster: `/experience/media/${name}.jpg`, src: `/experience/media/${name}.mp4` }));
+    return Object.assign(films.get(name), options);
+  }
   function cut() {
     clearTimeout(timer); timer = 0;
     if (!rolling) return;
     const { film, button } = rolling; rolling = null;
-    film.pause(); film.removeAttribute('src'); film.load(); film.remove(); button.hidden = true;
+    film.pause(); film.classList.remove('on'); button.hidden = true;
   }
   function roll(show) {
     const slug = show.dataset.media;
     if (!slug || document.body.dataset.motion === 'paused') return;
-    const film = document.createElement('video'), button = $('[data-roll]', show);
-    Object.assign(film, { muted: true, loop: true, playsInline: true, src: '/experience/media/' + slug + '-desktop.mp4' });
-    film.setAttribute('aria-hidden', 'true'); film.tabIndex = -1;
-    film.addEventListener('playing', () => film.classList.add('on'), { once: true });
+    const film = reel(slug + '-desktop', { loop: true, controls: false, tabIndex: -1 }), button = $('[data-roll]', show);
+    film.setAttribute('aria-hidden', 'true');
+    film.addEventListener('playing', () => { if (rolling?.film === film) film.classList.add('on'); }, { once: true });
     rolling = { film, button, show }; button.hidden = false; button.textContent = 'Pause';
-    $('.screen', show).append(film); film.play().catch(cut);
+    if (film.parentNode !== $('.screen', show)) $('.screen', show).append(film);
+    film.play().catch(() => { if (rolling?.film === film) cut(); });
   }
   $$('[data-roll]').forEach(b => b.addEventListener('click', () => {
     const film = rolling?.film; if (!film) return;
@@ -139,8 +151,8 @@ if (root.classList.contains('opening')) {
     current = i; kinds.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
   }
   const walkTo = i => {
-    if (phone) return room.scrollTo({ left: shows[i].offsetLeft - (room.clientWidth - shows[i].offsetWidth) / 2, behavior: live ? 'smooth' : 'instant' });
-    if (!live) return shows[i].scrollIntoView({ block: 'center' });
+    if (!live) { shows[i].tabIndex = -1; shows[i].focus({ preventScroll: true }); return shows[i].scrollIntoView({ block: 'center', behavior: 'instant' }); }
+    if (phone) return room.scrollTo({ left: shows[i].offsetLeft - (room.clientWidth - shows[i].offsetWidth) / 2, behavior: 'smooth' });
     const c = chapter('showroom');
     goTo(c.top + (c.height - vh) * Math.min(1, (i + .14) / pace));
   };
@@ -182,26 +194,28 @@ if (root.classList.contains('opening')) {
     if (rolling && (!near || rolling.show !== shows[current])) cut();
     if (near && !rolling && !timer && !saver) timer = setTimeout(() => { timer = 0; if (near && !rolling) roll(shows[current]); }, 420);
   });
-  // The full recording, on a computer or a phone. One at a time, only when asked.
-  const viewer = $('#viewer'), slot = $('.reel-slot'), sizes = $$('[data-size]');
+  // The full recording, on a computer or a phone, or the concept at full size. One at a time, only when asked.
+  const viewer = $('#viewer'), slot = $('.reel-slot'), sizes = $$('[data-size]'), sample = $('.sample'), home = sample.parentNode;
   let slug = '';
-  const empty = () => { const v = $('video', slot); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } slot.replaceChildren(); };
+  const empty = () => { $('video', slot)?.pause(); if (slot.contains(sample)) home.append(sample); slot.replaceChildren(); };
+  function open(button) {
+    cut(); empty(); $('#viewer-name').textContent = button.dataset.name;
+    sizes[0].parentNode.hidden = 'concept' in button.dataset; viewer.showModal();
+  }
   function show(size) {
     empty();
     sizes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
-    const film = document.createElement('video'), base = '/experience/media/' + slug + '-' + size;
-    Object.assign(film, { controls: true, muted: true, playsInline: true, poster: base + '.jpg', src: base + '.mp4' });
-    film.setAttribute('aria-label', $('#viewer-name').textContent + ' recording');
+    const film = reel(slug + '-' + size, { controls: true, loop: false, tabIndex: 0 });
+    film.removeAttribute('aria-hidden'); film.setAttribute('aria-label', $('#viewer-name').textContent + ' recording');
     slot.dataset.size = size; slot.append(film); if (live) film.play().catch(() => {});
   }
-  $$('[data-watch]').forEach(b => b.addEventListener('click', () => {
-    cut(); slug = b.dataset.watch; $('#viewer-name').textContent = b.dataset.name; viewer.showModal(); show(phone ? 'mobile' : 'desktop');
-  }));
+  $$('[data-watch]').forEach(b => b.addEventListener('click', () => { slug = b.dataset.watch; open(b); show(phone ? 'mobile' : 'desktop'); }));
+  $('[data-concept]').addEventListener('click', e => { open(e.currentTarget); slot.dataset.size = 'concept'; slot.append(sample); });
   sizes.forEach(b => b.addEventListener('click', () => show(b.dataset.size)));
   viewer.addEventListener('close', () => { empty(); measure(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cut(); else wake(); });
   // Solana, the concept: a small working site.
-  const sample = $('.sample'), pages = $$('button[data-page]', sample);
+  const pages = $$('button[data-page]', sample);
   pages.forEach(b => b.addEventListener('click', () => {
     sample.dataset.page = b.dataset.page;
     pages.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
@@ -236,6 +250,7 @@ if (root.classList.contains('opening')) {
     pen.clearRect(0, 0, w, h);
     const base = 26;
     pen.fillStyle = '#1254b8'; pen.fillRect(x(1500), base - 7, 1500 * scale, 14);
+    for (const d of [1500, 2000, 3000]) pen.fillRect(x(d) - 2, base - 15, 4, 30); // the three launch prices
     pen.fillStyle = '#101010'; pen.fillRect(Math.max(0, x(0)), base - 1.5, Math.min(w, x(top)) - Math.max(0, x(0)), 3);
     pen.font = '500 15px Inter, sans-serif'; pen.textAlign = 'center';
     const each = scale * 100 > 7 ? 100 : 500;
@@ -266,41 +281,50 @@ if (root.classList.contains('opening')) {
 /* ---------- 4. how it works: prints land on the pile, days fill the track ---------- */
 {
   const list = $('.steps'), steps = $$('.step').map(el => ({ el, print: $('.step-print', el), text: $('.step-text', el), top: 0 }));
-  const days = [0, 3, 9, 13, 14], track = $('.ticks b'), stops = $('.stops'), buttons = $$('.stops button');
-  const tilt = [-4, 3, -2, 4, -1.5], stamp = $('.stamp'), marks = $$('.marked path');
+  const days = [0, 3, 4, 9, 13, 14], ends = days.length - 1, track = $('.ticks b'), stops = $('.stops'), buttons = $$('.stops button');
+  const tilt = [-4, 3, 0, -2, 4, -1.5], card = $('.card'), marks = $$('.marked path');
   let listTop = 0, listHeight = 1, shown = -1;
   stops.hidden = !live;
-  const toStep = i => { const c = chapter('how'); goTo(c.top + (c.height - vh) * (i + .4) / 5); };
+  const toStep = i => { const c = chapter('how'); goTo(c.top + (c.height - vh) * (i + .4) / days.length); };
   buttons.forEach((b, i) => b.addEventListener('click', () => toStep(i)));
   steps.forEach(({ el }, i) => el.addEventListener('focusin', () => { if (live && !phone && i !== shown) toStep(i); }));
-  const press = t => { stamp.style.transform = `rotate(-9deg) scale(${mix(2.4, 1, soft(t)).toFixed(3)})`; stamp.style.opacity = ramp(t, 0, .5).toFixed(3); };
+  const near = t => card.style.setProperty('--near', t.toFixed(3));
   const sketch = t => marks.forEach((m, i) => { m.style.strokeDashoffset = (1 - ramp(t, i * .5, i * .5 + .5)).toFixed(3); });
   stage('how', ({ enter, hold, leave }) => {
     if (phone) {
       list.style.setProperty('--fill', clamp((y + vh * .62 - listTop) / listHeight).toFixed(4));
       steps.forEach(({ print, top }, i) => {
         const seen = (y + vh - top) / vh, t = soft(ramp(seen, .02, .5));
+        if (!print) return near(ramp(seen, .05, .4));
         print.style.transform = `translate3d(${((1 - t) * (i % 2 ? 30 : -30)).toFixed(1)}vw,${((1 - t) * 50 - ramp(seen, .7, 1.5) * 22).toFixed(1)}px,0) rotate(${mix(i % 2 ? 14 : -14, tilt[i] * .6, t).toFixed(2)}deg)`;
-        if (i === 1) press(ramp(seen, .5, .7));
-        if (i === 3) sketch(ramp(seen, .4, .8));
+        if (i === 4) sketch(ramp(seen, .4, .8));
       });
       return;
     }
-    const s = hold * 5, now = Math.min(4, Math.floor(s + .06));
+    const s = hold * days.length, now = Math.min(ends, Math.floor(s + .06));
     steps.forEach(({ print, text, el }, i) => {
       const land = i ? soft(ramp(s, i - .28, i + .12)) : soft(ramp(enter, .35, .95));
-      print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 46 : -46)).toFixed(2)}vw,${((1 - land) * -70 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
-      print.style.opacity = ramp(land, 0, .1).toFixed(3);
-      const come = i ? ramp(s, i - .02, i + .12) : 1, go = i < 4 ? ramp(s, i + .84, i + .98) : 0;
+      if (print) print.style.transform = `translate3d(${((1 - land) * (i % 2 ? 46 : -46)).toFixed(2)}vw,${((1 - land) * -70 - leave * (i + 1) * 5).toFixed(2)}vh,0) rotate(${mix(i % 2 ? 26 : -26, tilt[i], land).toFixed(2)}deg)`;
+      if (print) print.style.opacity = ramp(land, 0, .1).toFixed(3);
+      const come = i ? ramp(s, i - .02, i + .12) : 1, go = i < ends ? ramp(s, i + .84, i + .98) : 0;
       text.style.opacity = (come * (1 - go)).toFixed(3);
       text.style.transform = `translate3d(0,${((1 - come) * 46 - go * 46).toFixed(1)}px,0)`;
       el.classList.toggle('here', i === now);
     });
-    const leg = Math.min(4, Math.floor(s + .3)), day = s < .7 ? 0 : mix(days[Math.max(0, leg - 1)], days[leg], soft(ramp(s, leg - .3, leg + .1)));
+    const leg = Math.min(ends, Math.floor(s + .3)), day = s < .7 ? 0 : mix(days[Math.max(0, leg - 1)], days[leg], soft(ramp(s, leg - .3, leg + .1)));
     track.style.transform = `scaleX(${(day / 14).toFixed(4)})`;
-    press(ramp(s, 1.32, 1.5)); sketch(ramp(s, 3.12, 3.7));
+    near(ramp(s, 1.9, 2.2)); sketch(ramp(s, 4.12, 4.7));
     if (now !== shown) { shown = now; buttons.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
   }, () => { listTop = untransformed(list); listHeight = list.offsetHeight; steps.forEach(s => { s.top = untransformed(s.el); }); });
+  // The visitor plays the approval: a click on the button, or straight on the card.
+  const stamp = $('[data-stamp]'), said = $('.stamped');
+  const press = () => {
+    const on = card.classList.toggle('approved');
+    stamp.textContent = on ? 'Lift the stamp' : 'Stamp the sample card';
+    said.textContent = on ? 'Approved. Work starts here, and refunds end here.' : '';
+  };
+  stamp.addEventListener('click', press);
+  $('.approve').addEventListener('click', () => { if (!live || phone || shown === 1 || shown === 2) press(); });
   const tip = $('.tip'), ask = $('button', tip);
   const tell = open => { ask.setAttribute('aria-expanded', String(open)); };
   ask.addEventListener('click', () => tell(ask.getAttribute('aria-expanded') !== 'true'));
@@ -323,17 +347,6 @@ if (root.classList.contains('opening')) {
     const box = $('.tickets'), middle = box.offsetWidth / 2;
     tickets.forEach(t => { t.x = middle - t.el.offsetLeft - t.el.offsetWidth / 2; t.top = untransformed(t.el); });
   });
-  const dialog = $('#checkout'), form = $('form', dialog);
-  let pay = {};
-  // One payment link per tier. An empty link opens the "Checkout opens soon" dialog instead.
-  fetch('/experience/promo-config.json').then(r => r.json()).then(c => { pay = c.stripeLinks || {}; }).catch(() => {});
-  $$('[data-tier]').forEach(b => b.addEventListener('click', () => {
-    const link = pay[b.dataset.tier];
-    if (/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(link)) return location.assign(link);
-    form.elements.tier.value = b.dataset.tier;
-    $('[data-tier-name]').textContent = b.textContent.replace('Start with ', '');
-    dialog.showModal();
-  }));
   $$('dialog').forEach(d => {
     $$('[data-shut]', d).forEach(b => b.addEventListener('click', () => d.close()));
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -342,22 +355,28 @@ if (root.classList.contains('opening')) {
 
 /* ---------- 6. the promise: one statement in the light at a time ---------- */
 {
-  const beam = $('.beam'), vows = $$('.vow').map(el => {
-    const h = $('h3', el), words = h.textContent.split(' ');
-    if (!live) return { el, words: [], rest: $('p', el) };
+  const beam = $('.beam'), lean = [2.5, -3, -2], vows = $$('.vow').map((el, i) => {
+    const h = $('h3', el), words = h.textContent.split(' '), slip = $('.slip', el);
+    if (!live) return { el, words: [] };
+    el.addEventListener('focusin', () => { const c = chapter('promise'); if (el.style.pointerEvents) goTo(c.top + (c.height - vh) * (i + .5) / 3); });
     h.setAttribute('aria-label', h.textContent);
     h.innerHTML = words.map(w => `<span aria-hidden="true">${w}</span>`).join(' ');
-    return { el, words: $$('span', h), rest: $('p', el) };
+    return { el, slip, words: $$('span', h), rest: $('p', el) };
   });
   stage('promise', ({ enter, hold, leave }) => {
     const s = hold * 3;
-    vows.forEach(({ el, words, rest }, i) => {
+    vows.forEach(({ el, slip, words, rest }, i) => {
       const come = i ? ramp(s, i - .08, i + .24) : ramp(enter, .35, .95), go = i < 2 ? soft(ramp(s, i + .78, i + .93)) : leave * .6;
       words.forEach((w, n) => {
         const t = soft(ramp(come * (words.length + 3), n, n + 3));
         w.style.opacity = t.toFixed(3); w.style.transform = `translate3d(0,${((1 - t) * 38).toFixed(1)}px,0)`;
       });
       rest.style.opacity = ramp(come, .7, 1).toFixed(3);
+      // The paper that backs the promise slides down the beam, then its lines are ticked.
+      const t = soft(ramp(come, .3, .9));
+      slip.style.transform = `translate3d(0,${((1 - t) * -70).toFixed(1)}vh,0) rotate(${(lean[i] + (1 - t) * lean[i] * 9).toFixed(2)}deg) scale(${mix(.4, 1, t).toFixed(3)})`;
+      slip.style.setProperty('--drawn', ramp(i < 2 ? s : s + leave, i + .2, i + .6).toFixed(3));
+      el.style.pointerEvents = come > .5 && go < .5 ? '' : 'none';
       el.style.opacity = (come > 0 ? 1 - go : 0).toFixed(3);
       el.style.transform = `translate3d(0,${(-go * 60).toFixed(1)}px,0) scale(${(1 + go * .16).toFixed(3)})`;
     });
@@ -379,8 +398,17 @@ if (root.classList.contains('opening')) {
   }, () => rows.forEach(r => { r.top = untransformed(r.el); }));
 }
 
-/* ---------- 8. close: one print grows into the last frame ---------- */
+/* ---------- 8. close: one print grows into the last frame, with the visitor's name on the sign ---------- */
 {
+  const sign = $('.sign'), name = $('b', sign), field = $('#sign-name'), looks = 4;
+  function fit() {
+    let size = sign.clientHeight * .56;
+    do name.style.fontSize = (size *= .94) + 'px'; while (size > 9 && (name.scrollWidth > name.clientWidth + 1 || name.offsetHeight > sign.clientHeight * .6));
+  }
+  field.addEventListener('input', () => { name.textContent = field.value.trim() || 'Your name here'; fit(); });
+  field.addEventListener('keydown', e => { if (e.key === 'Enter') field.blur(); });
+  $('[data-restyle]').addEventListener('click', () => { sign.dataset.look = (+sign.dataset.look + 1) % looks; fit(); });
+  addEventListener('resize', fit, { passive: true }); document.fonts?.ready.then(fit); fit();
   const still = $('.last-frame'), prints = $$('.contact-prints img'), copy = $('.close-copy');
   stage('close', ({ enter, hold }) => {
     const t = soft(ramp(enter, .42, .97));
@@ -389,6 +417,7 @@ if (root.classList.contains('opening')) {
       const x = [-1, 1, -1, 1][i], v = [-1, -1, 1, 1][i];
       p.style.transform = `translate3d(${(x * t * 46).toFixed(2)}vw,${(v * t * 40).toFixed(2)}vh,0) rotate(${(x * (6 + t * 22)).toFixed(2)}deg)`;
     });
+    sign.style.setProperty('--lit', ramp(enter, .55, .9).toFixed(3));
     const c = ramp(enter, .82, 1);
     copy.style.opacity = c.toFixed(3); copy.style.transform = `translate3d(0,${((1 - c) * 40 - hold * 18).toFixed(1)}px,0)`;
   });

@@ -1,6 +1,8 @@
 (function(root){
 'use strict';
 const clamp=n=>Math.max(0,Math.min(1,n)),smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
+// The camera is already moving on the first scroll gesture, and still settles softly.
+const depart=n=>{n=clamp(n);return .5*n*(2-n)+.5*smooth(n)};
 const titles=['It starts with an idea.','Tell us what you imagine.','Two visions. One direction.','Watch your world take shape.','See your vision become reality.','Now let the world experience it.'];
 // Seven shots, six chapters. Entrance and discovery share one physical set.
 const marks=[0,.18,.30,.405,.52,.675,.81,1];
@@ -18,7 +20,7 @@ function sample(value){
   const travel=cut<0?0:(p-cuts[cut])/.029;
   // Fade captions separately so the audience can follow the object through the edit.
   const wipe=cut<0?0:1-smooth((Math.abs(travel)-.16)/.84);
-  const camera=[smooth(p/.214),smooth(p/.214),local*.58+smooth(local)*.42,local*.58+smooth(local)*.42,local,1-smooth((local-.38)/.68)*.76,local*.52+smooth(local)*.48][shot];
+  const camera=[depart(p/.214),depart(p/.214),local*.58+smooth(local)*.42,local*.58+smooth(local)*.42,local,1-smooth((local-.38)/.68)*.76,local*.52+smooth(local)*.48][shot];
   return {progress:p,shot,chapterIndex,chapter:titles[chapterIndex],local,room,camera,cut,travel,wipe,
     door:shot===2?smooth((local-.245)/.27):1,
     reveal:smooth((p-.892)/.072)};
