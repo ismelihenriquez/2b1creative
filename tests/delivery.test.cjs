@@ -60,3 +60,43 @@ test('retry is identical, ambiguous attempts stop before provider key expiry',as
   for(const v of old.db.values())v.at=1;
   assert.equal(await old.run(),409);assert.equal(old.sent.length,1);
 });
+
+test('welcome verifies signed paid sessions, ignores other events and deduplicates independently of briefs',async()=>{
+  const {purchase}=await import('../netlify/functions/purchase-welcome.mjs');
+  const {tiers}=await import('../netlify/lib/payment.mjs');
+  const {webhooks}=require('stripe');
+  for(const [tier,[payment_link,amount_total]] of Object.entries(tiers)){
+    const s=sample(), out=[],secret='whsec_synthetic';
+    Object.assign(s.payment,{payment_link,amount_total,object:'checkout.session'});
+    const store={get:k=>s.db.get(k),setJSON(k,v){if(s.db.has(k))return {modified:false};s.db.set(k,v);return {modified:true}}};
+    async function run(type='checkout.session.completed',key=secret,changes={}){
+      const payload=JSON.stringify({type,livemode:true,data:{object:{...s.payment,...changes}}});
+      const signature=webhooks.generateTestHeaderString({payload,secret:key});
+      const req=new Request('https://example.invalid/',{method:'POST',headers:{'stripe-signature':signature},body:payload});
+      return (await purchase(req,s.env,async(url,opts)=>{
+        if(url.startsWith('https://api.stripe.com/'))return Response.json(s.payment);
+        assert.equal(url,'https://api.resend.com/emails');
+        out.push(JSON.parse(opts.body));return Response.json({id:'test'});
+      },()=>store)).status;
+    }
+    assert.equal(await run(),404);
+    Object.assign(s.env,{WELCOME_DELIVERY:'enabled',STRIPE_WELCOME_WEBHOOK_SECRET:secret});
+    assert.equal(await run(undefined,'fake'),400);
+    assert.equal(await run('payment_intent.succeeded'),200);
+    assert.equal(await run(undefined,secret,{payment_status:'unpaid'}),200);
+    assert.equal(await run(undefined,secret,{payment_link:'unrelated'}),200);
+    s.payment.payment_intent.latest_charge.refunded=true;
+    assert.equal(await run(),422);
+    s.payment.payment_intent.latest_charge.refunded=false;
+    assert.equal(out.length,0);
+    assert.equal(await run(),200);
+    assert.equal(await run('checkout.session.async_payment_succeeded'),200);
+    assert.equal(out.length,1);
+    assert.deepEqual(out[0].to,['owner@example.invalid']);
+    assert.ok(out[0].html.includes('onboarding/?package='+tier));
+    assert.match(out[0].text,/January 4, 2027/);
+    assert.doesNotMatch(out[0].html,/calendly|✦/i);
+    assert.equal(out[0].reply_to,'hello@2b1creative.com');
+    if(tier==='experience')assert.equal(await s.run(),200);
+  }
+});
