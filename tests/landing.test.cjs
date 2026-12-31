@@ -57,7 +57,7 @@ test('BAR 6: nothing on the page is false', () => {
   const exhibits = [...main.matchAll(/<article class="exhibit" id="exhibit-([\w-]+)"[\s\S]*?<\/article>/g)].map(([body, name]) => [name, body]);
   assert.deepEqual(exhibits.map(([name, body]) => [name, ...body.match(/<b class="tell">([^<]+)<[\s\S]*?class="button small"[^>]*>([^<]+)</).slice(1).map(copy => copy.trim())]), [
     ['mazerance', 'Live site', 'Open the live site'], ['sigma-os', 'Recording', 'Watch the recording'],
-    ['dataquant', 'Recording', 'Watch the recording'], ['solana', 'Concept', 'See the concept']]);
+    ['dataquant', 'Recording', 'Watch the recording'], ['boogerdesk', 'Live site', 'Open the live site']]);
   // The day-by-day plan is the Scene plan, and its card is approved on Day 4, not before.
   assert.match(chapter('how').body, /<p class="plan"><b>Scene<\/b>/);
   const days = Object.fromEntries([...chapter('how').body.matchAll(/<li class="step" data-day="(\d+)">([\s\S]*?)<\/li>/g)].map(match => match.slice(1)));
@@ -66,7 +66,7 @@ test('BAR 6: nothing on the page is false', () => {
   assert.equal(text(days[3]).match(/approved/gi).length, 1, 'the only "Approved" on Day 3 is the stamp');
   assert.match(text(days[4]), /You approve it in writing\./);
   // Only the sites we built carry a live link or a recording.
-  assert.deepEqual([...main.matchAll(/data-watch="([^"]+)"/g)].map(match => match[1]), ['mazerance', 'sigma-os', 'dataquant']);
+  assert.deepEqual([...main.matchAll(/data-watch="([^"]+)"/g)].map(match => match[1]), ['mazerance', 'sigma-os', 'dataquant', 'boogerdesk']);
 });
 
 test('the stamp shows only after the Day 4 button is pressed, and Day 3 lifts it', () => {
@@ -132,7 +132,7 @@ test('reduced motion is a real CSS rule, and a preview is paused, never thrown a
   assert.doesNotMatch(read('experience/landing.js'), /removeAttribute\('src'\)|\.src = ''|\.load\(\)/);
   // Chrome cuts off a paused download that does not fit its buffer, so the previews stay small.
   const previews = [...main.matchAll(/data-media="([^"]+)"/g)].map(match => `experience/media/${match[1]}-preview.mp4`);
-  assert.equal(previews.length, 3);
+  assert.equal(previews.length, 4);
   for (const file of previews) assert.ok(fs.statSync(path.join(root, file)).size < 2.5e6, file);
 });
 

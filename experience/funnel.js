@@ -86,7 +86,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !b
 document.addEventListener('click', e => {
   const hit = s => e.target.closest(s), category = () => e.target.closest('.exhibit').dataset.category;
   if (hit('[data-watch]')) track('showroom_open', { category: category(), view: 'recording' });
-  else if (hit('[data-concept]')) track('showroom_open', { category: category(), view: 'concept' });
   else if (hit('.exhibit a')) track('live_site_open', { category: category() });
 });
 $$('.folds details').forEach((row, i) => row.addEventListener('toggle', () => { if (row.open) track('faq_open', { question: i + 1 }); }));

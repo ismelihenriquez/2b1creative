@@ -1,0 +1,31 @@
+# The Experience · private email delivery
+
+## What happens
+
+Netlify Forms retains the original. Keep the existing form submission email notification for experience-onboarding going to hello@2b1creative.com. It contains contact details, reported tier, review flags and the project-brief JSON. Leave the waitlist separate. The native notification is the team's single alert. Treat the contents as untrusted. If missing, check Forms and Spam.
+
+A human checks the brief before starting delivery. A private function independently checks Stripe and Netlify, then sends the customer a branded copy through Resend. Scheduling is still manual. There is no automatic send on an unverified form submission, no marketing enrollment and no public calendar link. Keep using the manual procedure below while disabled.
+
+## Set up after approval
+
+1. In [Resend Domains](https://resend.com/domains) add updates.2b1creative.com for sending only. Leave receiving off. Turn off open and click tracking. Use 2B1 Creative <briefs@updates.2b1creative.com> and reply to hello@2b1creative.com. In [API Keys](https://resend.com/api-keys) create a sending-only key limited to this domain. Stay within free allowances.
+2. In authoritative DNS for 2b1creative.com copy every sending record shown by Resend, including its exact host, type, priority and target. Use automatic TTL and DNS-only mode. With relative hostnames remove only the final .2b1creative.com suffix. For CNAME-based verification use the displayed CNAME rows. If the dashboard instead gives TXT/MX, use its DKIM TXT (typically resend._domainkey.updates with the supplied public key), SPF TXT at send.updates (typically v=spf1 include:amazonses.com ~all) and MX at send.updates (typically priority 10, feedback-smtp.<region>.amazonses.com). Follow the actual dashboard if different. Do not combine the two sets. Do not replace root MX, SPF, DMARC or Google Workspace records. Check the current DMARC policy before making any optional changes. Select Verify DNS records and wait for Verified. Values depend on the new domain and are not knowable until created. [Verification guide](https://resend.com/docs/knowledge-base/what-if-my-domain-is-not-verifying).
+3. In [Netlify](https://app.netlify.com/projects/2b1creative) → Project configuration → Environment variables create the following in **Production only**, Functions scope where available. Mark credentials secret. Never paste secrets into Git, chat, scripts or client code. If adequately restricted credentials or scope are unavailable on the free plan, keep delivery disabled and use manual handling.
+   - RESEND_API_KEY — restricted sending key above.
+   - BRIEF_OPERATOR_KEY — unique password-manager generated random value of at least 32 bytes, stored separately for authorized reviewers.
+   - BRIEF_NETLIFY_TOKEN — Netlify API token for a dedicated least-privileged account able to read the form submission via GET /api/v1/submissions/{id}. Use an expiry and rotate. A personal token may grant broader access than Forms. Do not use an unrestricted owner credential.
+   - BRIEF_STRIPE_KEY — restricted live key from the same Stripe account, read only for Checkout Sessions, Payment Intents and Charges including expanded latest_charge. No write permissions.
+   - BRIEF_DELIVERY — disabled initially. Set to enabled only after authorization and redeploy the approved release. No tokens in preview contexts. The handler requires the current published production deploy.
+4. Run npm ci --ignore-scripts and node --test tests/*.test.cjs locally. The test suite mocks all providers. Confirm the on-site form notification is enabled and the verified sender can reach a controlled test inbox with synthetic data before enabling. Check Resend Emails for Delivered, not just Accepted. Never charge a card for testing. Preview requests must return 404. No paid service upgrade is required by the code.
+
+## Approve one delivery
+
+- Review the original submission in Netlify, checking the complete brief, package, consent, contacts, internal flags and duplicate entries. Use the 24-character Netlify record ID, not the customer-facing reference. Match the buyer and project to the actual one-time Stripe payment. In Stripe find the corresponding checkout.session.completed event and copy data.object.id (cs_live_…), not the payment link or Payment Intent ID. Treat both IDs as private.
+- From the repo run **pwsh -File tools/approve-brief.ps1**. Enter the two IDs, confirm SEND, then enter the hidden key. The fixed destination is the verified Stripe email only. There is no CC/BCC. Mismatches, incomplete payments, non-USD totals, refunds and disputes require review. Never change the reported tier or redirect a copy to make a mismatch pass.
+- Check delivery in Resend → Emails. Record the sent status and reference privately. Send the separate private mandatory call invitation only to the verified buyer. Never add contacts to a marketing list.
+
+## Failures and manual resend
+
+The original brief stays in Netlify even during an outage. First check Stripe, Netlify Forms and Resend Emails. For a timeout or rejected send, fix the cause, then rerun the same command with identical IDs within 23 hours, unchanged content and original credentials. Netlify Blobs stores only claim hashes, timestamps and receipt IDs. Resend reuses the submission key for [24 hours](https://resend.com/docs/dashboard/emails/idempotency-keys). An accepted message is never automatically sent again. Do not delete claims. If status is uncertain, stop and reconcile with Resend. No background retries or bounce tracking are enabled.
+
+After the retry window, a confirmed bounce, a verified buyer's explicit resend request, or while disabled, use a manual copy. Confirm the address and payment again. Check the agency Sent folder, any competing submission and provider logs. Recreate the formatted answers from the saved brief, omit internal notes, include package, start-based estimate and mandatory private call instructions, and send once from hello@2b1creative.com to the verified checkout email only. Mark the manual delivery in the private project ledger so no operator triggers another copy. Never send customer data to a new address without resolving the identity change first.
