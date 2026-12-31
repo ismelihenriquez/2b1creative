@@ -20,13 +20,47 @@
   function event(name) {
     if (active) try { window.clarity('event',name); } catch {}
   }
+  // Only fixed campaign vocabulary can reach Clarity, even inside a valid UTM.
+  function campaign() {
+    if (location.hash && !/^#(close|gap|hero|how|machine|main|offer|offers|promise|proof|questionnaire|questions|services|showroom|top)$/.test(location.hash)) return;
+    if (document.referrer) {
+      const r=new URL(document.referrer);
+      if (r.search || r.hash || r.username || r.password || /(^|\.)stripe\.com$/i.test(r.hostname) ||
+          (r.pathname!=='/' && (r.origin!==location.origin || !/^\/(about(\.html)?|work|experience(\/terms)?)\/?$/.test(r.pathname)))) return;
+    }
+    const labels={
+      utm_source:['instagram','facebook','newsletter','email','google','bing','microsoft','meta','ig','fb'],
+      utm_medium:['social','paid_social','email','cpc','ppc','organic','paid','display'],
+      utm_campaign:['experience_eoy26','experience','year_end_sale'],
+      utm_content:['bio','story4','tour','deadline','story','stories','feed','post','reel','launch','reminder','last_call'],
+      utm_term:['interactive websites','web design']
+    };
+    const tags=new Map();
+    const params=new URLSearchParams(location.search);
+    for(const [key,value] of params) {
+      if(['fbclid','gclid','msclkid'].includes(key)) {
+        tags.set('ad_platform',({fbclid:'meta',gclid:'google',msclkid:'microsoft'})[key]);
+      } else if(Object.hasOwn(labels,key)) {
+        const match=labels[key].find(label=>label===value.toLowerCase());
+        tags.set(key,match || 'other');
+      } else return; // Leave unknown URLs intact for the site and skip recording.
+    }
+    if(location.search) {
+      history.replaceState(history.state,'',location.pathname+(location.hash||''));
+      if(location.search) return;
+    }
+    return tags;
+  }
   function start() {
-    if (!live || active || blocked || location.search ||
-        (location.hash && !/^#[a-z][a-z-]{0,30}$/i.test(location.hash)) ||
-        /onboarding|confirmed|thank-you|stripe\.com|cs_(live|test)_/i.test(document.referrer)) return;
+    if (!live || active || blocked) return;
+    let tags;
+    try { tags=campaign(); } catch { return; }
+    if(!tags) return;
     window.clarity=function(){ (window.clarity.q ||= []).push(arguments); };
     window.clarity('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
+    for(const [key,value] of tags) window.clarity('set',key,value);
     const tag=document.createElement('script');
+    tag.referrerPolicy='no-referrer';
     tag.async=true; tag.src='https://www.clarity.ms/tag/101rwm3vojc';
     document.head.append(tag);
     active=true;
