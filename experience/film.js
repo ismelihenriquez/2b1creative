@@ -157,19 +157,12 @@ const board=print(studio,1.21,.68,.8,1.4,-.4,(c,w,h)=>{
   c.fillStyle='#f5eddc';c.fillRect(0,0,w,h);
   c.fillStyle=C.ink;c.font='bold 20px Arial';c.fillText('2B1    /    ART DIRECTION',30,45);
   c.fillRect(601,0,423,h);c.fillStyle='#f7f4e9';c.font='18px Arial';c.fillText('●   Discovery call',639,39);
-  c.fillStyle='#244b3a';c.fillRect(25,78,283,343);
-  c.fillStyle='#f6d998';c.beginPath();c.arc(166,202,92,0,Math.PI*2);c.fill();
-  c.fillStyle='#e29a6f';c.fillRect(25,216,283,205);
-  c.fillStyle='#244b3a';
-  for(let i=0;i<9;i++){
-    c.beginPath();c.ellipse(67+i*16,264-i*17,56,9,-1.3+i*.14,0,Math.PI*2);c.fill()
-  }
-  c.fillStyle='#fff7e7';c.font='italic 64px Georgia';c.fillText('Solana',65,380);
-  c.fillStyle='#bd7c56';c.fillRect(323,78,248,155);c.fillStyle='#f4ca9c';
-  for(let i=0;i<9;i++){c.beginPath();c.arc(447,218,25+11*i,Math.PI,2*Math.PI);c.lineWidth=4;c.strokeStyle='#f1cda4';c.stroke()}
-  c.fillStyle='#dbceac';c.fillRect(323,248,248,173);c.fillStyle='#26493a';c.font='italic 116px Georgia';c.fillText('Aa',377,367);
-  for(let i=0;i<5;i++){c.fillStyle=['#244b3a','#83a187','#f6d998','#e29a6f','#ac664d'][i];c.fillRect(25+i*111,445,104,73)}
-  c.font='bold 17px Arial';c.fillStyle=C.ink;c.fillText('BOTANICAL    /    WARM    /    TACTILE',25,552);
+  c.fillStyle='#191320';c.fillRect(25,78,548,343);
+  c.fillStyle='#fff7e7';c.font='bold 77px Arial';c.fillText('Nobody’s',52,192);c.fillText('working.',52,265);
+  c.fillStyle='#af9bff';c.font='italic 50px Georgia';c.fillText('Booger Desk',52,370);
+  c.fillStyle='#ff422a';c.beginPath();c.arc(491,317,51,0,Math.PI*2);c.fill();
+  for(let i=0;i<5;i++){c.fillStyle=['#191320','#9384e4','#f6d998','#e29a6f','#f43b24'][i];c.fillRect(25+i*111,445,104,73)}
+  c.font='bold 17px Arial';c.fillStyle=C.ink;c.fillText('PLAYFUL    /    WITTY    /    BOLD',25,552);
   for(let i=0;i<3;i++){c.fillStyle=i===2?'#ef7159':'#374442';c.beginPath();c.arc(750+62*i,543,23,0,Math.PI*2);c.fill()}
   c.strokeStyle='white';c.lineWidth=4;c.beginPath();c.roundRect(745,530,10,17,5);c.moveTo(740,543);c.arc(750,543,10,Math.PI,0,true);c.stroke();
   c.strokeRect(800,537,17,13);c.beginPath();c.arc(874,550,13,3.8,5.65);c.stroke();
@@ -178,8 +171,8 @@ const call=mesh(studio,new T.PlaneGeometry(.43,.54),new T.MeshBasicMaterial({map
 box(studio,.085,.04,.05,.8,1.80,-.43,M.ink,.012);mesh(studio,new T.CircleGeometry(.008,16),mat('#222d35'),.8,1.801,-.398);
 box(studio,.052,.41,.055,-.23,1.035,-.42,M.ink);box(studio,.3,.02,.19,-.23,.851,-.34,M.ink);
 const second=box(studio,.72,.63,.04,-.28,1.38,-.34,M.ink,.02);second.rotation.y=.18;
-const brief=print(studio,.66,.56,-.275,1.38,-.309,(c,w,h)=>{c.fillStyle='#f4f0e6';c.fillRect(0,0,w,h);c.fillStyle=C.ink;c.font='bold 70px Arial';c.fillText('THE BRIEF',65,130);c.font='italic 81px Georgia';c.fillText('Solana',65,248);c.fillStyle='#275645';c.fillRect(65,300,880,8);
-  c.font='43px Arial';['A botanical identity','Sun-washed colours','An editorial storefront'].forEach((t,i)=>c.fillText(t,65,421+i*110));c.strokeStyle='#a5a198';for(let i=0;i<10;i++){c.beginPath();c.moveTo(65,800+i*40);c.lineTo(900,800+i*40);c.stroke()}});brief.rotation.y=.18;
+const brief=print(studio,.66,.56,-.275,1.38,-.309,(c,w,h)=>{c.fillStyle='#f4f0e6';c.fillRect(0,0,w,h);c.fillStyle=C.ink;c.font='bold 70px Arial';c.fillText('THE BRIEF',65,130);c.font='italic 81px Georgia';c.fillText('Booger Desk',65,248);c.fillStyle='#275645';c.fillRect(65,300,880,8);
+  c.font='43px Arial';['Two unlikely coworkers','Tomato red and lilac','A story under the desk'].forEach((t,i)=>c.fillText(t,65,421+i*110));c.strokeStyle='#a5a198';for(let i=0;i<10;i++){c.beginPath();c.moveTo(65,800+i*40);c.lineTo(900,800+i*40);c.stroke()}});brief.rotation.y=.18;
 notebook(studio,1.5,.19);mug(studio,.046,.2);
 contact(studio,.8,.205,.86,.26,.8385);contact(studio,1.5,.19,.45,.45,.839);
 const halo=mat('#ffdb97');halo.emissive.set('#ffaf50');halo.emissiveIntensity=3;
@@ -301,7 +294,7 @@ function draw({shot,local,progress,camera:p,door,animationTime:time,still}){
       const plane=making?vec(-.92,1.399,-.312):vec(1,.9826,.05972);
       const normal=making?vec(0,0,1):vec(0,.129634,.99156);
       // Keep the same region of the design in frame on both screens. On narrow
-      // phones follow the bottle at x=792 of 1024 instead of cropping into blank space.
+      // phones follow the prototype at x=792 of 1024 instead of cropping into blank space.
       const screenWidth=making?1.17:.414;
       const offset=Math.min(1-Math.min(1,camera.aspect/1.65),.54);
       plane.x+=screenWidth*.5*offset*smooth(1.35-camera.aspect,0,.55);

@@ -30,19 +30,24 @@ export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,c
   for(let i=0;i<17;i++)box(bay,.03,2.8,.04,-2.68+i*.178,1.49,-1.24,i%6===0?strip:black,.004);
   const glow=new T.PointLight('#5fd4ff',2.9,3,2);glow.position.set(-1.54,1.84,.42);bay.add(glow);
   const key=new T.PointLight('#ffab74',2,2.5,2);key.position.set(-2.22,1.55,-.126);bay.add(key);
-  // A shaped serum bottle with a stepped shoulder, collar, pipette and printed label.
+  // A miniature workstation, built up from the wireframe.
   const model=new T.Group(),draft=new T.Group();bay.add(model,draft);
-  const profile=[[0,0],[.082,0],[.09,.006],[.092,.02],[.092,.24],[.087,.255],[.069,.269],[.043,.279],[.04,.3],[0,.3]];
-  mesh(model,new T.LatheGeometry(profile.map(a=>new T.Vector2(...a)),48),jade,0,0,0);
-  cylinder(model,.047,.047,.052,0,.319,0,gold);
-  cylinder(model,.031,.031,.086,0,.382,0,black);
-  mesh(model,new T.SphereGeometry(.031,24,16),black,0,.425,0);
-  const label=print(model,.15,.157,0,.14,.092,(c,w,h)=>{
-    c.fillStyle='#efe2c1';c.fillRect(0,0,w,h);c.fillStyle='#164336';c.textAlign='center';
-    c.font='italic 314px Georgia';c.fillText('Solana',w/2,460);
-    c.font='54px Arial';c.fillText('B O T A N I C A L S',w/2,610);c.fillText('01     /     SERUM',w/2,932)
+  const violet=mat('#a698fa'),coral=mat('#f44328');
+  box(model,.34,.026,.19,0,.013,0,black,.012);
+  box(model,.062,.14,.05,0,.083,0,violet,.009);
+  box(model,.42,.284,.105,0,.265,0,violet,.026);
+  box(model,.386,.232,.022,0,.275,.054,black,.01);
+  box(model,.045,.009,.01,.154,.139,.054,coral,.004);
+  const label=print(model,.364,.19,0,.275,.066,(c,w,h)=>{
+    c.fillStyle='#191320';c.fillRect(0,0,w,h)
   });
-  label.geometry.dispose();label.geometry=new T.CylinderGeometry(.093,.093,.155,40,1,true,-1.016,2.032);label.position.z=0;
+  const art=new Image();
+  art.onload=()=>{
+    const map=label.material.map;
+    map.image.getContext('2d').drawImage(art,0,0,map.image.width,map.image.height);
+    map.needsUpdate=true;last='';
+  };
+  art.src='/experience/media/boogerdesk-desktop.jpg';
   for(const item of model.children)if(item!==label){
     const edge=new T.LineSegments(new T.WireframeGeometry(item.geometry),new T.LineBasicMaterial({color:'#85eef5',transparent:true}));
     edge.position.copy(item.position);draft.add(edge)
@@ -54,7 +59,7 @@ export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,c
   const lightRing=mesh(bay,new T.TorusGeometry(.306,.005,12,80),strip,-1.794,1.145,-.114);
   const c=monitor.material.map.image.getContext('2d');
   const handoff=display.material.map.image.getContext('2d');
-  const palette=['#244b3a','#83a187','#f6d998','#e29a6f','#ac664d'];
+  const palette=['#191320','#9384e4','#f6d998','#e29a6f','#f43b24'];
   const cards=[];
   for(let i=0;i<5;i++){
     const o=box(home,.069,.089,.002,1,.98,.127,mat(palette[i]),.0006);
@@ -73,11 +78,11 @@ export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,c
     const lined=mode===4&&t<.46;
     rect(lined?'#192c36':cream,0,0,1024,h);
     rect(vision?C.blue:green,0,0,1024,76);
-    type(vision?'2B1    /    THE EXPERIENCE':making?'SOLANA    /    DESIGN STUDIO':'SOLANA    /    PRIVATE PREVIEW',39,49,'bold 26px Arial',cream);
+    type(vision?'2B1    /    THE EXPERIENCE':making?'BOOGER DESK    /    DESIGN STUDIO':'BOOGER DESK    /    PRIVATE PREVIEW',39,49,'bold 26px Arial',cream);
     if(vision){
       const form=mode===1&&t>.19;
-      type(form?'Meet Solana.':'Be an experience.',48,206,'italic 93px Georgia',green);
-      type(form?'Botanical skincare    /    A warmer storefront':'Interactive websites     •     $1,500',51,270,'32px Arial',green);
+      type(form?'Meet Booger Desk.':'Be an experience.',48,206,'italic 93px Georgia',green);
+      type(form?'Marketing software    /    A playful office story':'Interactive websites from $1,500',51,270,'32px Arial',green);
       for(let j=0;j<5;j++){
         rect(palette[j],50+185*j,323,170,127);
         if(form&&j<Math.floor(t*10))type('✓',111+185*j,412,'bold 60px Arial',j<2?cream:green)
@@ -88,23 +93,23 @@ export function designSequence({studio,home,board,call,display,vec,mat,M,C,box,c
       rect(lined?'#2b424c':warm?'#f6d5ab':'#d8e1c1',0,76,1024,h-76);
       const ink=lined?'#b6eee8':green;
       if(lined)for(let x=0;x<1024;x+=48)rect('#426166',x,76,1,h);
-      type('Solana',47,245,'italic 139px Georgia',ink);type('A ritual in every drop.',52,310,'33px Arial',ink);
-      rect(ink,51,355,282,64);type('Explore the serum',77,397,'bold 25px Arial',lined?green:cream);
-      // Matching artwork travels from the designer’s display to the private preview.
-      ctx.save();
-      if(!making){
-        const resize=smooth(t,.45,.575)*.12;
-        ctx.translate(790,285);ctx.scale(1+resize,1+resize);ctx.translate(-790,-285);
+      if(lined||!art.naturalWidth){
+        type('Booger Desk',47,240,'bold 80px Arial',ink);
+        type('Nobody’s working.',52,310,'34px Arial',ink);
+        ctx.strokeStyle=ink;ctx.lineWidth=4;
+        for(const x of [668,855]){
+          ctx.strokeRect(x-85,173,170,200);
+          ctx.beginPath();ctx.arc(x,262,65,0,2*Math.PI);ctx.stroke();
+        }
+      }else{
+        ctx.save();
+        ctx.filter=warm?'none':'grayscale(55%)';
+        const zoom=making?0:smooth(t,.45,.575)*.12;
+        ctx.drawImage(art,-790*zoom,76-210*zoom,1024*(1+zoom),530*(1+zoom));
+        ctx.restore();
       }
-      ctx.fillStyle=lined?'#3a6275':peach;ctx.beginPath();ctx.arc(792,289,190,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle=ink;ctx.lineWidth=4;
-      for(const [x,y,w,d,col] of [[728,207,131,201,green],[761,161,65,50,'#ba873a'],[775,112,37,50,'#242221'],[729,263,128,95,cream]]){
-        if(lined)ctx.strokeRect(x,y,w,d);else{ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,d,11);ctx.fill()}
-      }
-      if(!lined)type('Solana',741,321,'italic 37px Georgia',green);
-      ctx.restore();
       if(!making){
-        const stage=t<.18?'Your preview is ready':t<.39?'01   /   Warmer tones, please':t<.56?'02   /   Bring the product closer':'Approved   ✓';
+        const stage=t<.18?'Your preview is ready':t<.39?'01   /   More colour, please':t<.56?'02   /   Bring the crew closer':'Approved   ✓';
         rect(done?green:'#ffffff',25,h-106,952,83);type(stage,48,h-49,'bold 38px Arial',done?cream:green);
       }
     }

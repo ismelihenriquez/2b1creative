@@ -208,13 +208,13 @@ if (root.classList.contains('opening')) {
     if (rolling && (!near || rolling.show !== shows[current])) cut();
     if (near && !rolling && !timer && !saver) timer = setTimeout(() => { timer = 0; if (near && !rolling) roll(shows[current]); }, 420);
   });
-  // The full recording, on a computer or a phone, or the concept at full size. One at a time, only when asked.
-  const viewer = $('#viewer'), slot = $('.reel-slot'), sizes = $$('[data-size]'), sample = $('.sample'), home = sample.parentNode;
+  // The full recording, on a computer or a phone. One at a time, only when asked.
+  const viewer = $('#viewer'), slot = $('.reel-slot'), sizes = $$('[data-size]');
   let slug = '';
-  const empty = () => { $('video', slot)?.pause(); if (slot.contains(sample)) home.append(sample); slot.replaceChildren(); };
+  const empty = () => { $('video', slot)?.pause(); slot.replaceChildren(); };
   function open(button) {
     cut(); empty(); $('#viewer-name').textContent = button.dataset.name;
-    sizes[0].parentNode.hidden = 'concept' in button.dataset; viewer.showModal();
+    viewer.showModal();
   }
   function show(size) {
     empty();
@@ -224,25 +224,9 @@ if (root.classList.contains('opening')) {
     slot.dataset.size = size; slot.append(film); if (live) film.play().catch(() => {});
   }
   $$('[data-watch]').forEach(b => b.addEventListener('click', () => { slug = b.dataset.watch; open(b); show(phone ? 'mobile' : 'desktop'); }));
-  $('[data-concept]').addEventListener('click', e => { open(e.currentTarget); slot.dataset.size = 'concept'; slot.append(sample); });
   sizes.forEach(b => b.addEventListener('click', () => show(b.dataset.size)));
   viewer.addEventListener('close', () => { empty(); measure(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cut(); else wake(); });
-  // Solana, the concept: a small working site.
-  const light = $('.sun-shift', sample);
-  light.addEventListener('click', () => {
-    const dusk = sample.classList.toggle('dusk');
-    light.setAttribute('aria-pressed', String(dusk));
-    $('span', light).textContent = dusk ? '☾' : '☼';
-    $('b', light).textContent = dusk ? 'Try dawn' : 'Try dusk';
-    $('[data-view="home"] strong', sample).innerHTML = dusk ? 'Moonlight<br>in a <i>drop.</i>' : 'Sunlight<br>in a <i>drop.</i>';
-  });
-  const pages = $$('button[data-page]', sample);
-  pages.forEach(b => b.addEventListener('click', () => {
-    sample.dataset.page = b.dataset.page;
-    pages.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    $$('[data-view]', sample).forEach(v => { v.hidden = v.dataset.view !== b.dataset.page; });
-  }));
 }
 
 /* ---------- 3. the gap: the scroll distance is the money, to scale ---------- */

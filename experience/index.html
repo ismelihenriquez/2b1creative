@@ -22,7 +22,7 @@
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('live');
   if (document.documentElement.classList.contains('live') && !location.hash) document.documentElement.classList.add('opening');
 </script>
-<noscript><style>.reel,.nav-menu,.kinds,.try,[data-watch],[data-concept],[data-tier],[data-soon],[data-stamp]{display:none!important}</style></noscript>
+<noscript><style>.reel,.nav-menu,.kinds,.try,[data-watch],[data-tier],[data-soon],[data-stamp]{display:none!important}</style></noscript>
 <script defer src="/experience/cinematic-path.js"></script>
 <script defer src="/experience/landing.js"></script>
 <script defer src="/experience/packages.js"></script>
@@ -50,7 +50,7 @@
 <section id="hero" class="chapter hero" data-tone="dark" data-enter="curtain" data-scroll="film" aria-labelledby="hero-title">
 <div class="stage">
     <picture class="hero-still"><source media="(max-width: 760px)" srcset="/experience/media/hero-first-phone.webp" width="780" height="1688"><img src="/experience/media/hero-first.webp" width="1600" height="1000" alt="A business owner works on an idea at a sunlit kitchen counter." fetchpriority="high"></picture>
-    <canvas id="studio-canvas" data-poster="/experience/media/mazerance-desktop.jpg" aria-hidden="true"></canvas>
+    <canvas id="studio-canvas" data-poster="/experience/media/boogerdesk-desktop.jpg" aria-hidden="true"></canvas>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-copy" data-moves>
       <p class="launch" data-spots="hero">Year-end offer · 10 initial spots · Ends Dec 31, 2026 at 11:59 pm ET or at sellout</p>
@@ -66,7 +66,7 @@
 
 <section id="showroom" class="chapter showroom" data-tone="dark" data-enter="dolly" data-scroll="walk" aria-labelledby="showroom-title">
 <div class="stage">
-    <header class="showroom-head"><h2 id="showroom-title">Sites we built. <em>Step inside.</em></h2><p>One is live, two are recordings, and one is a concept we made up.</p></header>
+    <header class="showroom-head"><h2 id="showroom-title">Sites we built. <em>Step inside.</em></h2><p>Watch all four projects on desktop or mobile. Explore two of them live.</p></header>
     <div class="room">
       <article class="exhibit" id="exhibit-mazerance" data-media="mazerance" data-category="games" data-moves>
         <div class="set">
@@ -89,32 +89,15 @@
         </div>
         <div class="placard"><p class="kind">Data storage <b class="tell">Recording</b></p><h3>DataQuant</h3><p>A stack of files comes apart as you scroll.</p><p class="acts"><button type="button" class="button small" data-watch="dataquant" data-name="DataQuant">Watch the recording</button><button type="button" class="link roll" data-roll hidden>Pause</button></p></div>
       </article>
-      <article class="exhibit" id="exhibit-solana" data-category="skincare">
-        <div class="set"><div class="sample" data-page="home" role="group" aria-label="Solana concept website">
-          <div class="sample-nav"><span aria-hidden="true">Solana</span><button type="button" data-page="home" aria-pressed="true">Home</button><button type="button" data-page="about" aria-pressed="false">About</button><button type="button" data-page="ritual" aria-pressed="false">Ritual</button><button type="button" data-page="contact" aria-pressed="false">Contact</button></div>
-          <div class="sample-hero">
-            <svg class="garden" viewBox="0 0 300 300" aria-hidden="true">
-              <g fill="currentColor"><ellipse cx="150" cy="86" rx="21" ry="69" transform="rotate(0 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="73" transform="rotate(24 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="77" transform="rotate(48 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="69" transform="rotate(72 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="73" transform="rotate(96 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="77" transform="rotate(120 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="69" transform="rotate(144 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="73" transform="rotate(168 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="77" transform="rotate(192 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="69" transform="rotate(216 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="73" transform="rotate(240 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="77" transform="rotate(264 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="69" transform="rotate(288 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="73" transform="rotate(312 150 150)"/><ellipse cx="150" cy="86" rx="21" ry="77" transform="rotate(336 150 150)"/></g>
-              <circle cx="150" cy="150" r="67" fill="#ffb938"/>
-            </svg>
-            <div class="sample-content" aria-live="polite">
-              <div data-view="home"><small>Botanical skincare</small><strong>Sunlight<br>in a <i>drop.</i></strong></div>
-              <div data-view="about" hidden><small>About Solana</small><strong>Kitchen <i>roots.</i></strong><p>Our first little bottle began with a windowsill garden and a notebook full of recipes.</p></div>
-              <div data-view="ritual" hidden><small>The daily ritual</small><strong>Two <i>drops.</i></strong><p>Warm them in your palms. Press gently into clean skin. Take one slow breath.</p></div>
-              <div data-view="contact" hidden><small>Notes from you</small><strong>Say <i>hello.</i></strong><p>hello@solana.example</p></div>
-            </div>
-            <svg class="sprig" aria-hidden="true" viewBox="0 0 300 300" fill="currentColor">
-              <path fill="none" stroke="currentColor" stroke-width="4" d="M288 310Q220 194 29 98"/>
-              <path d="M95 136Q44 134 5 57Q89 76 95 136M136 160Q98 107 132 26Q166 116 136 160M193 199Q163 132 224 58Q227 155 193 199M248 253Q233 192 296 149Q296 213 248 253M132 158Q56 141 2 197Q88 205 132 158M184 196Q125 188 61 264Q164 251 184 196M234 239Q175 227 131 302Q216 279 234 239"/>
-            </svg>
-            <img src="/experience/media/solana.svg" width="300" height="540" alt="Solana serum in a green glass dropper bottle" loading="lazy">
-            <button type="button" class="sun-shift" aria-pressed="false" aria-label="Evening ritual"><span aria-hidden="true">☼</span> <b>Try dusk</b></button>
-          </div>
-        </div></div>
-        <div class="placard"><p class="kind">Skincare <b class="tell">Concept</b></p><h3>Solana</h3><p>Our skincare concept. Switch the light from morning to dusk.</p><p class="acts"><button type="button" class="button small" data-concept="solana" data-name="Solana">See the concept</button></p></div>
+      <article class="exhibit" id="exhibit-boogerdesk" data-media="boogerdesk" data-category="marketing">
+        <div class="set">
+          <div class="screen"><img src="/experience/media/boogerdesk-desktop.jpg" width="1280" height="662" alt="The Booger Desk site on a computer." loading="lazy" decoding="async"></div>
+          <div class="handset"><img src="/experience/media/boogerdesk-mobile.jpg" width="540" height="1138" alt="The Booger Desk site on a phone." loading="lazy" decoding="async"></div>
+        </div>
+        <div class="placard"><p class="kind">Marketing <b class="tell">Live site</b></p><h3>Booger Desk</h3><p>A café needs a campaign. Follow Harry and Doug under the desk to see how they make one.</p><p class="acts"><a class="button small" href="https://boogerdesk.com/" target="_blank" rel="noopener noreferrer">Open the live site <span aria-hidden="true">↗</span></a><button type="button" class="link" data-watch="boogerdesk" data-name="Booger Desk">Watch the recording</button><button type="button" class="link roll" data-roll hidden>Pause</button></p></div>
       </article>
     </div>
-    <div class="showroom-foot"><div class="kinds" role="group" aria-label="Business type"><button type="button" data-go="0" aria-pressed="true">Games</button><button type="button" data-go="1" aria-pressed="false">Software</button><button type="button" data-go="2" aria-pressed="false">Data storage</button><button type="button" data-go="3" aria-pressed="false">Skincare</button></div><a class="button" href="#offer">Claim My Spot</a></div>
+    <div class="showroom-foot"><div class="kinds" role="group" aria-label="Business type"><button type="button" data-go="0" aria-pressed="true">Games</button><button type="button" data-go="1" aria-pressed="false">Software</button><button type="button" data-go="2" aria-pressed="false">Data storage</button><button type="button" data-go="3" aria-pressed="false">Marketing</button></div><a class="button" href="#offer">Claim My Spot</a></div>
   </div>
 </section>
 
@@ -140,11 +123,11 @@
     <p class="plan"><b>Scene</b> A sample journey. Production takes an estimated 14 days.</p>
     <ol class="steps">
       <li class="step" data-day="0"><div class="step-print"><figure class="print"><img src="/experience/media/brief-idea.webp" alt="A business owner preparing her brief." loading="lazy"><figcaption>Tell us your story.</figcaption></figure></div><div class="step-text"><h3>Brief</h3><p>Pay upfront and send your brief. We verify both before inviting you to your mandatory onboarding call.</p></div></li>
-      <li class="step" data-day="3"><div class="step-print" data-moves><div class="print card"><p class="card-top"><b>Direction card</b><span>Sample, for our Solana concept</span></p><dl><div><dt>Pages</dt><dd>One immersive page</dd></div><div><dt>Style</dt><dd>Botanical, warm, tactile <span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></dd></div><div><dt>Copy</dt><dd>Refined from yours</dd></div><div><dt>Scope</dt><dd>2 revision rounds, estimated 14 days</dd></div></dl><div class="approve"><span>Your approval goes here</span><b class="stamp" aria-hidden="true">Approved</b></div></div></div><div class="step-text"><h3>Call</h3><p>On a private call of up to 30 minutes, we agree on scope. Your direction card lays out pages, style and copy.</p></div></li>
+      <li class="step" data-day="3"><div class="step-print" data-moves><div class="print card"><p class="card-top"><b>Direction card</b><span>Sample for Booger Desk</span></p><dl><div><dt>Pages</dt><dd>One immersive page</dd></div><div><dt>Style</dt><dd>Playful, witty, character-led <span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></dd></div><div><dt>Copy</dt><dd>Refined from yours</dd></div><div><dt>Scope</dt><dd>2 revision rounds, estimated 14 days</dd></div></dl><div class="approve"><span>Your approval goes here</span><b class="stamp" aria-hidden="true">Approved</b></div></div></div><div class="step-text"><h3>Call</h3><p>On a private call of up to 30 minutes, we agree on scope. Your direction card lays out pages, style and copy.</p></div></li>
       <li class="step" data-day="4"><div class="step-text"><h3>Approve</h3><p>You approve it in writing. We settle any package adjustment and confirm your production start date.</p><button type="button" class="button" data-stamp>Stamp the sample card</button><p class="stamped" role="status"></p></div></li>
       <li class="step" data-day="9"><div class="step-print"><figure class="print"><img src="/experience/media/process-refine.webp" width="784" height="520" alt="The owner opens the private preview on their laptop." loading="lazy" decoding="async"><figcaption>See your vision become reality.</figcaption></figure></div><div class="step-text"><h3>Preview</h3><p>You open a private preview of your site.</p></div></li>
       <li class="step" data-day="13"><div class="step-print"><figure class="print marked"><img src="/experience/media/process-create.webp" width="784" height="520" alt="The site on the designer’s screen, with changes marked in pencil." loading="lazy" decoding="async"><svg viewBox="0 0 784 520" aria-hidden="true"><path pathLength="1" d="M330 60 C380 20 560 30 570 85 C575 140 380 160 325 120 C300 95 320 60 372 48"/><path pathLength="1" d="M590 250 C560 90 700 20 745 120 C780 230 660 300 600 235"/></svg><figcaption>Round one. Round two.</figcaption></figure></div><div class="step-text"><h3>Refine</h3><p>Two consolidated revision rounds.</p></div></li>
-      <li class="step" data-day="14"><div class="step-print"><div class="print live"><p class="address"><i></i><i></i><i></i><span>yourbusiness.com</span></p><div class="mini"><b>Solana</b><span>A ritual in every <i>drop.</i></span><img src="/experience/media/solana.svg" width="300" height="540" alt="" loading="lazy"></div><p class="is-live">Live</p></div></div><div class="step-text"><h3>Launch</h3><p>Your site goes live on your domain and the code is yours.</p></div></li>
+      <li class="step" data-day="14"><div class="step-print"><div class="print live"><p class="address"><i></i><i></i><i></i><span>boogerdesk.com</span></p><div class="mini"><img src="/experience/media/boogerdesk-desktop.jpg" width="1280" height="662" alt="Harry and Doug on the Booger Desk website." loading="lazy"></div><p class="is-live">Live</p></div></div><div class="step-text"><h3>Launch</h3><p>Your site goes live on your domain and the code is yours.</p></div></li>
     </ol>
     <div class="track"><div class="ticks" aria-hidden="true"><i class="stop"></i><i></i><i></i><i class="stop"></i><i class="stop"></i><i></i><i></i><i></i><i></i><i class="stop"></i><i></i><i></i><i></i><i class="stop"></i><i class="stop"></i><b></b></div><div class="stops" role="group" aria-label="Jump to a stage" hidden><button type="button" data-step="0" style="--at:0.0">Brief</button><button type="button" data-step="1" style="--at:0.2143">Call</button><button type="button" data-step="2" style="--at:0.2857">Approve</button><button type="button" data-step="3" style="--at:0.6429">Preview</button><button type="button" data-step="4" style="--at:0.9286">Refine</button><button type="button" data-step="5" style="--at:1.0">Launch</button></div></div>
     <p class="range">Estimated 14–45 days from confirmed production start. <span class="tip"><button type="button" aria-expanded="false" aria-controls="range-tip" aria-label="What changes the number of days?">?</button><span id="range-tip" role="note">Production opens January 4, 2027. Late assets, access, feedback or approvals can extend delivery.</span></span></p>
