@@ -21,7 +21,9 @@
     if (active) try { window.clarity('event',name); } catch {}
   }
   function start() {
-    if (!live || active || blocked || location.search || /[?=@]/.test(location.hash)) return;
+    if (!live || active || blocked || location.search ||
+        (location.hash && !/^#[a-z][a-z-]{0,30}$/i.test(location.hash)) ||
+        /onboarding|confirmed|thank-you|stripe\.com|cs_(live|test)_/i.test(document.referrer)) return;
     window.clarity=function(){ (window.clarity.q ||= []).push(arguments); };
     window.clarity('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
     const tag=document.createElement('script');
