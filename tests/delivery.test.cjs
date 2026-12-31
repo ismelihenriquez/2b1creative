@@ -15,14 +15,15 @@ function sample(){
     mode:'payment',status:'complete',payment_status:'paid',currency:'usd',amount_total:200000,livemode:true,
     payment_intent:{status:'succeeded',latest_charge:{paid:true,captured:true,disputed:false,refunded:false,amount_refunded:0}}};
   const env={CONTEXT:'production',BRIEF_DELIVERY:'enabled',BRIEF_OPERATOR_KEY:'x'.repeat(36),
-    BRIEF_NETLIFY_TOKEN:'mock',BRIEF_STRIPE_KEY:'mock',RESEND_API_KEY:'mock'};
+    BRIEF_STRIPE_KEY:'mock',RESEND_API_KEY:'mock'};
   const sent=[],db=new Map(),store={get:k=>db.get(k),setJSON(k,v){if(db.has(k))return {modified:false};db.set(k,v);return {modified:true}}};
-  const run=async(key=env.BRIEF_OPERATOR_KEY,status=200)=>{
+  const run=async(key=env.BRIEF_OPERATOR_KEY,status=200,raw=record.data["project-brief"],captureEvent=true)=>{
+    const {capture}=await import('../netlify/functions/submission-created.mjs');
+    if(captureEvent) await capture(record,env.BRIEF_OPERATOR_KEY,store);
     const {deliver}=await import('../netlify/functions/deliver-brief.mjs');
     const req=new Request('https://example.invalid/',{method:'POST',headers:{Authorization:'Bearer '+key},
-      body:JSON.stringify({submission:record.id,session:payment.id})});
+      body:JSON.stringify({submission:record.id,session:payment.id,brief:raw})});
     return (await deliver(req,env,async(url,opts)=>{
-      if(url.startsWith('https://api.netlify.com/'))return Response.json(record);
       if(url.startsWith('https://api.stripe.com/'))return Response.json(payment);
       assert.equal(url,'https://api.resend.com/emails');
       sent.push(opts);return Response.json({id:'synthetic'},{status});
@@ -99,4 +100,15 @@ test('welcome verifies signed paid sessions, ignores other events and deduplicat
     assert.equal(out[0].reply_to,'hello@2b1creative.com');
     if(tier==='experience')assert.equal(await s.run(),200);
   }
+});
+test('receipt required, immutable and bound to original answers and form',async()=>{
+  const s=sample();
+  assert.equal(await s.run(undefined,200,undefined,false),422);
+  const changed=JSON.stringify({...s.brief,company:{industry:'Changed'}});
+  assert.equal(await s.run(undefined,200,changed),422);
+  s.record.data['project-brief']=changed;
+  assert.equal(await s.run(),422);
+  assert.equal(s.sent.length,0);
+  const other=sample();other.record.form_id='waitlist';
+  assert.equal(await other.run(),422);assert.equal(other.db.size,0);
 });
