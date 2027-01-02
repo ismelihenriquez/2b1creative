@@ -71,7 +71,7 @@ test('welcome verifies signed paid sessions, ignores other events and deduplicat
     Object.assign(s.payment,{payment_link,amount_total,object:'checkout.session'});
     const store={get:k=>s.db.get(k),setJSON(k,v){if(s.db.has(k))return {modified:false};s.db.set(k,v);return {modified:true}}};
     async function run(type='checkout.session.completed',key=secret,changes={}){
-      const payload=JSON.stringify({type,livemode:true,data:{object:{...s.payment,...changes}}});
+      const payload=JSON.stringify({type,created:1799000000,livemode:true,data:{object:{...s.payment,...changes}}});
       const signature=webhooks.generateTestHeaderString({payload,secret:key});
       const req=new Request('https://example.invalid/',{method:'POST',headers:{'stripe-signature':signature},body:payload});
       return (await purchase(req,s.env,async(url,opts)=>{
@@ -90,12 +90,18 @@ test('welcome verifies signed paid sessions, ignores other events and deduplicat
     assert.equal(await run(),422);
     s.payment.payment_intent.latest_charge.refunded=false;
     assert.equal(out.length,0);
-    assert.equal(await run(),200);
+    assert.equal(await run('checkout.session.async_payment_failed'),200);
+    assert.equal(out.length,0);
+    assert.equal(await run(tier==='scene'?'checkout.session.async_payment_succeeded':undefined),200);
     assert.equal(await run('checkout.session.async_payment_succeeded'),200);
-    assert.equal(out.length,1);
+    assert.equal(await run(),200);
+    assert.equal(out.length,2);
+    assert.deepEqual(out[1].to,['hello@2b1creative.com']);
+    assert.equal([...s.db.keys()].filter(k=>k.startsWith('purchase-')).length,1);
+    assert.match(out[1].text,/january-2027/);
     assert.deepEqual(out[0].to,['owner@example.invalid']);
     assert.ok(out[0].html.includes('onboarding/?package='+tier));
-    assert.match(out[0].text,/January 4, 2027/);
+    assert.match(out[0].text,/mandatory 30-minute/);
     assert.doesNotMatch(out[0].html,/calendly|✦/i);
     assert.equal(out[0].reply_to,'hello@2b1creative.com');
     if(tier==='experience')assert.equal(await s.run(),200);

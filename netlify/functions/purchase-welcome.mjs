@@ -1,3 +1,4 @@
+import promo from '../../experience/promo-config.json' with {type:'json'};
 import Stripe from 'stripe';
 import {getStore} from '@netlify/blobs';
 import {welcome} from '../lib/brief-email.mjs';
@@ -23,14 +24,39 @@ export async function purchase(request,env,fetcher,openStore){
   if (!env.BRIEF_STRIPE_KEY || !env.RESEND_API_KEY) return output(503,'configuration incomplete');
   try {
     const store=openStore();
-    const id='welcome-'+hash(session.id).toString('hex');
-    if (await store.get('sent-'+id)) return output(200,'already accepted');
+    const ref=hash(session.id).toString('hex');
+    const id='welcome-'+ref;
+    if (await store.get('sent-'+id) && await store.get('sent-team-'+ref)) return output(200,'already accepted');
     const current=await read(fetcher,'https://api.stripe.com/v1/checkout/sessions/'+session.id+'?expand[]=payment_intent.latest_charge',env.BRIEF_STRIPE_KEY);
     const email=normalize(current.customer_details?.email);
     if (!paid(current,session.id,tier) || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email) ||
         normalize(session.customer_details?.email)!==email) return output(422,'payment or address needs review');
-    return await dispatch({store,id,session:session.id,body:JSON.stringify(welcome(tier,email)),
-      token:env.RESEND_API_KEY,fetcher,kind:'welcome'});
+    // One permanent payment receipt per Checkout Session, independent of mail retries.
+    const key='purchase-'+ref;
+    const paidAt=event.created*1000;
+    if(!Number.isSafeInteger(paidAt)) return output(400,'missing event date');
+    const record={tier,paidAt,usd:current.amount_total/100,
+      campaign:paidAt>=Date.parse('2027-01-01T00:00:00-05:00') &&
+        paidAt<Date.parse(promo.promotionDeadline) ? promo.campaign : 'review'};
+    await store.setJSON(key,record,{onlyIfNew:true});
+    const original=await store.get(key,{type:'json'});
+    if(!original || original.tier!==tier) return output(503,'review receipt');
+    const customer=welcome(tier,email);
+    if(env.WELCOME_ROOT_SENDER==='verified') customer.from='2B1 Creative <hello@2b1creative.com>';
+    const team={from:customer.from,to:['hello@2b1creative.com'],
+      subject:'Payment received · '+tier+' · USD '+original.usd,
+      text:['Stripe confirmed a '+tier+' payment from '+email+'.',
+        new Date(original.paidAt).toISOString(), 'Reference '+ref, 'Campaign '+original.campaign,
+        'Check this business against the shared January ledger before counting a place. Review late or excess payments manually.'].join('\n')};
+    async function send(kind,mail){
+      const messageId=kind+'-'+ref;
+      if(await store.get('sent-'+messageId)) return output(200,'already accepted');
+      return dispatch({store,id:messageId,session:session.id,body:JSON.stringify(mail),
+        token:env.RESEND_API_KEY,fetcher,kind});
+    }
+    const results=await Promise.allSettled([send('welcome',customer),send('team',team)]);
+    return results.every(r=>r.status==='fulfilled' && r.value.ok)
+      ? output(200,'accepted') : output(503,'review delivery and retry same event');
   } catch {
     return output(503,'delivery uncertain, retry same event');
   }

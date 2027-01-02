@@ -61,17 +61,17 @@ ${body}
 export function welcome(tier,email){
   const pkg=offer.offer.packages[tier];
   const url='https://www.2b1creative.com/experience/onboarding/?package='+tier;
-  const intro='Thank you for choosing 2B1 Creative. Your '+pkg.name+' project is booked. We’re excited to hear the story behind your business.';
+  const intro='Thank you for choosing 2B1 Creative. Your '+pkg.name+' payment has been received. We’re excited to hear the story behind your business.';
   const first='Start with your onboarding form. Tell us what you do, who you want to reach and what you’d love visitors to experience. Use the same email address you used at checkout.';
   const call='Once we review your answers, we’ll email your copy and a private invitation to book your mandatory 30-minute onboarding call. We’ll agree on the creative direction together before you approve it in writing.';
-  const timing='Production opens January 4, 2027, giving everyone time to enjoy the holidays and get back to the office. We’ll confirm your individual start date after approval. Estimated delivery is '+pkg.estimate+' from that date.';
-  const footer='We’re here over the holidays. If you have any questions, just reply to this email and our team will help.';
+  const timing='We’ll confirm your individual start date after approval. Estimated delivery is '+pkg.estimate+' from that date.';
+  const footer='If you have any questions, just reply to this email and our team will help.';
   const text=['Welcome to The Experience',intro,first,url,call,timing,footer].join('\n\n');
   const html=layout('Welcome to The Experience',pkg.name+' · Payment received',`
 <p>${intro}</p><p>${first}</p>
 <p style="margin:26px 0"><a href="${url}" style="display:inline-block;background:#101010;color:#fff7e7;font-weight:bold;text-decoration:none;padding:14px 19px">Complete my onboarding form ↗</a></p>
 <b>Your private call</b><p style="margin-top:4px">${call}</p>
-<div style="border-top:2px solid #1254b8;padding-top:16px"><b>Holiday schedule</b><p style="margin-top:4px">${timing}</p></div>
+<div style="border-top:2px solid #1254b8;padding-top:16px"><b>Your project timeline</b><p style="margin-top:4px">${timing}</p></div>
 <p>Ismeli &amp; the 2B1 Creative team</p>`,footer);
   return envelope(email,'Welcome to The Experience · Your '+pkg.name+' project',text,html);
 }
