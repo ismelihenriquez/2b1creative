@@ -1,3 +1,5 @@
+> Archived December handoff. For current release, capacity and cutoff instructions use [January operations](../experience/LAUNCH.md).
+
 # The Experience | Launch handoff for Dallion
 
 **Review only.** Start from `feature/experience-eoy-2026` in [2b1creative](https://github.com/ismelihenriquez/2b1creative/pull/1). Keep PR #1 open. Ismeli must approve release before any merge, production deploy, live Stripe or calendar changes. No paid services. The December 30 launch instructions supersede earlier creative briefs, copy decks and pricing notes. The previous specifications remain in Git at d137292.

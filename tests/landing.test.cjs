@@ -35,14 +35,14 @@ test('BAR 4: every chapter declares an entrance, a scroll move and one marked mo
   assert.equal(new Set(devices).size, 8, 'each chapter has its own device');
 });
 
-test('year-end ticket prices, savings and estimates', () => {
+test('January launch ticket prices, savings and estimates', () => {
   has('hero','The internet is full of websites. Be an experience.');
   const tickets = [...chapter('offer').body.matchAll(/<article class="ticket[\s\S]*?<\/article>/g)].map(match => text(match[0]));
   [['Scene','$1,500','$3,000','50%','14'],['Experience','$2,000','$5,000','60%','14–30'],['Signature','$3,000','$8,000','62.5%','30–45']]
     .forEach(([name, now, later, saving, days],i)=>{
       for(const v of [name, now, 'Planned regular price '+later, saving, days+' days','Claim '+name]) assert.ok(tickets[i].includes(v), v);
     });
-  has('hero','Dec 31, 2026 at 11:59 pm ET');
+  has('hero','January 15, 2027 at 11:59 PM EST');
   has('how','confirmed production start');
 });
 
@@ -104,7 +104,7 @@ test('BAR 10: the FAQ, prices and calls to action are in the HTML without JavaSc
   const pairs = [...chapter('questions').body.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(row=>row.map(text));
   assert.equal(pairs.length,7);
   assert.doesNotMatch(html, /make this with AI|checkout alone doesn’t hold|instagram\.com\/2b1creative\.com/i);
-  assert.match(html, /Yes\. After we verify your payment and brief, we’ll invite you to a mandatory onboarding call/);
+  assert.match(html, /After we verify your payment and brief, we’ll invite you to a mandatory onboarding call/);
   assert.match(html, /www\.instagram\.com\/2b1creative"/);
   for (const [, question, answer] of pairs) { has('questions', question); has('questions', answer); }
   for (const id of ['hero', 'showroom', 'close']) assert.match(chapter(id).body, /<a class="button" href="#offer">Claim My Spot<\/a>/);
@@ -142,4 +142,16 @@ test('every local file the page names exists, and crawlers are allowed', () => {
   for (const name of names) assert.ok(fs.existsSync(path.join(root, name)), name);
   assert.match(read('robots.txt'), /^User-agent: \*\r?\nAllow: \/$/m);
   assert.equal(read('llms.txt'), read('docs/landing-page/llms.txt'));
+});
+
+test('consistent dates, FAQ support and accessible timers without public scheduling',()=>{
+  const terms=read('experience/terms/index.html');
+  const config=JSON.parse(read('experience/promo-config.json'));
+  assert.equal((html.match(/role="timer"/g)||[]).length,2);
+  assert.match(chapter('questions').body,/mailto:hello@2b1creative.com/);
+  assert.match(chapter('questions').body,/No call is needed to buy/);
+  assert.doesNotMatch(html+terms+read('llms.txt'),/year.end|Dec(ember)? 31|10 initial|calendly|spots left/i);
+  assert.match(terms,/15 businesses across all packages/);
+  assert.equal((html.match(/"priceValidUntil":"2027-01-15"/g)||[]).length,3);
+  assert.ok(config.promotionDeadline.startsWith('2027-01-15'));
 });

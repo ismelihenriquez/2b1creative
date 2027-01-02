@@ -1,11 +1,20 @@
 {
-  "launchSpots": 10,
-  "launchSpotsSold": 2,
-  "additionalSpotsReleased": false,
-  "promotionDeadline": "2027-01-01T00:00:00-05:00",
+  "campaign": "january-2027",
+  "launchSpots": 15,
+  "launchSpotsSold": 0,
+  "mode": "manual",
+  "promotionDeadline": "2027-01-15T23:59:00-05:00",
+  "timeZone": "America/New_York",
   "stripeLinks": {
     "scene": "https://buy.stripe.com/9B614m8Yr8wNgazgZh9AA00",
     "experience": "https://buy.stripe.com/9B69ASeiLfZf3nN10j9AA01",
     "signature": "https://buy.stripe.com/9B614m8Yr5kB0bB24n9AA02"
+  },
+  "history": {
+    "yearEnd2026": {
+      "launchSpots": 10,
+      "launchSpotsSold": 2,
+      "additionalSpotsReleased": false
+    }
   }
 }
